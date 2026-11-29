@@ -21,12 +21,21 @@ templates/bundles/KachnitelAdminBundle/
         └── _preview.html.twig   # Overrides datetime display
 ```
 
+**Replace one entity's whole show/edit/index page** - add a `views/` template:
+
+```
+templates/bundles/KachnitelAdminBundle/admin/App/Entity/Product/views/show.html.twig
+```
+
+See [Page Template Overrides](#page-template-overrides).
+
 ## Table of Contents
 
 - [How Template Overrides Work](#how-template-overrides-work)
 - [Configuring Base Layout](#configuring-base-layout)
 - [CSS Theming](#css-theming)
 - [Template Hierarchy](#template-hierarchy)
+- [Page Template Overrides](#page-template-overrides)
 - [Override Locations](#override-locations)
 - [Common Override Scenarios](#common-override-scenarios)
 - [Icons](#icons)
@@ -231,6 +240,163 @@ The **source-specific path** differs based on configuration:
 
 **Note:** If a column has a custom `template` property set in its `ColumnMetadata`, that template takes highest priority and bypasses the hierarchy entirely.
 
+## Page Template Overrides
+
+Replace the whole index / show / edit / new page for one entity, or the index / show page of one data source.
+The override extends the bundle's page template and overrides only what it needs, usually `content`. The page
+title, header buttons and layout stay as they are.
+
+This is separate from the [property rendering hierarchy](#template-hierarchy) above, which controls how a single
+cell or value is displayed.
+
+### Resolution order
+
+First hit wins:
+
+| # | Source | Entity | Data source |
+|---|--------|--------|-------------|
+| 1 | Explicit mapping | `#[Admin(templates: [...])]` | `TemplateAwareDataSourceInterface::getTemplates()` |
+| 2 | Convention path | `@KachnitelAdmin/admin/{FQCN}/views/{action}.html.twig` | `@KachnitelAdmin/admin/data/{id}/views/{action}.html.twig` |
+| 3 | Bundle default | `admin/{index_live,show,edit,new}.html.twig` | `admin/datasource_{index,show}.html.twig` |
+
+A template named in step 1 that does not exist throws a `LogicException`. It is treated as a misconfiguration,
+not as a reason to fall back.
+
+`{FQCN}` is the fully-qualified class name written as a path, e.g. `App\Entity\Product` becomes
+`App/Entity/Product`. The `views/` folder keeps page overrides apart from partials and from the
+`types/{FQCN}/{property}.html.twig` property templates, so an entity with a `show` property cannot collide with
+the `show` page.
+
+| Action | Entity file | Extends |
+|--------|-------------|---------|
+| `index` | `views/index.html.twig` | `@KachnitelAdmin/admin/index_live.html.twig` |
+| `show` | `views/show.html.twig` | `@KachnitelAdmin/admin/show.html.twig` |
+| `edit` | `views/edit.html.twig` | `@KachnitelAdmin/admin/edit.html.twig` |
+| `new` | `views/new.html.twig` | `@KachnitelAdmin/admin/new.html.twig` |
+
+The file is called `index`, not `index_live`; the extended bundle template keeps its internal name.
+Data sources only have `index` (extends `datasource_index.html.twig`) and `show` (extends `datasource_show.html.twig`).
+
+### Convention: drop a file in
+
+```
+templates/bundles/KachnitelAdminBundle/admin/App/Entity/Product/views/show.html.twig
+```
+
+```twig
+{# Keep the bundle's title, header buttons and layout; replace only the body. #}
+{% extends '@KachnitelAdmin/admin/show.html.twig' %}
+
+{% block content %}
+    {# The bundle's content block also renders the archive banner: include it again, or call parent() #}
+    {{ include('@KachnitelAdmin/admin/_archive_banner.html.twig') }}
+
+    <section class="product-hero">
+        <h2>{{ entity.name }}</h2>
+        <p>{{ entity.description }}</p>
+    </section>
+{% endblock %}
+```
+
+To add to the default body instead of replacing it:
+
+```twig
+{% extends '@KachnitelAdmin/admin/show.html.twig' %}
+
+{% block content %}
+    <section class="product-hero">…</section>
+    {{ parent() }}
+{% endblock %}
+```
+
+> **Archive banner:** `show.html.twig` and `edit.html.twig` render `_archive_banner.html.twig` inside the `content`
+> block. Overriding `content` without calling `parent()` drops it, so include it yourself as in the first example.
+
+> **`@!` when you also override the page globally:** `extends '@KachnitelAdmin/admin/show.html.twig'` resolves to
+> *your* `templates/bundles/KachnitelAdminBundle/admin/show.html.twig` if one exists. If that file is itself a
+> partial override, extend the bundle original with `@!KachnitelAdmin/admin/show.html.twig` instead. Without a
+> global override of the same page, plain `@KachnitelAdmin/...` is correct.
+
+### Attribute: keep templates in your app
+
+Use `#[Admin(templates: [...])]` when templates should live outside `templates/bundles/`, or when one template
+should serve several entities.
+
+```php
+#[Admin(templates: [
+    'show' => 'admin/product/show.html.twig',
+    'edit' => 'admin/product/edit.html.twig',
+])]
+class Product {}
+```
+
+```twig
+{# templates/admin/product/show.html.twig #}
+{% extends '@KachnitelAdmin/admin/show.html.twig' %}
+
+{% block content %}…{% endblock %}
+```
+
+Keys are `index`, `show`, `edit` and `new`. An action you omit uses the convention path, then the default, so you
+can mix the two.
+
+### Data sources
+
+Doctrine entities always use the entity pages above. Custom data sources can implement
+`TemplateAwareDataSourceInterface`:
+
+```php
+use Kachnitel\AdminBundle\DataSource\TemplateAwareDataSourceInterface;
+use Kachnitel\DataSourceContracts\DataSourceInterface;
+
+class AuditLogDataSource implements DataSourceInterface, TemplateAwareDataSourceInterface
+{
+    public function getTemplates(): array
+    {
+        return ['show' => 'admin/audit/show.html.twig'];
+    }
+
+    // ...
+}
+```
+
+Or use the convention path, with the data source's identifier:
+
+```
+templates/bundles/KachnitelAdminBundle/admin/data/audit-log/views/index.html.twig
+```
+
+An `index` override that replaces `content` must render the list itself, or call `parent()`:
+
+```twig
+{% extends '@KachnitelAdmin/admin/datasource_index.html.twig' %}
+
+{% block content %}
+    <p class="notice">Read-only.</p>
+    {{ parent() }}
+{% endblock %}
+```
+
+Find your data source's identifier with `bin/console debug:datasource` or its `getIdentifier()` method. Identifiers
+may only contain letters, digits, `_`, `.` and `-` to be matched by the convention path.
+
+### Variables available
+
+| Page | Variables |
+|------|-----------|
+| index | `entityClass`, `entityShortClass`, `entityLabel`, `scope` |
+| show | `entity`, `entityClass`, `entityLabel`, `breadcrumbs` |
+| edit | `entity`, `entityClass`, `entityLabel`, `formTypeClass`, `formComponentName`, `breadcrumbs` |
+| new | `entityClass`, `entityLabel`, `formTypeClass`, `formComponentName`, `breadcrumbs` |
+| data source index | `dataSourceId`, `dataSource` |
+| data source show | `dataSourceId`, `dataSource`, `item` |
+
+### Custom controllers
+
+`GenericAdminController` and `DataSourceController` resolve these templates. A custom controller that extends
+`AbstractAdminController` and renders its own page is not affected: override `getShowTemplate()` and friends there,
+or inject `AdminTemplateResolver` and call `resolveForEntity()`.
+
 ## Override Locations
 
 ### Directory Structure
@@ -242,7 +408,19 @@ templates/bundles/KachnitelAdminBundle/
 │   ├── show.html.twig          # Entity detail page
 │   ├── edit.html.twig          # Entity edit page
 │   ├── new.html.twig           # Entity create page
-│   └── dashboard.html.twig     # Admin dashboard
+│   ├── dashboard.html.twig     # Admin dashboard
+│   │
+│   ├── App/Entity/Product/     # Per-entity page overrides (Doctrine)
+│   │   └── views/
+│   │       ├── index.html.twig
+│   │       ├── show.html.twig
+│   │       ├── edit.html.twig
+│   │       └── new.html.twig
+│   │
+│   └── data/audit-log/         # Per-data-source page overrides
+│       └── views/
+│           ├── index.html.twig
+│           └── show.html.twig
 │
 ├── components/                 # LiveComponent templates
 │   ├── EntityList.html.twig    # Main entity list component
@@ -379,7 +557,10 @@ See [CUSTOM_COLUMNS.md](./CUSTOM_COLUMNS.md) for the full feature guide.
 <details>
 <summary><strong>6. Override the Entity List Page</strong></summary>
 
-Customize the page that wraps the LiveComponent:
+To replace the list page for **one entity**, use a [page template override](#page-template-overrides)
+(`admin/{FQCN}/views/index.html.twig` or `#[Admin(templates: ['index' => '...'])]`).
+
+To replace it for **all entities**, override the bundle template itself:
 
 ```twig
 {# templates/bundles/KachnitelAdminBundle/admin/index_live.html.twig #}
@@ -542,16 +723,25 @@ When you override a template, Symfony resolves `@KachnitelAdmin/template.html.tw
 {% block headerTitle %}Fancier title here{% endblock %}
 ```
 
-### ❌ Entity-Specific Index Pages Not Supported
+This only applies when the override has the **same path** as the template it extends. A
+[page template override](#page-template-overrides) under `admin/{FQCN}/views/` has a different path, so it can use
+plain `@KachnitelAdmin/...` — unless you also override that page globally, in which case use `@!`.
 
-The GenericAdminController hardcodes the template path, so these DON'T work:
+### Entity-specific pages
+
+Supported through [page template overrides](#page-template-overrides): use
+`admin/{FQCN}/views/index.html.twig`, or `#[Admin(templates: ['index' => '...'])]`.
+
+Placing a template directly at `admin/{EntityName}/index_live.html.twig` or `admin/{EntityName}/index.html.twig`
+(without `views/`, or by short name) is **not** supported and is silently ignored:
 
 ```
 ❌ templates/bundles/KachnitelAdminBundle/admin/Product/index_live.html.twig
 ❌ templates/bundles/KachnitelAdminBundle/admin/User/index.html.twig
 ```
 
-**Alternative:** Create a custom controller that renders the `EntityList` component:
+If you need a fully custom route instead, create your own controller that renders the `EntityList` component and
+point to it with `#[AdminRoutes]`:
 
 ```php
 // src/Controller/Admin/ProductController.php
@@ -578,8 +768,6 @@ class ProductController extends AbstractController
 {% endblock %}
 ```
 
-Use `#[AdminRoutes]` on your entity to wire up the custom routes:
-
 ```php
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminRoutes;
@@ -597,6 +785,7 @@ Use Symfony's debug command to verify which template is being used:
 
 ```bash
 php bin/console debug:twig @KachnitelAdmin/types/datetime/_preview.html.twig
+php bin/console debug:twig @KachnitelAdmin/admin/App/Entity/Product/views/show.html.twig
 ```
 
 **Expected output when override exists:**
@@ -609,6 +798,10 @@ Overridden Files
 ----------------
 vendor/kachnitel/admin-bundle/templates/types/datetime/_preview.html.twig
 ```
+
+For a page override under `views/`, the command reports the file you created. If it reports "not found", the
+convention path doesn't match (check the FQCN spelling and that the file is under `views/`) and the bundle default
+is used.
 
 ### 2. Clear Cache
 
@@ -657,6 +850,8 @@ Add debugging output to see what variables are available:
 | `entityClass` | string | Fully-qualified class name |
 | `entityShortClass` | string | Short class name (e.g., 'Product') |
 
+See [Variables available](#variables-available) for the exact set each page receives.
+
 ### Component Templates (`components/*.html.twig`)
 
 | Variable | Type | Description |
@@ -676,12 +871,14 @@ Add debugging output to see what variables are available:
 ### ✅ DO:
 - Copy the entire original template when overriding complex templates
 - Use the template hierarchy for targeted customizations
+- Use [page template overrides](#page-template-overrides) to change one entity's page instead of the global template
+- Extend the bundle page and override only `content`, keeping the header and layout
 - Test your overrides with various data types and edge cases
 - Keep overrides minimal - only change what you need
 - Document why you created the override (comment in template)
 
 ### ❌ DON'T:
-- Create entity-specific admin page templates (not supported)
+- Create entity-specific admin page templates outside `views/` (not supported)
 - Override templates without understanding the available variables
 - Forget to preserve LiveComponent data attributes
 - Remove the `{{ attributes }}` from LiveComponent templates

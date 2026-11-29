@@ -9,6 +9,7 @@ use Kachnitel\AdminBundle\Controller\DataSourceController;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -17,6 +18,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 /**
  * Unit tests for DataSourceController.
@@ -37,6 +40,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 #[PHPUnit\CoversClass(DataSourceController::class)]
 #[PHPUnit\UsesClass(Admin::class)]
+#[PHPUnit\UsesClass(AdminTemplateResolver::class)]
 #[PHPUnit\Group('controller')]
 #[PHPUnit\Group('datasource-controller')]
 final class DataSourceControllerTest extends TestCase
@@ -65,6 +69,10 @@ final class DataSourceControllerTest extends TestCase
         return new DataSourceControllerTestDouble(
             $this->entityDiscovery,
             $dataSourceRegistry ?? $this->dataSourceRegistry,
+            new AdminTemplateResolver(
+                new Environment(new ArrayLoader()),
+                $this->createStub(EntityDiscoveryService::class), // getAdminAttribute() → null
+            ),
             'App\\Entity\\',
             $requiredRole,
         );

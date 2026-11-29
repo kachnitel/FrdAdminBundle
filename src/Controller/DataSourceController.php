@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Controller;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,12 +27,16 @@ use Symfony\Component\Routing\Attribute\Route;
  * AbstractAdminController: none of these routes touch the entity-CRUD
  * scaffolding (doIndex/doNew/doShow/doEdit/getRepository/getFormType/...),
  * they only need render(), isGranted()/denyAccessUnlessGranted(), and the
- * two services injected below.
+ * services injected below.
  *
  * Route names (app_admin_dashboard, app_admin_datasource_index,
  * app_admin_datasource_show) are unchanged from their previous home on
  * GenericAdminController, so existing links, redirects, and route-based
  * functional tests are unaffected by the move.
+ *
+ * Page templates for the two data source pages come from AdminTemplateResolver:
+ * TemplateAwareDataSourceInterface::getTemplates(), then
+ * @KachnitelAdmin/admin/data/{id}/views/{index|show}.html.twig, then the bundle default.
  *
  * Test coverage note: as with GenericAdminController's own action methods
  * (index/new/show/edit/delete), the three routes here call render() and
@@ -44,6 +49,7 @@ class DataSourceController extends AbstractController
     public function __construct(
         private readonly EntityDiscoveryService $entityDiscovery,
         private readonly DataSourceRegistry $dataSourceRegistry,
+        private readonly AdminTemplateResolver $templateResolver,
         private readonly string $entityNamespace,
         private readonly ?string $requiredRole = 'ROLE_ADMIN',
     ) {}
@@ -110,10 +116,13 @@ class DataSourceController extends AbstractController
             throw new NotFoundHttpException(sprintf('Data source "%s" not found.', $dataSourceId));
         }
 
-        return $this->render('@KachnitelAdmin/admin/datasource_index.html.twig', [
-            'dataSourceId' => $dataSourceId,
-            'dataSource'   => $dataSource,
-        ]);
+        return $this->render(
+            $this->templateResolver->resolveForDataSource($dataSourceId, AdminTemplateResolver::ACTION_INDEX, $dataSource),
+            [
+                'dataSourceId' => $dataSourceId,
+                'dataSource'   => $dataSource,
+            ],
+        );
     }
 
     #[Route('/admin/data/{dataSourceId}/{id}', name: 'app_admin_datasource_show', methods: ['GET'], priority: 10)]
@@ -135,11 +144,14 @@ class DataSourceController extends AbstractController
             throw new NotFoundHttpException(sprintf('Entry "%s" not found in data source "%s".', $id, $dataSourceId));
         }
 
-        return $this->render('@KachnitelAdmin/admin/datasource_show.html.twig', [
-            'dataSourceId' => $dataSourceId,
-            'dataSource'   => $dataSource,
-            'item'         => $item,
-        ]);
+        return $this->render(
+            $this->templateResolver->resolveForDataSource($dataSourceId, AdminTemplateResolver::ACTION_SHOW, $dataSource),
+            [
+                'dataSourceId' => $dataSourceId,
+                'dataSource'   => $dataSource,
+                'item'         => $item,
+            ],
+        );
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────

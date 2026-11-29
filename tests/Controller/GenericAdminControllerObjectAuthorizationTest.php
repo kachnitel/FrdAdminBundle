@@ -80,6 +80,7 @@ final class GenericAdminControllerObjectAuthorizationTest extends TestCase
             formSuffix: 'FormType',
             formRegistry: $this->createStub(FormRegistryInterface::class),
             objectAuthChecker: $objectAuthChecker,
+            templateResolver: $this->createStub(\Kachnitel\AdminBundle\Service\AdminTemplateResolver::class),
         );
     }
 
@@ -218,6 +219,7 @@ final class GenericAdminControllerObjectAuthorizationTest extends TestCase
             formSuffix: 'FormType',
             formRegistry: $this->createStub(FormRegistryInterface::class),
             objectAuthChecker: $this->denyingChecker(AdminEntityVoter::ADMIN_DELETE, $entity),
+            templateResolver: $this->createStub(\Kachnitel\AdminBundle\Service\AdminTemplateResolver::class)
         );
 
         $request = Request::create('/admin/deletable-entity/5', 'POST');

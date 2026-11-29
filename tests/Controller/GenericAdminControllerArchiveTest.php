@@ -64,6 +64,7 @@ final class GenericAdminControllerArchiveTest extends TestCase
             formSuffix: 'FormType',
             formRegistry: $this->createStub(FormRegistryInterface::class),
             requiredRole: $requiredRole,
+            templateResolver: $this->createStub(\Kachnitel\AdminBundle\Service\AdminTemplateResolver::class)
         );
     }
 

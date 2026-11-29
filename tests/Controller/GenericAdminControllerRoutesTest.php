@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityRepository;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
@@ -20,6 +21,8 @@ use Symfony\Component\Form\FormRegistryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 /**
  * Covers index()/new()/delete() and the resolveEntityName() 404 path. See
@@ -30,6 +33,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 #[PHPUnit\UsesClass(CollectionScopeParameter::class)]
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminEntityVoter::class)]
+#[PHPUnit\UsesClass(AdminTemplateResolver::class)]
 #[PHPUnit\Group('controller')]
 final class GenericAdminControllerRoutesTest extends TestCase
 {
@@ -65,6 +69,10 @@ final class GenericAdminControllerRoutesTest extends TestCase
             formSuffix: 'FormType',
             formRegistry: $this->formRegistry,
             requiredRole: $requiredRole,
+            templateResolver: new AdminTemplateResolver(
+                new Environment(new ArrayLoader()),
+                $this->createStub(EntityDiscoveryService::class), // getAdminAttribute() → null
+            )
         );
     }
 

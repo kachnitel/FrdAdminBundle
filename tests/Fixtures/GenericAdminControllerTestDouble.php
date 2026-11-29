@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Fixtures;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Symfony\Component\Form\FormRegistryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -65,9 +66,10 @@ final class GenericAdminControllerTestDouble extends GenericAdminController
         string $formNamespace,
         string $formSuffix,
         FormRegistryInterface $formRegistry,
+        AdminTemplateResolver $templateResolver,
         string $routePrefix = 'app_admin_entity',
         ?string $requiredRole = 'ROLE_ADMIN',
-        ?ObjectAuthorizationChecker $objectAuthChecker = null,
+        ?ObjectAuthorizationChecker $objectAuthChecker = null
     ) {
         parent::__construct(
             em: $em,
@@ -77,6 +79,7 @@ final class GenericAdminControllerTestDouble extends GenericAdminController
             formSuffix: $formSuffix,
             formRegistry: $formRegistry,
             objectAuthChecker: $objectAuthChecker ?? new PermissiveObjectAuthorizationChecker(),
+            templateResolver: $templateResolver,
             routePrefix: $routePrefix,
             requiredRole: $requiredRole,
         );

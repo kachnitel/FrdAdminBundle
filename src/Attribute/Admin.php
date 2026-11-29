@@ -15,6 +15,7 @@ use PHPMD\Rule\Design\ExcessiveParameterList;
  * For user-toggleable column visibility, use enableColumnVisibility: true
  * For inline editing in list views, use enableInlineEdit: true
  * For archive/soft-delete filtering, use archiveExpression: 'item.getFieldName()'
+ * For custom index/show/edit/new page templates, use templates: ['show' => '...']
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 class Admin
@@ -56,6 +57,11 @@ class Admin
      *   per entity. Requires an application-registered Symfony voter whose supports()
      *   accepts the entity instance as subject; without one, every request for this
      *   entity is denied once this flag is true. See docs/OBJECT_AUTHORIZATION.md.
+     * @param array<string, string>|null $templates Page template overrides keyed by
+     *   `index|show|edit|new`, e.g. ['show' => 'admin/product/show.html.twig']. Takes priority
+     *   over the `views/` convention path. A listed template that does not exist throws.
+     *   Templates should extend the bundle default and override the `content` block.
+     *   See docs/TEMPLATE_OVERRIDES.md.
      */
     #[SuppressWarnings(ExcessiveParameterList::class)]
     public function __construct(
@@ -78,6 +84,7 @@ class Admin
         private ?string $archiveRole = null,
         private bool $archiveDisabled = false,
         private bool $enableObjectAuth = false,
+        private ?array $templates = null,
     ) {}
 
     public function getLabel(): ?string
@@ -197,5 +204,23 @@ class Admin
     public function isArchiveDisabled(): bool
     {
         return $this->archiveDisabled;
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    public function getTemplates(): ?array
+    {
+        return $this->templates;
+    }
+
+    /**
+     * Explicit page template for an action (index|show|edit|new), or null when not configured.
+     */
+    public function getTemplateForAction(string $action): ?string
+    {
+        $template = $this->templates[$action] ?? null;
+
+        return is_string($template) && $template !== '' ? $template : null;
     }
 }

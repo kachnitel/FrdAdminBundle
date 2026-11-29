@@ -10,6 +10,7 @@ use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
 use Symfony\Component\Form\FormRegistryInterface;
@@ -37,6 +38,12 @@ use PHPMD\Rule\Design\CouplingBetweenObjects;
  *   2. App\Form\{Class}FormType — hand-written Symfony FormType (if registered)
  *   3. DynamicEntityFormType   — auto-generated from Doctrine metadata (fallback)
  *
+ * ## Page template resolution (AdminTemplateResolver)
+ *
+ *   1. #[Admin(templates: ['show' => '...'])]
+ *   2. @KachnitelAdmin/admin/{FQCN}/views/{index|show|edit|new}.html.twig
+ *   3. Bundle default
+ *
  * Permissions are checked using the AdminEntityVoter which respects:
  * 1. Entity-specific permissions from #[Admin(permissions: [...])]
  * 2. Global required_role configuration (fallback)
@@ -52,6 +59,7 @@ class GenericAdminController extends AbstractAdminController
         private readonly string $formSuffix,
         private readonly FormRegistryInterface $formRegistry,
         ObjectAuthorizationChecker $objectAuthChecker,
+        private readonly AdminTemplateResolver $templateResolver,
         private readonly string $routePrefix = 'app_admin_entity',
         private readonly ?string $requiredRole = 'ROLE_ADMIN',
     ) {
@@ -84,6 +92,44 @@ class GenericAdminController extends AbstractAdminController
     protected function getFormSuffix(): string
     {
         return $this->formSuffix;
+    }
+
+    // ── Page templates ─────────────────────────────────────────────────────────
+
+    /**
+     * Template for the live (EntityList-based) index page. Distinct from
+     * getIndexTemplate(), which keeps pointing at the legacy static index.
+     */
+    protected function getIndexLiveTemplate(string $class): string
+    {
+        return $this->templateResolver->resolveForEntity(
+            $this->entityNamespace . $class,
+            AdminTemplateResolver::ACTION_INDEX,
+        );
+    }
+
+    protected function getShowTemplate(string $class): string
+    {
+        return $this->templateResolver->resolveForEntity(
+            $this->entityNamespace . $class,
+            AdminTemplateResolver::ACTION_SHOW,
+        );
+    }
+
+    protected function getEditTemplate(string $class): string
+    {
+        return $this->templateResolver->resolveForEntity(
+            $this->entityNamespace . $class,
+            AdminTemplateResolver::ACTION_EDIT,
+        );
+    }
+
+    protected function getNewTemplate(string $class): string
+    {
+        return $this->templateResolver->resolveForEntity(
+            $this->entityNamespace . $class,
+            AdminTemplateResolver::ACTION_NEW,
+        );
     }
 
     /**
@@ -130,7 +176,7 @@ class GenericAdminController extends AbstractAdminController
         $entityName = $this->resolveEntityName($entitySlug);
         $this->checkEntityPermission(AdminEntityVoter::ADMIN_INDEX, $entityName);
 
-        return $this->render('@KachnitelAdmin/admin/index_live.html.twig', [
+        return $this->render($this->getIndexLiveTemplate($entityName), [
             'entityClass'      => $this->entityNamespace . $entityName,
             'entityShortClass' => $entityName,
             'entityLabel'      => $this->getAdminEntityLabel($entityName),

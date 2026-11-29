@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
+use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\PermissiveObjectAuthorizationChecker;
@@ -44,7 +45,8 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             formNamespace:    'App\\Form\\',
             formSuffix:       'FormType',
             formRegistry:     $this->formRegistry,
-            objectAuthChecker: new PermissiveObjectAuthorizationChecker()
+            objectAuthChecker: new PermissiveObjectAuthorizationChecker(),
+            templateResolver: $this->createStub(AdminTemplateResolver::class),
         );
     }
 
