@@ -7,7 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
-## [0.16.3](https://github.com/kachnitel/FrdAdminBundle/compare/v0.16.2...v0.16.3) (2026-11-14)
+## [0.17.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.16.3...v0.17.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+
+##### Templates
+
+* Page template overrides per entity and data source [#[Admin(templates:](https://github.com/kachnitel/FrdAdminBundle/issues/[Admin(templates:) ([b36b07](https://github.com/kachnitel/FrdAdminBundle/commit/b36b07387edbd1f0670145bbb2b25cd1c8045c85))
+
+
+---
+
+## [0.16.3](https://github.com/kachnitel/FrdAdminBundle/compare/v0.16.2...v0.16.3) (2026-11-13)
 
 ### Features
 
