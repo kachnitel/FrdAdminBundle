@@ -227,7 +227,7 @@ class DebugFiltersCommand extends Command
     ): array {
         return match ($type) {
             'enum' => $this->getEnumDetails($config),
-            'relation' => $this->getRelationDetails($io, $config, $metadata, $column, $verbose),
+            'relation', 'collection' => $this->getRelationDetails($io, $config, $metadata, $column, $verbose),
             default => [],
         };
     }
@@ -279,6 +279,14 @@ class DebugFiltersCommand extends Command
                 '<options=bold>Search Fields</>',
                 sprintf('<info>%s</info>', implode(', ', $searchFields)),
             ];
+
+            if ($this->fellBackToId($searchFields, $metadata, $column)) {
+                $details[] = [
+                    '<comment>Hint</comment>',
+                    '<comment>Auto-detection fell back to "id" (no name/label/title on the target); '
+                    . 'set #[ColumnFilter(searchFields: [...])] for useful matching</comment>',
+                ];
+            }
 
             if ($verbose) {
                 $this->explainSearchFieldDetection($io, $config, $metadata, $column);
@@ -383,6 +391,29 @@ class DebugFiltersCommand extends Command
         return sprintf('<info>✓</info> Detected as relation (Doctrine %s association)', $assocTypeName);
     }
 
+    /**
+     * True when the resolved search fields are just ["id"] and the property has no explicit
+     * #[ColumnFilter(searchFields: ...)], i.e. auto-detection ran out of better candidates.
+     *
+     * @param list<string> $searchFields
+     * @param ClassMetadata<object> $metadata
+     */
+    private function fellBackToId(array $searchFields, ClassMetadata $metadata, string $column): bool
+    {
+        if ($searchFields !== ['id']) {
+            return false;
+        }
+
+        $property = PropertyReflection::find(new ReflectionClass($metadata->getName()), $column);
+        if ($property === null) {
+            return true;
+        }
+
+        $attributes = $property->getAttributes(ColumnFilter::class);
+
+        return $attributes === [] || $attributes[0]->newInstance()->searchFields === [];
+    }
+
     private static function getAssociationTypeName(mixed $assocType): string
     {
         return match ($assocType) {
@@ -460,7 +491,10 @@ class DebugFiltersCommand extends Command
 
         // Fallback to id
         if ($searchFields === ['id']) {
-            $io->text('  <comment>!</comment> No priority field found → falling back to "id"');
+            $io->text(
+                '  <comment>!</comment> No priority field found → falling back to "id". '
+                . 'LIKE on a non-text id is cast to text, but set #[ColumnFilter(searchFields: [...])] for useful matching'
+            );
         }
     }
 

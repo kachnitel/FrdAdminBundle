@@ -24,13 +24,19 @@ trait ScalarFilterTrait
      *
      * @param array<string, mixed> $metadata
      */
-    private function applyTextFilter(QueryBuilder $qb, string $column, mixed $value, array $metadata): void
+    private function applyTextFilter(
+        QueryBuilder $qb,
+        string $column,
+        mixed $value,
+        array $metadata,
+        ?string $fieldExpression = null,
+    ): void
     {
         [$operator, $paramName] = $this->getFilterContext($column, $metadata);
         $stringValue = is_scalar($value) ? (string) $value : '';
 
         if ($operator === 'LIKE') {
-            $qb->andWhere($qb->expr()->like('e.' . $column, ':' . $paramName))
+            $qb->andWhere($qb->expr()->like($fieldExpression ?? ('e.' . $column), ':' . $paramName))
             ->setParameter($paramName, '%' . $stringValue . '%');
         } else {
             $qb->andWhere('e.' . $column . ' ' . $operator . ' :' . $paramName)

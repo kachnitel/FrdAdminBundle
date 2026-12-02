@@ -301,6 +301,17 @@ templates/
       _enum.html.twig      # Override enum filter
 ```
 
+## Non-Text Columns (PostgreSQL)
+
+`LIKE` filters (text, relation, collection and dot-notation search fields) work on any column type.
+Fields that are not native text (integers, `json`/`jsonb`, uuids, ...) are cast to text in SQL, because
+PostgreSQL rejects `integer LIKE ...` and `json LIKE ...`. JSON columns therefore match by substring of
+their serialized text. Casting only happens for such fields; string fields and other platforms are unaffected.
+
+Relation filters whose target has no `name`/`label`/`title` field fall back to searching `id`. That runs,
+but is rarely useful: set `#[ColumnFilter(searchFields: [...])]` explicitly.
+`bin/console admin:debug:filters <Entity>` prints a hint for every filter that fell back to `id`.
+
 ## Performance Tips
 
 - **Index filtered columns** in your database for better performance

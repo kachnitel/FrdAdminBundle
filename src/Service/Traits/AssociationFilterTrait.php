@@ -22,6 +22,12 @@ trait AssociationFilterTrait
     abstract protected function getFilterContext(string $column, array $metadata): array;
 
     /**
+     * Wrap a DQL field expression in a text cast when the field at $path (dot-notation
+     * allowed, relative to $class) is not a native text type, so LIKE works on PostgreSQL.
+     */
+    abstract protected function textExpression(?string $class, string $path, string $dqlExpr): string;
+
+    /**
      * Applies filtering logic for related entities, searching across configured fields using LIKE.
      *
      * Supports dot-notation nested paths (e.g. 'deep.label') by emitting additional
@@ -47,6 +53,7 @@ trait AssociationFilterTrait
         }
 
         $primaryAlias = 'rel_' . $column;
+        $targetClass = is_string($metadata['targetClass'] ?? null) ? $metadata['targetClass'] : null;
 
         $qb->leftJoin('e.' . $column, $primaryAlias);
 
@@ -54,9 +61,12 @@ trait AssociationFilterTrait
 
         foreach ($searchFields as $field) {
             if (str_contains($field, '.')) {
-                $this->addNestedFieldCondition($qb, $orX, $primaryAlias, $field, $paramName);
+                $this->addNestedFieldCondition($qb, $orX, $primaryAlias, $field, $paramName, $targetClass);
             } else {
-                $orX->add($qb->expr()->like($primaryAlias . '.' . $field, ':' . $paramName));
+                $orX->add($qb->expr()->like(
+                    $this->textExpression($targetClass, $field, $primaryAlias . '.' . $field),
+                    ':' . $paramName,
+                ));
             }
         }
 
@@ -88,7 +98,8 @@ trait AssociationFilterTrait
         Orx $orX,
         string $baseAlias,
         string $dotPath,
-        string $paramName
+        string $paramName,
+        ?string $targetClass = null,
     ): void {
         $parts = explode('.', $dotPath);
         $leafField = array_pop($parts);
@@ -107,7 +118,10 @@ trait AssociationFilterTrait
             $currentAlias = $nestedAlias;
         }
 
-        $orX->add($qb->expr()->like($currentAlias . '.' . $leafField, ':' . $paramName));
+        $orX->add($qb->expr()->like(
+            $this->textExpression($targetClass, $dotPath, $currentAlias . '.' . $leafField),
+            ':' . $paramName,
+        ));
     }
 
     /**
@@ -176,13 +190,18 @@ trait AssociationFilterTrait
                     $subAlias,
                     $field,
                     $paramName,
+                    $targetClass,
                 );
 
                 // Merge joins, deduplicating by alias (same key = same JOIN string)
                 $subqueryJoins        = array_merge($subqueryJoins, $joins);
                 $subqueryConditions[] = $condition;
             } else {
-                $subqueryConditions[] = sprintf('%s.%s LIKE :%s', $subAlias, $field, $paramName);
+                $subqueryConditions[] = sprintf(
+                    '%s LIKE :%s',
+                    $this->textExpression($targetClass, $field, $subAlias . '.' . $field),
+                    $paramName,
+                );
             }
         }
 
@@ -238,6 +257,7 @@ trait AssociationFilterTrait
         string $subAlias,
         string $dotPath,
         string $paramName,
+        ?string $targetClass = null,
     ): array {
         $parts        = explode('.', $dotPath);
         $leafField    = array_pop($parts);
@@ -250,7 +270,11 @@ trait AssociationFilterTrait
             $currentAlias        = $nestedAlias;
         }
 
-        $condition = sprintf('%s.%s LIKE :%s', $currentAlias, $leafField, $paramName);
+        $condition = sprintf(
+            '%s LIKE :%s',
+            $this->textExpression($targetClass, $dotPath, $currentAlias . '.' . $leafField),
+            $paramName,
+        );
 
         return [$joins, $condition];
     }

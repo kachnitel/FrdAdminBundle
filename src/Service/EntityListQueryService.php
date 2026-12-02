@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
+use Kachnitel\AdminBundle\Doctrine\Query\CastTextFunction;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\Traits\AssociationFilterTrait;
 use Kachnitel\AdminBundle\Service\Traits\DateFilterTrait;
@@ -25,6 +26,9 @@ class EntityListQueryService
     use ScalarFilterTrait;
     use DateFilterTrait;
     use AssociationFilterTrait;
+
+    /** Doctrine types LIKE works on natively; anything else is cast to text first. */
+    private const TEXT_TYPES = ['string', 'text', 'ascii_string'];
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -138,7 +142,7 @@ class EntityListQueryService
 
         foreach (array_diff_key($columnFilters, array_flip($denied)) as $column => $value) {
             if (isset($filterMetadata[$column]) && $value !== null && $value !== '') {
-                $this->applyColumnFilter($qb, $column, $value, $filterMetadata[$column]);
+                $this->applyColumnFilter($qb, $entityClass, $column, $value, $filterMetadata[$column]);
             }
         }
 
@@ -222,26 +226,26 @@ class EntityListQueryService
     /**
      * @param array<string, mixed> $metadata
      */
-    private function applyColumnFilter(QueryBuilder $qb, string $column, mixed $value, array $metadata): void
+    private function applyColumnFilter(QueryBuilder $qb, string $entityClass, string $column, mixed $value, array $metadata): void
     {
         $metadata = $this->columnGuard->restrictAssociationSearchFields($metadata);
         if ($metadata === null) {
             return;
         }
 
-        $this->applyFilterByType($qb, $column, $value, $metadata);
+        $this->applyFilterByType($qb, $entityClass, $column, $value, $metadata);
     }
 
     /**
      * @param array<string, mixed> $metadata
      */
-    private function applyFilterByType(QueryBuilder $qb, string $column, mixed $value, array $metadata): void
+    private function applyFilterByType(QueryBuilder $qb, string $entityClass, string $column, mixed $value, array $metadata): void
     {
         $type = $metadata['type'];
 
         switch ($type) {
             case ColumnFilter::TYPE_TEXT:
-                $this->applyTextFilter($qb, $column, $value, $metadata);
+                $this->applyTextFilter($qb, $column, $value, $metadata, $this->textExpression($entityClass, $column, 'e.' . $column));
                 break;
             case ColumnFilter::TYPE_NUMBER:
             case ColumnFilter::TYPE_BOOLEAN:
@@ -273,5 +277,46 @@ class EntityListQueryService
         $paramName = 'filter_' . str_replace('.', '_', $column);
 
         return [$operator, $paramName];
+    }
+
+    /**
+     * Wraps $dqlExpr in ADMIN_CAST_TEXT() when the field at $path (dot-notation allowed,
+     * relative to $class) is not a native text type, so LIKE works on PostgreSQL
+     * ("operator does not exist: integer ~~ unknown"). Other platforms are unaffected.
+     */
+    protected function textExpression(?string $class, string $path, string $dqlExpr): string
+    {
+        if ($class === null) {
+            return $dqlExpr;
+        }
+
+        /** @var class-string $class */
+        if (!$this->needsTextCast($class, $path)) {
+            return $dqlExpr;
+        }
+
+        $this->em->getConfiguration()->addCustomStringFunction(CastTextFunction::NAME, CastTextFunction::class);
+
+        return CastTextFunction::NAME . '(' . $dqlExpr . ')';
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function needsTextCast(string $class, string $path): bool
+    {
+        $meta = $this->em->getClassMetadata($class);
+        $parts = explode('.', $path);
+        $leaf = array_pop($parts);
+
+        foreach ($parts as $segment) {
+            if (!$meta->hasAssociation($segment)) {
+                return false;
+            }
+            $meta = $this->em->getClassMetadata($meta->getAssociationTargetClass($segment));
+        }
+
+        return $meta->hasField($leaf)
+            && !in_array($meta->getTypeOfField($leaf), self::TEXT_TYPES, true);
     }
 }
