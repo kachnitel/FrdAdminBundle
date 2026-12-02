@@ -6,8 +6,10 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Field;
 
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
+use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
 use Kachnitel\AdminBundle\Field\AdminEditabilityResolver;
 use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
+use Kachnitel\AdminBundle\RowAction\RowActionConditionInterface;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
@@ -52,6 +54,9 @@ final class AdminEditabilityResolverTest extends TestCase
     /** @var ColumnPermissionService|(ColumnPermissionService&MockObject) */
     private ColumnPermissionService $columnPermissions;
 
+    /** @var AdminColumnEditabilityConditionEvaluator&MockObject */
+    private AdminColumnEditabilityConditionEvaluator $conditionEvaluator;
+
     private AdminEditabilityResolver $resolver;
 
     protected function setUp(): void
@@ -59,6 +64,7 @@ final class AdminEditabilityResolverTest extends TestCase
         $this->attributeHelper  = $this->createMock(AttributeHelper::class);
         $this->authChecker      = $this->createMock(AuthorizationCheckerInterface::class);
         $this->propertyAccessor = $this->createMock(PropertyAccessorInterface::class);
+        $this->conditionEvaluator = $this->createMock(AdminColumnEditabilityConditionEvaluator::class);
 
         // Permissive by default so every pre-existing test below — none of which
         // are about object-level authorization — is unaffected. Tests that ARE
@@ -78,6 +84,7 @@ final class AdminEditabilityResolverTest extends TestCase
         return new AdminEditabilityResolver(
             $this->attributeHelper,
             new RowActionExpressionLanguage(new ExpressionLanguage()),
+            $this->conditionEvaluator,
             $this->authChecker,
             $this->propertyAccessor,
             $this->objectAuthChecker,
@@ -335,6 +342,40 @@ final class AdminEditabilityResolverTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    public function diConditionTrueAllowsEditing(): void
+    {
+        $entity = $this->makeEntity();
+        $tuple  = [TestEditabilityCondition::class, 'canEdit'];
+
+        $this->stubColumnAttr(new AdminColumn(editable: $tuple));
+        $this->stubVoterGranted(true);
+        $this->stubWritable(true);
+        $this->conditionEvaluator->expects($this->once())
+            ->method('evaluate')
+            ->with($tuple, $entity)
+            ->willReturn(true);
+
+        $this->assertTrue($this->resolver->canEdit($entity, 'title'));
+    }
+
+    #[PHPUnit\Test]
+    public function diConditionFalseBlocksEditingBeforeVoterAndWritableChecks(): void
+    {
+        $entity = $this->makeEntity();
+        $tuple  = [TestEditabilityCondition::class, 'canEdit'];
+
+        $this->stubColumnAttr(new AdminColumn(editable: $tuple));
+        $this->conditionEvaluator->expects($this->once())
+            ->method('evaluate')
+            ->with($tuple, $entity)
+            ->willReturn(false);
+        $this->authChecker->expects($this->never())->method('isGranted');
+        $this->propertyAccessor->expects($this->never())->method('isWritable');
+
+        $this->assertFalse($this->resolver->canEdit($entity, 'title'));
+    }
+
+    #[PHPUnit\Test]
     public function expressionWithIsGrantedAllowsWhenRoleGranted(): void
     {
         $entity = new class { public string $title = 'Hello'; };
@@ -517,6 +558,14 @@ class AdminEditabilityProxyEntity extends AdminEditabilityBaseEntity implements 
     public function __load(): void {}
 
     public function __isInitialized(): bool
+    {
+        return true;
+    }
+}
+
+class TestEditabilityCondition implements RowActionConditionInterface
+{
+    public function canEdit(object $entity): bool
     {
         return true;
     }

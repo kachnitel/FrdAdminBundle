@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Editability;
 
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Attribute\ColumnPermission;
+use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityResolver;
 use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
@@ -51,6 +52,7 @@ final class AdminColumnEditabilityResolverColumnPermissionTest extends TestCase
         return new AdminColumnEditabilityResolver(
             new AttributeHelper(),
             $expression,
+            new AdminColumnEditabilityConditionEvaluator(),
             $auth,
             new ColumnPermissionService($auth),
         );

@@ -24,6 +24,8 @@ use Attribute;
  *             permissions. The ✎ trigger is hidden entirely.
  *   - An expression string evaluated against the entity row using Symfony's
  *     ExpressionLanguage. The result overrides the entity default entirely.
+ *   - A DI tuple `[ServiceClass::class, 'method']`; the service must implement
+ *     RowActionConditionInterface and its method must accept the entity and return bool.
  *
  * The `group` parameter allows multiple properties to share a single
  * composite `<th>`/`<td>` in the admin list view. Properties with the same
@@ -77,7 +79,7 @@ use Attribute;
  * ## Precedence (checked in order)
  *
  *   1. `editable: false`        → never editable (short-circuits everything)
- *   2. `editable: 'expression'` → evaluate; if false, not editable (entity default bypassed)
+ *   2. `editable: 'expression'` or a DI tuple → evaluate; if false, not editable (entity default bypassed)
  *   3. `editable: true`         → editable (entity default bypassed; still needs voter + writable)
  *   4. `editable: null`         → use entity's `#[Admin(enableInlineEdit: ...)]`
  *
@@ -116,11 +118,12 @@ use Attribute;
 class AdminColumn
 {
     /**
-     * @param string|bool|null $editable
+    * @param string|bool|array{0: class-string, 1: string}|null $editable
      *   - null   = inherit from #[Admin(enableInlineEdit: ...)] (default)
      *   - true   = always editable (overrides entity default; still needs voter + writable)
      *   - false  = never editable (overrides entity default)
      *   - string = ExpressionLanguage expression (overrides entity default)
+     *   - array  = [ServiceClass::class, 'method'] DI condition (overrides entity default)
      * @param string|null $group
      *   Composite column group identifier. Properties sharing the same group
      *   are rendered in a single stacked table cell. Null means no grouping.
@@ -144,7 +147,7 @@ class AdminColumn
      *   with an accessible index. Default false.
      */
     public function __construct(
-        public readonly string|bool|null $editable = null,
+        public readonly string|bool|array|null $editable = null,
         public readonly ?string $group = null,
         public readonly bool $collectionDisplay = false,
         public readonly bool $collectionCollapsible = true,

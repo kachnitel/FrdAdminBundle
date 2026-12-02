@@ -1,9 +1,9 @@
 # Kachnitel Admin Bundle
 
 <!-- BADGES -->
-![Tests](<https://img.shields.io/badge/tests-1901%20passed-brightgreen>)
-![Coverage](<https://img.shields.io/badge/coverage-95%25-brightgreen>)
-![Assertions](<https://img.shields.io/badge/assertions-4438-blue>)
+![Tests](<https://img.shields.io/badge/tests-1909%20passed-red>)
+![Coverage](<https://img.shields.io/badge/coverage-94%25-brightgreen>)
+![Assertions](<https://img.shields.io/badge/assertions-4462-blue>)
 ![PHPStan](<https://img.shields.io/badge/PHPStan-10-brightgreen>)
 ![PHPMD](<https://img.shields.io/badge/PHPMD-clean-brightgreen>)
 ![Code Style](<https://img.shields.io/badge/code%20style-clean-brightgreen>)
@@ -194,7 +194,9 @@ final class PurchaseOrderForm extends AdminEntityForm { /* ... */ }
 ```php
 #[AdminColumn(editable: false)]                         // read-only (disabled) on the form
 #[AdminColumn(editable: 'entity.getStatus() != "locked"')]   // read-only when the expression is false
+#[AdminColumn(editable: [OrderEditability::class, 'canEdit'])] // service condition with injected dependencies
 ```
+The condition service implements `RowActionConditionInterface` and its method accepts the entity and returns `bool`.
 
 **Details:** [Forms Guide](docs/FORMS.md)
 

@@ -64,7 +64,7 @@ class Product { }
 
 Individual columns can override the entity default using `#[AdminColumn(editable: ...)]`.
 
-### `#[AdminColumn(editable: null|true|false|'expression')]`
+### `#[AdminColumn(editable: null|true|false|'expression'|[Service::class, 'method'])]`
 
 | Value | Behaviour |
 |-------|-----------|
@@ -72,6 +72,7 @@ Individual columns can override the entity default using `#[AdminColumn(editable
 | `true` | Always editable — overrides the entity default. Useful to opt a single column **in** even when the entity default is `false`. |
 | `false` | Never editable — overrides the entity default. Hides the ✎ trigger entirely. |
 | `'expression'` | ExpressionLanguage string evaluated at runtime. Completely bypasses the entity default. |
+| `[Service::class, 'method']` | Calls a DI service condition with the entity; completely bypasses the entity default. |
 
 ```php
 #[Admin(label: 'Orders', enableInlineEdit: true)]
@@ -93,6 +94,24 @@ class Order
 }
 ```
 
+For application logic that needs injected dependencies, use a service condition
+instead of an expression. The service must implement
+`RowActionConditionInterface`, be registered as a Symfony service, and expose a
+public method receiving the entity and returning `bool`:
+
+```php
+#[AdminColumn(editable: [OrderEditability::class, 'canEditDescription'])]
+private string $description = '';
+
+final class OrderEditability implements RowActionConditionInterface
+{
+    public function canEditDescription(object $entity): bool
+    {
+        // Use injected services to decide whether this row can be edited.
+    }
+}
+```
+
 ### Partial opt-in (entity disabled, columns opted in)
 
 You can enable inline editing on specific columns **without** enabling it at
@@ -105,7 +124,7 @@ the entity level.
 The editability of a column is resolved in this order:
 
 1. `#[AdminColumn(editable: false)]` — **never editable**, short-circuits all other checks
-2. `#[AdminColumn(editable: 'expression')]` — expression evaluated; entity default bypassed
+2. `#[AdminColumn(editable: 'expression'|[Service::class, 'method'])]` — condition evaluated; entity default bypassed
 3. `#[AdminColumn(editable: true)]` — **always eligible**; entity default bypassed
 4. `#[AdminColumn(editable: null)]` or **no** `#[AdminColumn]` — read entity-level `enableInlineEdit`
 

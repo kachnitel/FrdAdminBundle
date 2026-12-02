@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Editability;
 
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
+use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityResolver;
 use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
@@ -38,11 +39,15 @@ final class AdminColumnEditabilityResolverTest extends TestCase
     /** @var RowActionExpressionLanguage&MockObject */
     private RowActionExpressionLanguage $expressionLanguage;
 
+    /** @var AdminColumnEditabilityConditionEvaluator&MockObject */
+    private AdminColumnEditabilityConditionEvaluator $conditionEvaluator;
+
     private AdminColumnEditabilityResolver $resolver;
 
     protected function setUp(): void
     {
         $this->expressionLanguage   = $this->createMock(RowActionExpressionLanguage::class);
+        $this->conditionEvaluator   = $this->createMock(AdminColumnEditabilityConditionEvaluator::class);
 
         // AttributeHelper is a plain reflection service with no dependencies of its
         // own — using the real implementation keeps this test honest about how
@@ -56,6 +61,7 @@ final class AdminColumnEditabilityResolverTest extends TestCase
         $this->resolver = new AdminColumnEditabilityResolver(
             new AttributeHelper(),
             $this->expressionLanguage,
+            $this->conditionEvaluator,
             $this->createStub(\Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface::class),
             $columnPermissions,
         );
@@ -136,6 +142,28 @@ final class AdminColumnEditabilityResolverTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    public function isReadOnlyEvaluatesDiConditionWhenAnEntityIsAvailable(): void
+    {
+        $entity = new ResolverTestEntity();
+        $tuple  = [ResolverTestCondition::class, 'canEdit'];
+
+        $this->conditionEvaluator->expects($this->once())
+            ->method('evaluate')
+            ->with($tuple, $entity)
+            ->willReturn(false);
+
+        $this->assertTrue($this->resolver->isReadOnly(ResolverTestEntity::class, 'serviceCondition', $entity));
+    }
+
+    #[PHPUnit\Test]
+    public function isReadOnlyDoesNotEvaluateDiConditionWithoutAnEntity(): void
+    {
+        $this->conditionEvaluator->expects($this->never())->method('evaluate');
+
+        $this->assertFalse($this->resolver->isReadOnly(ResolverTestEntity::class, 'serviceCondition'));
+    }
+
+    #[PHPUnit\Test]
     public function isReadOnlyDoesNotEvaluateTheExpressionWithoutAnEntity(): void
     {
         $this->expressionLanguage->expects($this->never())->method('evaluate');
@@ -213,6 +241,20 @@ final class AdminColumnEditabilityResolverTest extends TestCase
         $this->assertTrue($this->resolver->isExplicitOverride(ResolverTestEntity::class, 'status', $entity));
     }
 
+    #[PHPUnit\Test]
+    public function isExplicitOverrideEvaluatesDiConditionWhenAnEntityIsAvailable(): void
+    {
+        $entity = new ResolverTestEntity();
+        $tuple  = [ResolverTestCondition::class, 'canEdit'];
+
+        $this->conditionEvaluator->expects($this->once())
+            ->method('evaluate')
+            ->with($tuple, $entity)
+            ->willReturn(true);
+
+        $this->assertTrue($this->resolver->isExplicitOverride(ResolverTestEntity::class, 'serviceCondition', $entity));
+    }
+
     /**
      * Unlike canShow(), an unresolved expression must NOT count as an override —
      * see FieldEditabilityResolverInterface's docblock for why: falling back to
@@ -244,5 +286,10 @@ class ResolverTestEntity
     #[AdminColumn(editable: 'entity.enabled')]
     public string $status = '';
 
+    #[AdminColumn(editable: [ResolverTestCondition::class, 'canEdit'])]
+    public string $serviceCondition = '';
+
     public bool $enabled = false;
 }
+
+class ResolverTestCondition {}

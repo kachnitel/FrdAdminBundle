@@ -45,6 +45,15 @@ final class AdminColumnTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    public function editableCanBeSetToDiConditionTuple(): void
+    {
+        $condition = [AdminColumnConditionFixture::class, 'canEdit'];
+        $attr      = new AdminColumn(editable: $condition);
+
+        $this->assertSame($condition, $attr->editable);
+    }
+
+    #[PHPUnit\Test]
     public function editableCanCombinePropertyAndSecurityChecks(): void
     {
         $attr = new AdminColumn(editable: 'entity.active && is_granted("ROLE_EDITOR")');
@@ -109,3 +118,5 @@ final class AdminColumnTest extends TestCase
         $this->assertSame('entity.getStatus() != "locked"', $attr->editable);
     }
 }
+
+class AdminColumnConditionFixture {}

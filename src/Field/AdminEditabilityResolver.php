@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Field;
 
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
+use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
 use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
@@ -67,6 +68,7 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
     public function __construct(
         private readonly AttributeHelper $attributeHelper,
         private readonly RowActionExpressionLanguage $expressionLanguage,
+        private readonly AdminColumnEditabilityConditionEvaluator $conditionEvaluator,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly PropertyAccessorInterface $propertyAccessor,
         private readonly ObjectAuthorizationChecker $objectAuthChecker,
@@ -127,6 +129,11 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
                 $entity,
                 $this->authorizationChecker,
             );
+        }
+
+        // 2b. Service condition — entity default bypassed, like an expression
+        if ($attr !== null && is_array($attr->editable)) {
+            return $this->conditionEvaluator->evaluate($attr->editable, $entity);
         }
 
         // 3. Explicit true — bypass entity default; eligible

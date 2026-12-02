@@ -42,7 +42,7 @@ use PHPMD\Rule\UnusedFormalParameter;
  *
  *   1. No #[AdminColumn] attribute  → editable (permissive default)
  *   2. editable: false              → read-only (rendered disabled)
- *   3. editable: 'expression'       → read-only when it evaluates to false
+ *   3. editable: 'expression' or DI tuple → read-only when it evaluates to false
  *   4. editable: true               → editable
  *
  * ## Column permissions (#[ColumnPermission])
@@ -73,8 +73,8 @@ use PHPMD\Rule\UnusedFormalParameter;
  *   1. No #[AdminColumn] attribute  → not overridden
  *   2. editable: false              → not overridden
  *   3. editable: true               → overridden (bypasses the auto-skip)
- *   4. editable: 'expression'       → evaluate if $entity is available; if not,
- *                                      not overridden (yet)
+ *   4. editable: 'expression' or DI tuple → evaluate if $entity is available; if not,
+ *                                            not overridden (yet)
  *
  * @see \Kachnitel\AdminBundle\Field\AdminEditabilityResolver the sibling resolver
  *      for list-view inline editing — same underlying attribute, different defaults
@@ -84,6 +84,7 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
     public function __construct(
         private readonly AttributeHelper $attributeHelper,
         private readonly RowActionExpressionLanguage $expressionLanguage,
+        private readonly AdminColumnEditabilityConditionEvaluator $conditionEvaluator,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly ColumnPermissionService $columnPermissions,
     ) {}
@@ -118,16 +119,12 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
             return true;
         }
 
-        if (is_string($column->editable) && $entity !== null) {
-            return $this->expressionLanguage->evaluate($column->editable, $entity, $this->authorizationChecker);
-        }
-
-        return false;
+        return $this->evaluateCondition($column->editable, $entity) ?? false;
     }
 
     /**
-     * Show the value but don't let it change: ADMIN_EDIT denied, `editable: false`, or an
-     * `editable: 'expression'` that evaluates to false for the bound entity.
+    * Show the value but don't let it change: ADMIN_EDIT denied, `editable: false`, or a
+    * condition that evaluates to false for the bound entity.
      *
      * Only consulted by DynamicEntityFormType for fields canShow() accepted. With no
      * entity yet an expression can't be evaluated, so the field is built editable and
@@ -144,11 +141,29 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
 
         $editable = $this->getAdminColumn($entityClass, $property)?->editable;
 
-        if (is_string($editable)) {
-            return $entity !== null && !$this->expressionLanguage->evaluate($editable, $entity, $this->authorizationChecker);
+        $conditionResult = $this->evaluateCondition($editable, $entity);
+
+        return $conditionResult !== null ? !$conditionResult : $editable === false;
+    }
+
+    /**
+     * @param string|bool|array{0: class-string, 1: string}|null $editable
+     */
+    private function evaluateCondition(string|bool|array|null $editable, ?object $entity): ?bool
+    {
+        if ($entity === null) {
+            return null;
         }
 
-        return $editable === false;
+        if (is_string($editable)) {
+            return $this->expressionLanguage->evaluate($editable, $entity, $this->authorizationChecker);
+        }
+
+        if (is_array($editable)) {
+            return $this->conditionEvaluator->evaluate($editable, $entity);
+        }
+
+        return null;
     }
 
     /**
