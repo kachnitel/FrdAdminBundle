@@ -292,8 +292,8 @@ final class AdminEntityInfoRuntimeTest extends TestCase
     {
         $entity = new \stdClass();
         $this->metadata->method('hasAssociation')->willReturn(false);
-        $this->metadata->method('hasField')->with('roles')->willReturn(true);
-        $this->metadata->method('getTypeOfField')->with('roles')->willReturn($type);
+        $this->metadata->expects($this->once())->method('hasField')->with('roles')->willReturn(true);
+        $this->metadata->expects($this->once())->method('getTypeOfField')->with('roles')->willReturn($type);
         $this->metadata->method('getFieldMapping')->willReturn(
             new \Doctrine\ORM\Mapping\FieldMapping(fieldName: 'roles', type: $type, columnName: 'roles')
         );
