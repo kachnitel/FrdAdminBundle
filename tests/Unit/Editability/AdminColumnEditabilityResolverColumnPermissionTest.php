@@ -32,6 +32,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 #[PHPUnit\UsesClass(AttributeHelper::class)]
 #[PHPUnit\UsesClass(ObjectHelper::class)]
 #[PHPUnit\UsesClass(PropertyReflection::class)]
+#[PHPUnit\UsesClass(AdminColumnEditabilityConditionEvaluator::class)]
 #[PHPUnit\Group('column-permission-form')]
 #[PHPUnit\Group('dynamic-form')]
 final class AdminColumnEditabilityResolverColumnPermissionTest extends TestCase
