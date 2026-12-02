@@ -272,6 +272,35 @@ final class AdminEntityInfoRuntimeTest extends TestCase
         $this->assertNull($result);
     }
 
+    /**
+     * Types with no matching inline editor. Offering K:Entity:Field:String for
+     * these writes a string into an array/object-typed setter.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function unsupportedInlineFieldTypes(): iterable
+    {
+        foreach (['json', 'json_array', 'array', 'simple_array', 'object'] as $type) {
+            yield $type => [$type];
+        }
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('inline-edit-unsupported-types')]
+    #[PHPUnit\DataProvider('unsupportedInlineFieldTypes')]
+    public function getFieldComponentNameReturnsNullForUnsupportedFieldType(string $type): void
+    {
+        $entity = new \stdClass();
+        $this->metadata->method('hasAssociation')->willReturn(false);
+        $this->metadata->method('hasField')->with('roles')->willReturn(true);
+        $this->metadata->method('getTypeOfField')->with('roles')->willReturn($type);
+        $this->metadata->method('getFieldMapping')->willReturn(
+            new \Doctrine\ORM\Mapping\FieldMapping(fieldName: 'roles', type: $type, columnName: 'roles')
+        );
+
+        $this->assertNull($this->runtime->getFieldComponentName($entity, 'roles'));
+    }
+
     // ── getColumnAttribute ────────────────────────────────────────────────────
 
     #[PHPUnit\Test]

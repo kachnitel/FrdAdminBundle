@@ -13,6 +13,12 @@ use Kachnitel\AdminBundle\Utils\PropertyReflection;
 
 class AdminEntityInfoRuntime
 {
+    /**
+     * Doctrine types a single-value text input cannot edit. Writing the
+     * submitted string into an array/object-typed setter throws.
+     */
+    private const UNSUPPORTED_INLINE_TYPES = ['json', 'json_array', 'array', 'simple_array', 'object'];
+
     public function __construct(
         private AttributeHelper $attributeHelper,
         private EntityManagerInterface $em
@@ -117,7 +123,12 @@ class AdminEntityInfoRuntime
      *   integer/bigint/smallint            → K:Entity:Field:Int
      *   float/decimal                      → K:Entity:Field:Float
      *   boolean                            → K:Entity:Field:Bool
+     *   json / array / simple_array /
+     *   object (UNSUPPORTED_INLINE_TYPES)  → null (read-only; use the full form)
      *   string / unknown / fallback        → K:Entity:Field:String
+     *
+     * Returning null means "no inline editor": the cell renders read-only and
+     * AdminEditabilityResolver::canEdit() refuses the save, so both agree.
      */
     public function getFieldComponentName(object $entity, string $column): ?string
     {
@@ -137,6 +148,10 @@ class AdminEntityInfoRuntime
             }
 
             $fieldType = $metadata->getTypeOfField($column);
+
+            if (in_array($fieldType, self::UNSUPPORTED_INLINE_TYPES, true)) {
+                return null;
+            }
 
             if ($this->isDateTimeFieldType($fieldType)) {
                 return 'K:Entity:Field:Date';

@@ -12,6 +12,7 @@ use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
+use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityInfoRuntime;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\EntityComponentsBundle\Components\Field\EditabilityResolverInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -34,12 +35,16 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  *   3. `editable: true`         → editable (entity default bypassed; still needs voter + writable)
  *   4. `editable: null`         → read entity's `#[Admin(enableInlineEdit: ...)]`
  *
- * After the above resolves to eligible, four more gates apply:
+ * After the above resolves to eligible, more gates apply:
  *   5. Column permissions must allow both ADMIN_SHOW and ADMIN_EDIT for the property
  *   6. ADMIN_EDIT voter (Symfony security) — class-level, keyed on the entity's short name
  *   7. Object-level authorization via ObjectAuthorizationChecker — this specific entity
  *       instance. No-op unless the entity's class has #[Admin(enableObjectAuth: true)].
- *   8. PropertyAccessor::isWritable() (setter presence)
+ *   8. An inline field component must exist for the property's type
+ *       (AdminEntityInfoRuntime::getFieldComponentName() is non-null) — the same
+ *       check that decides whether the ✎ trigger renders, so UI and save agree.
+ *       JSON / array columns have none.
+ *   9. PropertyAccessor::isWritable() (setter presence)
  *
  * ## This is the single choke point for inline-edit authorization
  *
@@ -73,6 +78,7 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
         private readonly PropertyAccessorInterface $propertyAccessor,
         private readonly ObjectAuthorizationChecker $objectAuthChecker,
         private readonly ColumnPermissionService $columnPermissions,
+        private readonly AdminEntityInfoRuntime $entityInfo,
     ) {}
 
     public function canEdit(object $entity, string $property): bool
@@ -105,7 +111,12 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
             return false;
         }
 
-        // 8. Property must have a setter
+        // 8. An inline editor must exist for this property's type (e.g. not JSON/array)
+        if ($this->entityInfo->getFieldComponentName($entity, $property) === null) {
+            return false;
+        }
+
+        // 9. Property must have a setter
         return $this->propertyAccessor->isWritable($entity, $property);
     }
 

@@ -15,6 +15,7 @@ use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Tests\Fixtures\ColumnPermissionFormEntity;
+use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityInfoRuntime;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Doctrine\Persistence\Proxy;
 use Kachnitel\AdminBundle\Attribute\ColumnPermission;
@@ -57,6 +58,9 @@ final class AdminEditabilityResolverTest extends TestCase
     /** @var AdminColumnEditabilityConditionEvaluator&MockObject */
     private AdminColumnEditabilityConditionEvaluator $conditionEvaluator;
 
+    /** @var AdminEntityInfoRuntime&MockObject */
+    private AdminEntityInfoRuntime $entityInfo;
+
     private AdminEditabilityResolver $resolver;
 
     protected function setUp(): void
@@ -76,6 +80,10 @@ final class AdminEditabilityResolverTest extends TestCase
         $this->columnPermissions = $this->createMock(ColumnPermissionService::class);
         $this->columnPermissions->method('canShowAndEdit')->willReturn(true);
 
+        // Every property is inline-editable by type unless a test says otherwise.
+        $this->entityInfo = $this->createMock(AdminEntityInfoRuntime::class);
+        $this->entityInfo->method('getFieldComponentName')->willReturn('K:Entity:Field:String');
+
         $this->resolver = $this->buildResolver();
     }
 
@@ -89,6 +97,7 @@ final class AdminEditabilityResolverTest extends TestCase
             $this->propertyAccessor,
             $this->objectAuthChecker,
             $this->columnPermissions,
+            $this->entityInfo,
         );
     }
 
@@ -544,6 +553,44 @@ final class AdminEditabilityResolverTest extends TestCase
         $this->resolver = $this->buildResolver();
 
         $this->resolver->canEdit($entity, 'title');
+    }
+
+    // ── Field type support (single source of truth with the ✎ trigger) ────────
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('inline-edit-unsupported-types')]
+    public function canEditReturnsFalseWhenNoInlineFieldComponentExistsForProperty(): void
+    {
+        $entity = new AdminEditabilityBaseEntity();
+
+        $this->stubColumnAttr(new AdminColumn(editable: true));
+        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
+        $this->stubVoterGranted(true);
+        $this->stubWritable(true);
+
+        $this->entityInfo = $this->createMock(AdminEntityInfoRuntime::class);
+        $this->entityInfo
+            ->expects($this->once())
+            ->method('getFieldComponentName')
+            ->with($this->identicalTo($entity), 'title')
+            ->willReturn(null);
+        $this->resolver = $this->buildResolver();
+
+        $this->assertFalse($this->resolver->canEdit($entity, 'title'));
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('inline-edit-unsupported-types')]
+    public function canEditStaysTrueWhenInlineFieldComponentExists(): void
+    {
+        $entity = new AdminEditabilityBaseEntity();
+
+        $this->stubColumnAttr(new AdminColumn(editable: true));
+        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
+        $this->stubVoterGranted(true);
+        $this->stubWritable(true);
+
+        $this->assertTrue($this->resolver->canEdit($entity, 'title'));
     }
 }
 

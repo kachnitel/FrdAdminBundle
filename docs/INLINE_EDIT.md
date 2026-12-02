@@ -298,7 +298,11 @@ Fields **not** currently editable inline:
 
 - Computed / virtual columns
 - Columns without a setter
-- JSON / array columns
+- JSON / array columns (`json`, `json_array`, `array`, `simple_array`, `object`) — the cell stays read-only
+  and saves are refused; edit them on the full form
+
+> **Credential columns:** a plain `string` column such as `User::$password` is inline-editable, and an inline
+> write stores the submitted text as-is (no hashing). Mark such columns `#[AdminColumn(editable: false)]`.
 
 ---
 
