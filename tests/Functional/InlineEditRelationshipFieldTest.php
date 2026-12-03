@@ -144,4 +144,32 @@ final class InlineEditRelationshipFieldTest extends ComponentTestCase
             'Saving an untouched relationship must not set it to null.',
         );
     }
+
+    /**
+     * Diagnostic: the browser rehydrates from the data-live-props-value attribute
+     * of the *display-mode* render. If selectedId is missing or null there, the
+     * value is lost before any action runs (serialization side). If it is present
+     * but testSelectedIdSurvivesHydrationWhenEditIsActivated fails, the value is
+     * lost during hydration (server side).
+     */
+    #[PHPUnit\Group('inline-edit-relationship-state')]
+    public function testDisplayRenderDehydratesSelectedIdIntoLiveProps(): void
+    {
+        $fixture = $this->createOwnerWithRelation();
+        $field   = $this->mountField($fixture['owner']);
+
+        $html = (string) $field->render();
+
+        self::assertSame(
+            1,
+            preg_match('/data-live-props-value="([^"]*)"/', $html, $matches),
+            'Rendered field must carry data-live-props-value.',
+        );
+
+        /** @var array<string, mixed>|null $props */
+        $props = json_decode(html_entity_decode($matches[1]), true);
+        self::assertIsArray($props);
+        $this->assertArrayHasKey('selectedId', $props);
+        $this->assertSame($fixture['relatedId'], $props['selectedId']);
+    }
 }
