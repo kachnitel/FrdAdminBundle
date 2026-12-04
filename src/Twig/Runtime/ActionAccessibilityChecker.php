@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Runtime;
 
-use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Symfony\Component\Form\FormRegistryInterface;
@@ -39,9 +39,7 @@ final class ActionAccessibilityChecker
         private readonly ?AuthorizationCheckerInterface $authChecker,
         private readonly ?EntityDiscoveryService $entityDiscovery,
         private readonly ?FormRegistryInterface $formRegistry,
-        private readonly string $formNamespace,
-        private readonly string $formSuffix,
-        private readonly string $entityNamespace,
+        private readonly ?AdminFormTypeResolver $formTypeResolver = null,
     ) {}
 
     /**
@@ -93,26 +91,14 @@ final class ActionAccessibilityChecker
             return true;
         }
 
-        try {
-            $entityClass = $this->entityDiscovery->resolveEntityClass($entityShortName, $this->entityNamespace);
-
-            if ($entityClass !== null) {
-                $adminAttr = $this->entityDiscovery->getAdminAttribute($entityClass);
-                $formType  = $adminAttr?->getFormType()
-                    ?: $this->formNamespace . $entityShortName . $this->formSuffix;
-
-                if ($this->formRegistry->hasType($formType)) {
-                    return true;
-                }
-
-                // DynamicEntityFormType is always available as a fallback for any
-                // resolvable Doctrine entity — no hand-written FormType required.
-                return $this->formRegistry->hasType(DynamicEntityFormType::class);
-            }
-        } catch (\Exception) {
-            // Fall through to default check below.
+        if ($this->formTypeResolver === null) {
+            return false;
         }
 
-        return $this->formRegistry->hasType($this->formNamespace . $entityShortName . $this->formSuffix);
+        try {
+            return $this->formTypeResolver->isAvailable($entityShortName);
+        } catch (\Exception) {
+            return false;
+        }
     }
 }

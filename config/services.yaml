@@ -96,9 +96,7 @@ services:
             $authChecker: '@?security.authorization_checker'
             $entityDiscovery: '@Kachnitel\AdminBundle\Service\EntityDiscoveryService'
             $formRegistry: '@form.registry'
-            $formNamespace: '%kachnitel_admin.form_namespace%'
-            $formSuffix: '%kachnitel_admin.form_suffix%'
-            $entityNamespace: '%kachnitel_admin.entity_namespace%'
+            $formTypeResolver: '@Kachnitel\AdminBundle\Service\AdminFormTypeResolver'
 
     # AdminRouteRuntime — route resolution and URL generation
     Kachnitel\AdminBundle\Twig\Runtime\AdminRouteRuntime:
@@ -129,11 +127,24 @@ services:
             $entityNamespace: '%kachnitel_admin.entity_namespace%'
             $formNamespace: '%kachnitel_admin.form_namespace%'
             $formSuffix: '%kachnitel_admin.form_suffix%'
-            $formRegistry: '@form.registry'
+            $resolver: '@Kachnitel\AdminBundle\Service\AdminFormTypeResolver'
             $objectAuthChecker: '@Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker'
             $routePrefix: '%kachnitel_admin.route_prefix%'
             $requiredRole: '%kachnitel_admin.required_role%'
         tags: ['controller.service_arguments']
+
+    Kachnitel\AdminBundle\Service\AdminFormTypeResolver:
+        arguments:
+            $entityDiscovery: '@Kachnitel\AdminBundle\Service\EntityDiscoveryService'
+            $formRegistry: '@form.registry'
+            $formNamespace: '%kachnitel_admin.form_namespace%'
+            $formSuffix: '%kachnitel_admin.form_suffix%'
+            $entityNamespace: '%kachnitel_admin.entity_namespace%'
+
+    Kachnitel\AdminBundle\Command\DebugDataSourceCommand:
+        arguments:
+            $requiredRole: '%kachnitel_admin.required_role%'
+            $formTypeResolver: '@Kachnitel\AdminBundle\Service\AdminFormTypeResolver'
 
     Kachnitel\AdminBundle\Controller\DataSourceController:
         arguments:

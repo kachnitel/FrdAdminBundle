@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 
 use Kachnitel\AdminBundle\Attribute\AdminRoutes;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
@@ -61,9 +62,9 @@ final class AdminRouteRuntimeTest extends TestCase
             $auth,
             $entityDiscovery,
             $formRegistry,
-            $formNamespace,
-            $formSuffix,
-            $entityNamespace,
+            $entityDiscovery !== null && $formRegistry !== null
+                ? new AdminFormTypeResolver($entityDiscovery, $formRegistry, $formNamespace, $formSuffix, $entityNamespace)
+                : null,
         );
 
         return new AdminRouteRuntime(

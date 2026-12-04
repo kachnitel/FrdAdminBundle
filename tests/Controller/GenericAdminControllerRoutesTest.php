@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityRepository;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
@@ -67,7 +68,7 @@ final class GenericAdminControllerRoutesTest extends TestCase
             entityNamespace: self::ENTITY_NAMESPACE,
             formNamespace: 'App\\Form\\',
             formSuffix: 'FormType',
-            formRegistry: $this->formRegistry,
+            resolver: $this->createStub(AdminFormTypeResolver::class),
             requiredRole: $requiredRole,
             templateResolver: new AdminTemplateResolver(
                 new Environment(new ArrayLoader()),

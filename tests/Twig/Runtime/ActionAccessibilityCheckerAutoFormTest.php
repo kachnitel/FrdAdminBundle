@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Twig\Runtime;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Twig\Runtime\ActionAccessibilityChecker;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -17,6 +18,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 #[PHPUnit\CoversClass(ActionAccessibilityChecker::class)]
 #[PHPUnit\UsesClass(Admin::class)]
+#[PHPUnit\UsesClass(AdminFormTypeResolver::class)]
 #[PHPUnit\Group('auto-form')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class ActionAccessibilityCheckerAutoFormTest extends TestCase
@@ -43,9 +45,13 @@ final class ActionAccessibilityCheckerAutoFormTest extends TestCase
             authChecker: $this->authChecker,
             entityDiscovery: $this->entityDiscovery,
             formRegistry: $this->formRegistry,
-            formNamespace: 'App\\Form\\',
-            formSuffix: 'FormType',
-            entityNamespace: 'App\\Entity\\',
+            formTypeResolver: new AdminFormTypeResolver(
+                $this->entityDiscovery,
+                $this->formRegistry,
+                'App\\Form\\',
+                'FormType',
+                'App\\Entity\\',
+            ),
         );
     }
 

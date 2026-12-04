@@ -10,13 +10,13 @@ use Kachnitel\AdminBundle\Archive\ArchiveConfig;
 use Kachnitel\AdminBundle\Archive\ArchiveEntityService;
 use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Form\FormRegistryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -62,7 +62,7 @@ final class GenericAdminControllerArchiveTest extends TestCase
             entityNamespace: self::ENTITY_NAMESPACE,
             formNamespace: 'App\\Form\\',
             formSuffix: 'FormType',
-            formRegistry: $this->createStub(FormRegistryInterface::class),
+            resolver: $this->createStub(AdminFormTypeResolver::class),
             requiredRole: $requiredRole,
             templateResolver: $this->createStub(\Kachnitel\AdminBundle\Service\AdminTemplateResolver::class)
         );

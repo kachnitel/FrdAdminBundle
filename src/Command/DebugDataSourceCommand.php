@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Command;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\DataSourceContracts\FilterMetadata;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -25,7 +26,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class DebugDataSourceCommand extends Command
 {
     public function __construct(
-        private readonly DataSourceRegistry $registry
+        private readonly DataSourceRegistry $registry,
+        private readonly ?string $requiredRole = null,
+        private readonly ?AdminFormTypeResolver $formTypeResolver = null,
     ) {
         parent::__construct();
     }
@@ -101,6 +104,7 @@ class DebugDataSourceCommand extends Command
 
         $this->displayBasicInfo($io, $dataSource);
         $this->displaySupportedActions($io, $dataSource);
+        $this->displayAdminConfiguration($io, $dataSource);
         $this->displayColumns($io, $dataSource);
         $this->displayFilters($io, $dataSource);
 
@@ -130,14 +134,91 @@ class DebugDataSourceCommand extends Command
     private function displaySupportedActions(SymfonyStyle $io, DataSourceInterface $dataSource): void
     {
         $io->section('Supported Actions');
-        $actions = ['index', 'show', 'new', 'edit', 'delete', 'batch_delete'];
-        $supportedActions = [];
+        $actions = ['index', 'show', 'new', 'edit', 'delete', 'batch_delete', 'column_visibility', 'archive'];
+        $rows = [];
 
         foreach ($actions as $action) {
-            $supportedActions[] = sprintf('%s: %s', $action, $dataSource->supportsAction($action) ? '✓' : '✗');
+            if ($action === 'archive' && $dataSource instanceof DoctrineDataSource) {
+                $supported = !$dataSource->getAdminAttribute()->isArchiveDisabled();
+            } elseif ($action === 'archive') {
+                $supported = false;
+            } else {
+                try {
+                    $supported = $dataSource->supportsAction($action);
+                } catch (\Throwable) {
+                    $supported = false;
+                }
+            }
+
+            $rows[] = [
+                $action,
+                $supported ? '✓' : '✗',
+                $this->getActionPermission($dataSource, $action),
+            ];
         }
 
-        $io->listing($supportedActions);
+        $io->table(['Action', 'Supported', 'Permission / Access'], $rows);
+    }
+
+    private function displayAdminConfiguration(SymfonyStyle $io, DataSourceInterface $dataSource): void
+    {
+        if (!$dataSource instanceof DoctrineDataSource) {
+            $io->section('Admin Configuration');
+            $io->text('<info>Not available for custom data sources</info>');
+
+            return;
+        }
+
+        $admin = $dataSource->getAdminAttribute();
+
+        $io->section('Admin Configuration');
+        $io->definitionList(
+            ['Entity Class' => $dataSource->getEntityClass()],
+            ['Resolved Form Type' => $this->formTypeResolver !== null
+                ? $this->formTypeResolver->resolve($dataSource->getShortName())
+                : ($admin->getFormType() ?? '<not resolved>')],
+            ['Object Authorization' => $admin->isEnableObjectAuth() ? 'enabled' : 'disabled'],
+            ['Filters' => $admin->isEnableFilters() ? 'enabled' : 'disabled'],
+            ['Batch Actions' => $admin->isEnableBatchActions() ? 'enabled' : 'disabled'],
+            ['Column Visibility' => $admin->isEnableColumnVisibility() ? 'enabled' : 'disabled'],
+            ['Inline Editing' => $admin->isEnableInlineEdit() ? 'enabled' : 'disabled'],
+            ['Archive Expression' => $admin->getArchiveExpression() ?? '<global/default>'],
+            ['Archive Role' => $admin->getArchiveRole() ?? '<global/default or authenticated>'],
+            ['Archive Disabled' => $admin->isArchiveDisabled() ? 'yes' : 'no'],
+        );
+    }
+
+    private function getActionPermission(DataSourceInterface $dataSource, string $action): string
+    {
+        if (!$dataSource instanceof DoctrineDataSource) {
+            return $action === 'column_visibility' ? 'User preference' : 'Not exposed by data source';
+        }
+
+        $admin = $dataSource->getAdminAttribute();
+        $permissionAction = match ($action) {
+            'batch_delete' => 'delete',
+            'column_visibility' => null,
+            default => $action,
+        };
+
+        if ($permissionAction === null) {
+            return 'User preference (no voter check)';
+        }
+
+        if ($admin->isActionDisabled($permissionAction)) {
+            return 'Disabled for everyone';
+        }
+
+        $permission = $admin->getPermissionForAction($permissionAction);
+        if ($permission !== null) {
+            return $permission;
+        }
+
+        if ($this->requiredRole === null) {
+            return 'Authentication disabled';
+        }
+
+        return $this->requiredRole;
     }
 
     private function displayColumns(SymfonyStyle $io, DataSourceInterface $dataSource): void

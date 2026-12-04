@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Twig\Runtime\ActionAccessibilityChecker;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -14,6 +15,7 @@ use Symfony\Component\Form\FormRegistryInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 #[PHPUnit\CoversClass(ActionAccessibilityChecker::class)]
+#[PHPUnit\UsesClass(AdminFormTypeResolver::class)]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class ActionAccessibilityCheckerTest extends TestCase
 {
@@ -34,13 +36,19 @@ final class ActionAccessibilityCheckerTest extends TestCase
         $this->entityDiscovery = $this->createMock(EntityDiscoveryService::class);
         $this->formRegistry = $this->createMock(FormRegistryInterface::class);
 
+        $formTypeResolver = new AdminFormTypeResolver(
+            $this->entityDiscovery,
+            $this->formRegistry,
+            'App\\Form\\',
+            'FormType',
+            'App\\Entity\\',
+        );
+
         $this->checker = new ActionAccessibilityChecker(
             authChecker: $this->authChecker,
             entityDiscovery: $this->entityDiscovery,
             formRegistry: $this->formRegistry,
-            formNamespace: 'App\\Form\\',
-            formSuffix: 'FormType',
-            entityNamespace: 'App\\Entity\\',
+            formTypeResolver: $formTypeResolver,
         );
     }
 
@@ -98,9 +106,13 @@ final class ActionAccessibilityCheckerTest extends TestCase
             authChecker: null,
             entityDiscovery: $this->entityDiscovery,
             formRegistry: $this->formRegistry,
-            formNamespace: 'App\\Form\\',
-            formSuffix: 'FormType',
-            entityNamespace: 'App\\Entity\\',
+            formTypeResolver: new AdminFormTypeResolver(
+                $this->entityDiscovery,
+                $this->formRegistry,
+                'App\\Form\\',
+                'FormType',
+                'App\\Entity\\',
+            ),
         );
 
         $this->assertTrue(
@@ -249,9 +261,6 @@ final class ActionAccessibilityCheckerTest extends TestCase
             authChecker: null,
             entityDiscovery: null,
             formRegistry: null,
-            formNamespace: 'App\\Form\\',
-            formSuffix: 'FormType',
-            entityNamespace: 'App\\Entity\\',
         );
 
         $this->assertTrue(

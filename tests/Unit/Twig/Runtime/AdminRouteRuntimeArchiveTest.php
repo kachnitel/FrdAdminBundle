@@ -63,9 +63,7 @@ final class AdminRouteRuntimeArchiveTest extends TestCase
             $auth,
             null,
             null,
-            'App\\Form\\',
-            'FormType',
-            'App\\Entity\\',
+            null,
         );
 
         return new AdminRouteRuntime(

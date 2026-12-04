@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
@@ -15,7 +16,6 @@ use Kachnitel\AdminBundle\Tests\Fixtures\PermissiveObjectAuthorizationChecker;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Form\FormRegistryInterface;
 
 #[PHPUnit\CoversClass(GenericAdminController::class)]
 #[PHPUnit\UsesClass(Admin::class)]
@@ -27,13 +27,13 @@ final class GenericAdminControllerFormComponentTest extends TestCase
     /** @var EntityDiscoveryService&MockObject */
     private EntityDiscoveryService $entityDiscovery;
 
-    /** @var FormRegistryInterface&MockObject */
-    private FormRegistryInterface $formRegistry;
+    /** @var AdminFormTypeResolver&MockObject */
+    private AdminFormTypeResolver $resolver;
 
     protected function setUp(): void
     {
         $this->entityDiscovery = $this->createMock(EntityDiscoveryService::class);
-        $this->formRegistry    = $this->createMock(FormRegistryInterface::class);
+        $this->resolver        = $this->createMock(AdminFormTypeResolver::class);
     }
 
     private function makeController(): GenericAdminController
@@ -44,7 +44,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             entityNamespace:  'App\\Entity\\',
             formNamespace:    'App\\Form\\',
             formSuffix:       'FormType',
-            formRegistry:     $this->formRegistry,
+            resolver:         $this->resolver,
             objectAuthChecker: new PermissiveObjectAuthorizationChecker(),
             templateResolver: $this->createStub(AdminTemplateResolver::class),
         );
@@ -60,7 +60,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             ->willReturn(CtrlFixtureWithFormComponent::class);
         $this->entityDiscovery->method('getAdminAttribute')
             ->willReturn(new Admin(formComponent: 'App:Form:Custom'));
-        $this->formRegistry->method('hasType')->willReturn(true); // would normally win
+        $this->resolver->method('resolve')->willReturn('App:Form:Custom');
 
         $component = $this->callGetFormComponentName('CtrlFixtureWithFormComponent');
 
@@ -75,7 +75,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             ->willReturn(CtrlFixtureInlineEdit::class);
         $this->entityDiscovery->method('getAdminAttribute')
             ->willReturn(new Admin(enableInlineEdit: true));
-        $this->formRegistry->method('hasType')->willReturn(true);
+        $this->resolver->method('resolve')->willReturn('App\\Form\\CtrlFixtureInlineEditFormType');
 
         $component = $this->callGetFormComponentName('CtrlFixtureInlineEdit');
 
@@ -90,7 +90,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
     //         ->willReturn(CtrlFixtureInlineEdit::class);
     //     $this->entityDiscovery->method('getAdminAttribute')
     //         ->willReturn(new Admin(enableInlineEdit: true));
-    //     $this->formRegistry->method('hasType')->willReturn(false);
+    //     $this->resolver->method('resolve')->willReturn(false);
 
     //     $component = $this->callGetFormComponentName('CtrlFixtureInlineEdit');
 
@@ -105,7 +105,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
     //         ->willReturn(CtrlFixtureEditableCol::class);
     //     $this->entityDiscovery->method('getAdminAttribute')
     //         ->willReturn(new Admin());
-    //     $this->formRegistry->method('hasType')->willReturn(false);
+    //     $this->resolver->method('resolve')->willReturn(false);
 
     //     $component = $this->callGetFormComponentName('CtrlFixtureEditableCol');
 
@@ -120,7 +120,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             ->willReturn(CtrlFixtureNoEdit::class);
         $this->entityDiscovery->method('getAdminAttribute')
             ->willReturn(new Admin());
-        $this->formRegistry->method('hasType')->willReturn(false);
+        $this->resolver->method('resolve')->willReturn(DynamicEntityFormType::class);
 
         $component = $this->callGetFormComponentName('CtrlFixtureNoEdit');
 
@@ -136,7 +136,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             ->willReturn(CtrlFixtureEditableFalse::class);
         $this->entityDiscovery->method('getAdminAttribute')
             ->willReturn(new Admin());
-        $this->formRegistry->method('hasType')->willReturn(false);
+        $this->resolver->method('resolve')->willReturn(DynamicEntityFormType::class);
 
         $component = $this->callGetFormComponentName('CtrlFixtureEditableFalse');
 
@@ -149,7 +149,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
     {
         $this->entityDiscovery->method('resolveEntityClass')->willReturn(null);
         $this->entityDiscovery->method('getAdminAttribute')->willReturn(null);
-        $this->formRegistry->method('hasType')->willReturn(false);
+        $this->resolver->method('resolve')->willReturn('App\\Form\\UnknownFormType');
 
         $component = $this->callGetFormComponentName('Unknown');
 
@@ -164,7 +164,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             ->willReturn(CtrlFixtureNoEdit::class);
         $this->entityDiscovery->method('getAdminAttribute')
             ->willReturn(new Admin(formType: 'App\\Form\\CustomType'));
-        $this->formRegistry->method('hasType')->willReturn(false);
+        $this->resolver->method('resolve')->willReturn('App\\Form\\CustomType');
 
         $formType = $this->callGetFormType('CtrlFixtureNoEdit');
 
@@ -177,8 +177,8 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             ->willReturn(CtrlFixtureNoEdit::class);
         $this->entityDiscovery->method('getAdminAttribute')
             ->willReturn(new Admin());
-        $this->formRegistry->method('hasType')
-            ->willReturnCallback(fn (string $type): bool => $type === 'App\\Form\\CtrlFixtureNoEditFormType');
+        $this->resolver->method('resolve')
+            ->willReturn('App\\Form\\CtrlFixtureNoEditFormType');
 
         $formType = $this->callGetFormType('CtrlFixtureNoEdit');
 
@@ -192,7 +192,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
         $this->entityDiscovery->method('getAdminAttribute')
             ->willReturn(new Admin());
         // Custom type not registered
-        $this->formRegistry->method('hasType')->willReturn(false);
+        $this->resolver->method('resolve')->willReturn(DynamicEntityFormType::class);
 
         $formType = $this->callGetFormType('CtrlFixtureNoEdit');
 
@@ -204,7 +204,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
         // Non-Doctrine / unknown entity
         $this->entityDiscovery->method('resolveEntityClass')->willReturn(null);
         $this->entityDiscovery->method('getAdminAttribute')->willReturn(null);
-        $this->formRegistry->method('hasType')->willReturn(false);
+        $this->resolver->method('resolve')->willReturn('App\\Form\\UnknownFormType');
 
         $formType = $this->callGetFormType('Unknown');
 
@@ -219,7 +219,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
         $this->entityDiscovery->method('getAdminAttribute')
             ->willReturn(new Admin(formType: 'App\\Form\\OverrideType'));
         // Even if the convention type is registered, the attribute wins
-        $this->formRegistry->method('hasType')->willReturn(true);
+        $this->resolver->method('resolve')->willReturn('App\\Form\\OverrideType');
 
         $formType = $this->callGetFormType('CtrlFixtureNoEdit');
 

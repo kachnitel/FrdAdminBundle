@@ -12,6 +12,7 @@ use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
@@ -20,7 +21,6 @@ use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Form\FormRegistryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -78,7 +78,7 @@ final class GenericAdminControllerObjectAuthorizationTest extends TestCase
             entityNamespace: self::ENTITY_NAMESPACE,
             formNamespace: 'App\\Form\\',
             formSuffix: 'FormType',
-            formRegistry: $this->createStub(FormRegistryInterface::class),
+            resolver: $this->createStub(AdminFormTypeResolver::class),
             objectAuthChecker: $objectAuthChecker,
             templateResolver: $this->createStub(\Kachnitel\AdminBundle\Service\AdminTemplateResolver::class),
         );
@@ -217,7 +217,7 @@ final class GenericAdminControllerObjectAuthorizationTest extends TestCase
             entityNamespace: self::ENTITY_NAMESPACE,
             formNamespace: 'App\\Form\\',
             formSuffix: 'FormType',
-            formRegistry: $this->createStub(FormRegistryInterface::class),
+            resolver: $this->createStub(AdminFormTypeResolver::class),
             objectAuthChecker: $this->denyingChecker(AdminEntityVoter::ADMIN_DELETE, $entity),
             templateResolver: $this->createStub(\Kachnitel\AdminBundle\Service\AdminTemplateResolver::class)
         );

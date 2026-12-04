@@ -9,6 +9,7 @@ use Kachnitel\DataSourceContracts\ColumnMetadata;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\DataSourceContracts\FilterEnumOptions;
 use Kachnitel\DataSourceContracts\FilterMetadata;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -255,12 +256,60 @@ final class DebugDataSourceCommandTest extends TestCase
         $output = $this->commandTester->getDisplay();
 
         $this->assertStringContainsString('Supported Actions', $output);
-        $this->assertStringContainsString('index: ✓', $output);
-        $this->assertStringContainsString('show: ✓', $output);
-        $this->assertStringContainsString('new: ✗', $output);
-        $this->assertStringContainsString('edit: ✗', $output);
-        $this->assertStringContainsString('delete: ✗', $output);
-        $this->assertStringContainsString('batch_delete: ✗', $output);
+        $this->assertMatchesRegularExpression('/\bindex\s+✓/', $output);
+        $this->assertMatchesRegularExpression('/\bshow\s+✓/', $output);
+        $this->assertMatchesRegularExpression('/\bnew\s+✗/', $output);
+        $this->assertMatchesRegularExpression('/\bedit\s+✗/', $output);
+        $this->assertMatchesRegularExpression('/\bdelete\s+✗/', $output);
+        $this->assertMatchesRegularExpression('/\bbatch_delete\s+✗/', $output);
+    }
+
+    public function testShowDetailsDisplaysEffectiveDoctrinePermissions(): void
+    {
+        $admin = new \Kachnitel\AdminBundle\Attribute\Admin(
+            permissions: [
+                'index' => 'ROLE_PRODUCT_VIEW',
+                'delete' => false,
+            ],
+            enableBatchActions: true,
+            enableColumnVisibility: true,
+            enableInlineEdit: true,
+            enableObjectAuth: true,
+        );
+
+        $dataSource = $this->createMock(DoctrineDataSource::class);
+        $dataSource->method('getIdentifier')->willReturn('product');
+        $dataSource->method('getLabel')->willReturn('Products');
+        $dataSource->method('getIcon')->willReturn(null);
+        $dataSource->method('getIdField')->willReturn('id');
+        $dataSource->method('getDefaultSortBy')->willReturn('name');
+        $dataSource->method('getDefaultSortDirection')->willReturn('ASC');
+        $dataSource->method('getDefaultItemsPerPage')->willReturn(25);
+        $dataSource->method('getEntityClass')->willReturn('App\\Entity\\Product');
+        $dataSource->method('getShortName')->willReturn('Product');
+        $dataSource->method('getAdminAttribute')->willReturn($admin);
+        $dataSource->method('supportsAction')->willReturn(true);
+        $dataSource->method('getColumns')->willReturn([]);
+        $dataSource->method('getFilters')->willReturn([]);
+
+        $this->registry->expects($this->once())->method('get')->with('product')->willReturn($dataSource);
+
+        $formTypeResolver = $this->createMock(AdminFormTypeResolver::class);
+        $formTypeResolver->expects($this->once())->method('resolve')->with('Product')->willReturn('App\\Form\\ProductFormType');
+
+        $command = new DebugDataSourceCommand($this->registry, 'ROLE_ADMIN', $formTypeResolver);
+        $tester = new CommandTester($command);
+        $tester->execute(['--identifier' => 'product']);
+
+        $output = $tester->getDisplay();
+        $this->assertStringContainsString('ROLE_PRODUCT_VIEW', $output);
+        $this->assertStringContainsString('Disabled for everyone', $output);
+        $this->assertStringContainsString('ROLE_ADMIN', $output);
+        $this->assertStringContainsString('Object Authorization', $output);
+        $this->assertStringContainsString('Inline Editing', $output);
+        $this->assertStringContainsString('App\\Entity\\Product', $output);
+        $this->assertStringContainsString('Resolved Form Type', $output);
+        $this->assertStringContainsString('App\\Form\\ProductFormType', $output);
     }
 
     public function testShowDetailsWithNoColumnsAndFilters(): void

@@ -7,13 +7,12 @@ namespace Kachnitel\AdminBundle\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Archive\ArchiveEntityService;
 use Kachnitel\AdminBundle\Archive\ArchiveService;
-use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
-use Symfony\Component\Form\FormRegistryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -57,7 +56,7 @@ class GenericAdminController extends AbstractAdminController
         private readonly string $entityNamespace,
         private readonly string $formNamespace,
         private readonly string $formSuffix,
-        private readonly FormRegistryInterface $formRegistry,
+        private readonly AdminFormTypeResolver $resolver,
         ObjectAuthorizationChecker $objectAuthChecker,
         private readonly AdminTemplateResolver $templateResolver,
         private readonly string $routePrefix = 'app_admin_entity',
@@ -145,29 +144,15 @@ class GenericAdminController extends AbstractAdminController
      */
     protected function getFormType(string $class): string
     {
-        // 1. Explicit formType on the #[Admin] attribute
-        $entityClass = $this->entityDiscovery->resolveEntityClass($class, $this->entityNamespace);
-        if ($entityClass !== null) {
-            $adminAttr = $this->entityDiscovery->getAdminAttribute($entityClass);
-            if ($adminAttr?->getFormType() !== null) {
-                return $adminAttr->getFormType();
-            }
-        }
+        // $resolver = new AdminFormTypeResolver(
+        //     $this->entityDiscovery,
+        //     $this->formRegistry,
+        //     $this->formNamespace,
+        //     $this->formSuffix,
+        //     $this->entityNamespace,
+        // );
 
-        // 2. Hand-written FormType in the configured namespace
-        $customType = parent::getFormType($class);
-        if ($this->formRegistry->hasType($customType)) {
-            return $customType;
-        }
-
-        // 3. DynamicEntityFormType — auto-generated fallback for Doctrine entities
-        if ($entityClass !== null) {
-            return DynamicEntityFormType::class;
-        }
-
-        // Non-Doctrine data source — return the custom type string as-is.
-        // AdminEntityForm will surface a clear error if the type is not registered.
-        return $customType;
+        return $this->resolver->resolve($class);
     }
 
     #[Route('/admin/{entitySlug}', name: 'app_admin_entity_index', methods: ['GET'])]
