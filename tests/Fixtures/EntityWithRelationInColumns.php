@@ -17,6 +17,7 @@ use Kachnitel\AdminBundle\Attribute\Admin;
 #[Admin(
     label: 'Relation Column Entities',
     columns: ['id', 'title', 'relatedEntity'],
+    enableInlineEdit: true,
 )]
 class EntityWithRelationInColumns
 {
