@@ -1,10 +1,10 @@
 # Kachnitel Admin Bundle
 
 <!-- BADGES -->
-![Tests](<https://img.shields.io/badge/tests-1924%20passed-brightgreen>)
-![Coverage](<https://img.shields.io/badge/coverage-94%25-brightgreen>)
-![Assertions](<https://img.shields.io/badge/assertions-4508-blue>)
-![PHPStan](<https://img.shields.io/badge/PHPStan-10-brightgreen>)
+![Tests](<https://img.shields.io/badge/tests-1931%20passed-red>)
+![Coverage](<https://img.shields.io/badge/coverage-90%25-brightgreen>)
+![Assertions](<https://img.shields.io/badge/assertions-3810-blue>)
+![PHPStan](<https://img.shields.io/badge/PHPStan-10-red>)
 ![PHPMD](<https://img.shields.io/badge/PHPMD-clean-brightgreen>)
 ![Code Style](<https://img.shields.io/badge/code%20style-clean-brightgreen>)
 ![Vitest](<https://img.shields.io/badge/vitest-37%20passed-brightgreen>)

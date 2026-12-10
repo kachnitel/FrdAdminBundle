@@ -25,7 +25,7 @@
         "doctrine/orm": "^3.5",
         "kachnitel/datasource-contracts": "^0.1.0",
         "kachnitel/dynamic-form-bundle": "^0.3.0",
-        "kachnitel/entity-components-bundle": "^0.0.3",
+        "kachnitel/entity-components-bundle": "~0.0.5",
         "symfony/expression-language": "^7.4|^8.0",
         "symfony/form": "^7.4|^8.0",
         "symfony/framework-bundle": "^7.4|^8.0",
