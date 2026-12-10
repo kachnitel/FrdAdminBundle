@@ -7,7 +7,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
-## [0.17.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.16.3...v0.17.0) (2026-11-30)
+## [0.18.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.17.0...v0.18.0) (2026-12-10)
+
+### ⚠ BREAKING CHANGES
+
+* Add AdminFormTypeResolver; show permissions in debug command ([7ca481](https://github.com/kachnitel/FrdAdminBundle/commit/7ca4819a067764a34ecf6268aa2aa1fe8ec7bbd4))
+
+### Features
+
+* Allow DI tuple in #[AdminColumn(editable: [{class}, {method}])] ([30277b](https://github.com/kachnitel/FrdAdminBundle/commit/30277b5fbb3b41e4bc5f4a6533714f269c06da78))
+
+### Bug Fixes
+
+
+##### Dependency
+
+* Update EntityComponentsBundle to fix empty value on inline edit ([4851de](https://github.com/kachnitel/FrdAdminBundle/commit/4851dedb5f59a9e9a16c3371512bc4e04035a837))
+
+##### Filters
+
+* Cast non-text fields to text for LIKE on relation, collection and json filters ([240d82](https://github.com/kachnitel/FrdAdminBundle/commit/240d82a22ac148fada8e74b68b5164d1c0978d96))
+
+##### Inline-edit
+
+* Don't offer string editor for JSON/array columns ([510a9c](https://github.com/kachnitel/FrdAdminBundle/commit/510a9ce7c2d8d927a68677c8f1fb93564e298205))
+
+##### Tests
+
+* Fix metadata mock in AdminEntityInfoRuntimeTest ([56cff7](https://github.com/kachnitel/FrdAdminBundle/commit/56cff7c569aae5146c7f98180c84c184c146fd8c))
+* New UsesClass in column permission editability resolver test ([5ef631](https://github.com/kachnitel/FrdAdminBundle/commit/5ef631599ac260fe1f994542b0100b8df238fa09))
+
+
+---
+
+## [0.17.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.16.3...v0.17.0) (2026-11-29)
 
 ### ⚠ BREAKING CHANGES
 
