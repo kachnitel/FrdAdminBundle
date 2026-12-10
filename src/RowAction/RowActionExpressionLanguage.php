@@ -8,6 +8,7 @@ namespace Kachnitel\AdminBundle\RowAction;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\ExpressionLanguage\CompiledExpressionLanguage;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Authorization\ExpressionLanguage;
 
@@ -29,7 +30,7 @@ class RowActionExpressionLanguage
     private LoggerInterface $logger;
 
     public function __construct(
-        private readonly ExpressionLanguage $expressionLanguage,
+        private readonly ExpressionLanguage|CompiledExpressionLanguage $expressionLanguage, // REVIEW:
         #[Autowire('%kernel.debug%')]
         private readonly bool $debug = false,
         ?LoggerInterface $logger = null,

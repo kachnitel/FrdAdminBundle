@@ -100,7 +100,7 @@ final class KachnitelAdminBundleAssetMapperTest extends TestCase
         $config = $builder->getExtensionConfig('framework');
         self::assertCount(1, $config);
         $extensionConfig = $config[0];
-        self::assertArrayHasKey('asset_mapper', $extensionConfig);
+        self::assertArrayHasKey('asset_mapper', $extensionConfig); // @phpstan-ignore argument.type
         $assetMapperConfig = $extensionConfig['asset_mapper'];
         self::assertIsArray($assetMapperConfig);
         self::assertArrayHasKey('paths', $assetMapperConfig);
@@ -125,7 +125,7 @@ final class KachnitelAdminBundleAssetMapperTest extends TestCase
 
         $twigComponentConfig = $builder->getExtensionConfig('twig_component');
         self::assertCount(1, $twigComponentConfig);
-        self::assertArrayHasKey('defaults', $twigComponentConfig[0]);
+        self::assertArrayHasKey('defaults', $twigComponentConfig[0]); // @phpstan-ignore argument.type
     }
 
     /**
