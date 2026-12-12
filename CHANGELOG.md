@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
+## [0.18.1](https://github.com/kachnitel/FrdAdminBundle/compare/v0.18.0...v0.18.1) (2026-12-12)
+
+### Bug Fixes
+
+
+##### Filters
+
+* Make list filtering case-insensitive ([2a44f2](https://github.com/kachnitel/FrdAdminBundle/commit/2a44f2e5d2e7fc55c3a779f1fc64daf3145b01b3))
+
+
+---
+
 ## [0.18.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.17.0...v0.18.0) (2026-12-10)
 
 ### ⚠ BREAKING CHANGES
