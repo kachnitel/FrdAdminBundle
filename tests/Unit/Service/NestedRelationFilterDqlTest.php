@@ -153,11 +153,11 @@ final class NestedRelationFilterDqlTest extends KernelTestCase
             'Nested LEFT JOIN must be embedded inside the EXISTS subquery for tag.name');
 
         // The direct field condition must be present
-        $this->assertStringContainsString('sub_items.name LIKE', $dql,
+        $this->assertStringContainsString('LOWER(sub_items.name) LIKE', $dql,
             'Direct field condition must be present in EXISTS subquery');
 
         // The nested alias field condition must be present
-        $this->assertStringContainsString('sub_items_tag.name LIKE', $dql,
+        $this->assertStringContainsString('LOWER(sub_items_tag.name) LIKE', $dql,
             'Nested alias field condition must be present in EXISTS subquery');
 
         // The nested JOIN must NOT appear as an outer-query JOIN (it must stay inside EXISTS)
@@ -195,7 +195,7 @@ final class NestedRelationFilterDqlTest extends KernelTestCase
         $dql = $qb->getDQL();
 
         $this->assertStringContainsString('EXISTS', $dql);
-        $this->assertStringContainsString('sub_items.name LIKE', $dql);
+        $this->assertStringContainsString('LOWER(sub_items.name) LIKE', $dql);
 
         $this->assertStringNotContainsString('LEFT JOIN sub_items', $dql,
             'No embedded JOIN should appear when searchFields contains only direct fields');
@@ -380,12 +380,12 @@ final class NestedRelationFilterDqlTest extends KernelTestCase
             'Second embedded JOIN (sub_items_tag → testEntity) must be present');
 
         // Leaf condition must use the fully-resolved alias
-        $this->assertStringContainsString('sub_items_tag_testEntity.name LIKE', $dql,
+        $this->assertStringContainsString('LOWER(sub_items_tag_testEntity.name) LIKE', $dql,
             'WHERE condition must reference the three-level alias for the leaf field');
 
         // All three conditions must be present
-        $this->assertStringContainsString('sub_items.name LIKE', $dql);
-        $this->assertStringContainsString('sub_items_tag.name LIKE', $dql);
+        $this->assertStringContainsString('LOWER(sub_items.name) LIKE', $dql);
+        $this->assertStringContainsString('LOWER(sub_items_tag.name) LIKE', $dql);
 
         // None of the embedded JOINs must leak into the outer query
         $outerDql = preg_replace('/EXISTS\s*\(.*?\)/s', '', $dql);

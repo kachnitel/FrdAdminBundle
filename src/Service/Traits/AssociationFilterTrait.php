@@ -28,6 +28,11 @@ trait AssociationFilterTrait
     abstract protected function textExpression(?string $class, string $path, string $dqlExpr): string;
 
     /**
+     * Right-hand side of a case-insensitive LIKE for the bound parameter $paramName.
+     */
+    abstract protected function likeParameter(string $paramName): string;
+
+    /**
      * Applies filtering logic for related entities, searching across configured fields using LIKE.
      *
      * Supports dot-notation nested paths (e.g. 'deep.label') by emitting additional
@@ -65,7 +70,7 @@ trait AssociationFilterTrait
             } else {
                 $orX->add($qb->expr()->like(
                     $this->textExpression($targetClass, $field, $primaryAlias . '.' . $field),
-                    ':' . $paramName,
+                    $this->likeParameter($paramName),
                 ));
             }
         }
@@ -120,7 +125,7 @@ trait AssociationFilterTrait
 
         $orX->add($qb->expr()->like(
             $this->textExpression($targetClass, $dotPath, $currentAlias . '.' . $leafField),
-            ':' . $paramName,
+            $this->likeParameter($paramName),
         ));
     }
 
@@ -198,9 +203,9 @@ trait AssociationFilterTrait
                 $subqueryConditions[] = $condition;
             } else {
                 $subqueryConditions[] = sprintf(
-                    '%s LIKE :%s',
+                    '%s LIKE %s',
                     $this->textExpression($targetClass, $field, $subAlias . '.' . $field),
-                    $paramName,
+                    $this->likeParameter($paramName),
                 );
             }
         }
@@ -271,9 +276,9 @@ trait AssociationFilterTrait
         }
 
         $condition = sprintf(
-            '%s LIKE :%s',
+            '%s LIKE %s',
             $this->textExpression($targetClass, $dotPath, $currentAlias . '.' . $leafField),
-            $paramName,
+            $this->likeParameter($paramName),
         );
 
         return [$joins, $condition];

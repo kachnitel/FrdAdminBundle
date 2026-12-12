@@ -216,7 +216,7 @@ class EntityListQueryService
 
         $orX = $qb->expr()->orX();
         foreach ($searchableFields as $field) {
-            $orX->add($qb->expr()->like('e.' . $field, ':globalSearch'));
+            $orX->add($qb->expr()->like($this->textExpression(null, $field, 'e.' . $field), $this->likeParameter('globalSearch')));
         }
 
         $qb->andWhere($orX)
@@ -280,24 +280,31 @@ class EntityListQueryService
     }
 
     /**
-     * Wraps $dqlExpr in ADMIN_CAST_TEXT() when the field at $path (dot-notation allowed,
+     * Builds the left-hand side of a case-insensitive LIKE: LOWER($dqlExpr), with $dqlExpr
+     * first wrapped in ADMIN_CAST_TEXT() when the field at $path (dot-notation allowed,
      * relative to $class) is not a native text type, so LIKE works on PostgreSQL
-     * ("operator does not exist: integer ~~ unknown"). Other platforms are unaffected.
+     * ("operator does not exist: integer ~~ unknown"). Pair with likeParameter().
      */
     protected function textExpression(?string $class, string $path, string $dqlExpr): string
     {
-        if ($class === null) {
-            return $dqlExpr;
+        if ($class !== null) {
+            /** @var class-string $class */
+            if ($this->needsTextCast($class, $path)) {
+                $this->em->getConfiguration()->addCustomStringFunction(CastTextFunction::NAME, CastTextFunction::class);
+                $dqlExpr = CastTextFunction::NAME . '(' . $dqlExpr . ')';
+            }
         }
 
-        /** @var class-string $class */
-        if (!$this->needsTextCast($class, $path)) {
-            return $dqlExpr;
-        }
+        return 'LOWER(' . $dqlExpr . ')';
+    }
 
-        $this->em->getConfiguration()->addCustomStringFunction(CastTextFunction::NAME, CastTextFunction::class);
-
-        return CastTextFunction::NAME . '(' . $dqlExpr . ')';
+    /**
+     * Right-hand side of a case-insensitive LIKE: lowercases the bound pattern in the
+     * database, so both sides use the same collation rules.
+     */
+    protected function likeParameter(string $paramName): string
+    {
+        return 'LOWER(:' . $paramName . ')';
     }
 
     /**

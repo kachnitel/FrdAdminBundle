@@ -611,8 +611,8 @@ final class EntityListQueryServiceTest extends TestCase
         $this->assertStringContainsString('MEMBER OF', $dql);
         $this->assertStringContainsString('App\\Entity\\Attribute', $dql);
         $this->assertStringContainsString('e.attributes', $dql);
-        $this->assertStringContainsString('sub_attributes.display LIKE', $dql);
-        $this->assertStringContainsString('sub_attributes.attr LIKE', $dql);
+        $this->assertStringContainsString('LOWER(sub_attributes.display) LIKE', $dql);
+        $this->assertStringContainsString('LOWER(sub_attributes.attr) LIKE', $dql);
     }
 
     #[PHPUnit\Test]
@@ -652,7 +652,7 @@ final class EntityListQueryServiceTest extends TestCase
         $dql = $result->getDQL();
 
         // Verify both LIKE and exact ID match are present
-        $this->assertStringContainsString('rel_category.name LIKE', $dql);
+        $this->assertStringContainsString('LOWER(rel_category.name) LIKE', $dql);
         $this->assertStringContainsString('rel_category.id =', $dql);
     }
 
@@ -693,7 +693,7 @@ final class EntityListQueryServiceTest extends TestCase
         $dql = $result->getDQL();
 
         // Verify LIKE is present but not exact ID match
-        $this->assertStringContainsString('rel_category.name LIKE', $dql);
+        $this->assertStringContainsString('LOWER(rel_category.name) LIKE', $dql);
         $this->assertStringNotContainsString('rel_category.id =', $dql);
     }
 }

@@ -50,7 +50,7 @@ final class EntityListQueryServiceCastTextTest extends TestCase
         $sql = $qb->getQuery()->getSQL();
         self::assertIsString($sql);
 
-        $this->assertStringContainsString(self::CAST . '(e.roles) LIKE :filter_roles', $dql);
+        $this->assertStringContainsString('LOWER(' . self::CAST . '(e.roles)) LIKE LOWER(:filter_roles)', $dql);
         $this->assertSame('%PUR%', $qb->getParameter('filter_roles')?->getValue());
         $this->assertStringContainsString('CAST(', $sql);
     }
@@ -62,7 +62,7 @@ final class EntityListQueryServiceCastTextTest extends TestCase
         $dql = $qb->getDQL();
 
         $this->assertStringNotContainsString(self::CAST, $dql);
-        $this->assertStringContainsString('e.name LIKE :filter_name', $dql);
+        $this->assertStringContainsString('LOWER(e.name) LIKE LOWER(:filter_name)', $dql);
     }
 
     #[PHPUnit\Test]
@@ -72,7 +72,7 @@ final class EntityListQueryServiceCastTextTest extends TestCase
         $sql = $qb->getQuery()->getSQL();
         self::assertIsString($sql);
 
-        $this->assertStringContainsString(self::CAST . '(rel_bare.id) LIKE :filter_bare', $qb->getDQL());
+        $this->assertStringContainsString('LOWER(' . self::CAST . '(rel_bare.id)) LIKE LOWER(:filter_bare)', $qb->getDQL());
         $this->assertSame('%PO-00%', $qb->getParameter('filter_bare')?->getValue());
         $this->assertStringContainsString('CAST(', $sql);
     }
@@ -98,8 +98,8 @@ final class EntityListQueryServiceCastTextTest extends TestCase
         $dql = $qb->getDQL();
         $sql = $qb->getQuery()->getSQL();
         self::assertIsString($sql);
-        $this->assertStringContainsString(self::CAST . '(sub_children.id) LIKE :filter_children', $dql);
-        $this->assertStringContainsString('sub_children.name LIKE :filter_children', $dql);
+        $this->assertStringContainsString('LOWER(' . self::CAST . '(sub_children.id)) LIKE LOWER(:filter_children)', $dql);
+        $this->assertStringContainsString('LOWER(sub_children.name) LIKE LOWER(:filter_children)', $dql);
         $this->assertStringNotContainsString(self::CAST . '(sub_children.name)', $dql);
         $this->assertStringContainsString('CAST(', $sql);
     }
@@ -115,7 +115,7 @@ final class EntityListQueryServiceCastTextTest extends TestCase
         ]);
 
         $dql = $qb->getDQL();
-        $this->assertStringContainsString(self::CAST . '(sub_children_parent.id) LIKE', $dql);
+        $this->assertStringContainsString('LOWER(' . self::CAST . '(sub_children_parent.id)) LIKE', $dql);
         $this->assertStringNotContainsString(self::CAST . '(sub_children_parent.name)', $dql);
     }
 

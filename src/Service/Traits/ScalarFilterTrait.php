@@ -20,7 +20,15 @@ trait ScalarFilterTrait
     abstract protected function getFilterContext(string $column, array $metadata): array;
 
     /**
+     * Right-hand side of a case-insensitive LIKE for the bound parameter $paramName.
+     */
+    abstract protected function likeParameter(string $paramName): string;
+
+    /**
      * Applies filtering logic for text columns (handles LIKE and exact/custom operators).
+     *
+     * LIKE is case-insensitive: callers pass a LOWER()-wrapped $fieldExpression (see
+     * textExpression()), and the bound pattern is lowercased by the database.
      *
      * @param array<string, mixed> $metadata
      */
@@ -36,8 +44,10 @@ trait ScalarFilterTrait
         $stringValue = is_scalar($value) ? (string) $value : '';
 
         if ($operator === 'LIKE') {
-            $qb->andWhere($qb->expr()->like($fieldExpression ?? ('e.' . $column), ':' . $paramName))
-            ->setParameter($paramName, '%' . $stringValue . '%');
+            $qb->andWhere($qb->expr()->like(
+                $fieldExpression ?? ('LOWER(e.' . $column . ')'),
+                $this->likeParameter($paramName),
+            ))->setParameter($paramName, '%' . $stringValue . '%');
         } else {
             $qb->andWhere('e.' . $column . ' ' . $operator . ' :' . $paramName)
                 ->setParameter($paramName, $value);

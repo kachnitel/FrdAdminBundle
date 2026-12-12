@@ -32,6 +32,8 @@ The bundle automatically creates appropriate filters based on property types:
 | ManyToOne, OneToOne | Text search | LIKE | User, category |
 | ManyToMany, OneToMany | Text search (EXISTS) | LIKE | Tags, attributes |
 
+All `LIKE` filters (text, relation, collection) and the global search are **case-insensitive**: the column and the search term are both compared through `LOWER()`, so `john` matches `John`. Custom operators other than `LIKE` (e.g. `=`) keep the database's own comparison rules.
+
 ### Date Filters
 
 **Single date** (`date` type) - matches the exact selected day:
@@ -151,8 +153,8 @@ private Collection $items;
 -- searchFields: ['title', 'deep.label']
 LEFT JOIN e.middle rel_middle
 LEFT JOIN rel_middle.deep rel_middle_deep
-WHERE rel_middle.title LIKE :p
-   OR rel_middle_deep.label LIKE :p
+WHERE LOWER(rel_middle.title) LIKE LOWER(:p)
+   OR LOWER(rel_middle_deep.label) LIKE LOWER(:p)
 ```
 
 **Collection filters** embed the LEFT JOINs *inside* the EXISTS subquery. This is intentional — keeping them scoped to the subquery avoids row multiplication and keeps pagination correct:
@@ -163,7 +165,7 @@ EXISTS (
     SELECT 1 FROM App\Entity\OrderItem sub_items
     LEFT JOIN sub_items.category sub_items_category
     WHERE sub_items MEMBER OF e.items
-      AND (sub_items.name LIKE :p OR sub_items_category.label LIKE :p)
+      AND (LOWER(sub_items.name) LIKE LOWER(:p) OR LOWER(sub_items_category.label) LIKE LOWER(:p))
 )
 ```
 
