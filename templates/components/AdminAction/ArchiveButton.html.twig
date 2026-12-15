@@ -1,3 +1,4 @@
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 <div {{ attributes }}>
@@ -8,9 +9,9 @@
         data-live-action-param="execute"
         {% if this.selectedIds|length == 0 %}disabled{% endif %}
         {% if this.selectedIds|length > 0 %}
-            onclick="return confirm('Archive {{ this.selectedIds|length }} item(s)? They will be hidden from the default list view.')"
+            onclick="return confirm('{{ 'Archive %count% item(s)? They will be hidden from the default list view.'|trans({'%count%': this.selectedIds|length})|e('js') }}')"
         {% endif %}
     >
-        {{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: '🗃'}) }} Archive Selected ({{ this.selectedIds|length }})
+        {{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: '🗃'}) }} {{ 'Archive Selected (%count%)'|trans({'%count%': this.selectedIds|length}) }}
     </button>
 </div>

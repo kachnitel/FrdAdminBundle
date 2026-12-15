@@ -1,3 +1,4 @@
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 <div {{ attributes }}>
@@ -17,12 +18,12 @@
                         {{- from|date('M d') }} – {{ to|date('M d') -}}
                     {% endif %}
                 {% elseif from %}
-                    {{- from|date('M d') ~ ' onwards' -}}
+                    {{- '%date% onwards'|trans({'%date%': from|date('M d')}) -}}
                 {% else %}
-                    {{- 'Until ' ~ to|date('M d') -}}
+                    {{- 'Until %date%'|trans({'%date%': to|date('M d')}) -}}
                 {% endif %}
             {% else %}
-                Select dates
+                {{ 'Select dates'|trans }}
             {% endif %}
         </button>
         <div popover id="{{ popoverId }}" style="position-area: top; margin: 1em;">
@@ -35,11 +36,11 @@
                         data-action="live#action"
                         data-live-action-param="clear"
                     >
-                        Clear
+                        {{ 'Clear'|trans }}
                     </button>
                 {% endif %}
 
-                <button type="button" class="{{ css.btn_close() }}" aria-label="Close" popovertarget="{{ popoverId }}"></button>
+                <button type="button" class="{{ css.btn_close() }}" aria-label="{{ 'Close'|trans }}" popovertarget="{{ popoverId }}"></button>
             </div>
 
             <div class="{{ css.flex_center() }} {{ css.gap_sm() }}">
@@ -49,7 +50,7 @@
                     class="{{ css.form_input_sm() }}"
                     data-model="from"
                     value="{{ from|default('') }}"
-                    placeholder="From"
+                    placeholder="{{ 'From'|trans }}"
                 >
                 <span class="{{ css.text_muted() }}">–</span>
                 <input
@@ -58,7 +59,7 @@
                     class="{{ css.form_input_sm() }}"
                     data-model="to"
                     value="{{ to|default('') }}"
-                    placeholder="To"
+                    placeholder="{{ 'To'|trans }}"
                 >
             </div>
         </div>
@@ -71,7 +72,7 @@
                 class="{{ css.form_input_sm() }}"
                 data-model="from"
                 value="{{ from|default('') }}"
-                placeholder="From"
+                placeholder="{{ 'From'|trans }}"
             >
             <span class="{{ css.text_muted() }}">–</span>
             <input
@@ -79,7 +80,7 @@
                 class="{{ css.form_input_sm() }}"
                 data-model="to"
                 value="{{ to|default('') }}"
-                placeholder="To"
+                placeholder="{{ 'To'|trans }}"
             >
         </div>
     {% endif %}

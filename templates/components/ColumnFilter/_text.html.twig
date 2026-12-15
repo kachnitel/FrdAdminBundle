@@ -1,8 +1,9 @@
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 <input
     type="text"
     class="{{ css.form_input_sm() }}"
-    placeholder="{{ filterMetadata.placeholder|default('Filter ' ~ column|humanize ~ '...') }}"
+    placeholder="{{ filterMetadata.placeholder|default('Filter %column%…'|trans({'%column%': column|humanize})) }}"
     data-model="debounce(300)|value"
     value="{{ value }}"
 >

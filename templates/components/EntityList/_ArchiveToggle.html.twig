@@ -9,6 +9,7 @@
  # @var bool showArchived - Current toggle state
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 <button
@@ -16,11 +17,11 @@
     class="{{ css.btn_outline_secondary() }} {{ css.btn_sm() }}"
     data-action="live#action"
     data-live-action-param="toggleArchive"
-    title="{{ showArchived ? 'Hide archived' : 'Show archived' }}"
+    title="{{ showArchived ? 'Hide archived'|trans : 'Show archived'|trans }}"
 >
     {% if showArchived %}
-        👁 Hide archived
+        👁 {{ 'Hide archived'|trans }}
     {% else %}
-        🗃 Show archived
+        🗃 {{ 'Show archived'|trans }}
     {% endif %}
 </button>

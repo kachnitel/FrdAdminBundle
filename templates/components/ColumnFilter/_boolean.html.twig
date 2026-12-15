@@ -1,9 +1,10 @@
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 <select
     class="{{ css.form_input_sm() }}"
     data-model="value"
 >
-    <option value="">All</option>
-    <option value="1" {{ value == '1' ? 'selected' : '' }}>Yes</option>
-    <option value="0" {{ value == '0' ? 'selected' : '' }}>No</option>
+    <option value="">{{ 'All'|trans }}</option>
+    <option value="1" {{ value == '1' ? 'selected' : '' }}>{{ 'Yes'|trans }}</option>
+    <option value="0" {{ value == '0' ? 'selected' : '' }}>{{ 'No'|trans }}</option>
 </select>

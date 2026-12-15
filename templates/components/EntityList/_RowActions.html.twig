@@ -16,6 +16,7 @@
  # @var bool        isRowEditing     - Whether this specific row is in inline-edit mode
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 <td class="actions">
@@ -26,7 +27,7 @@
             data-action="live#update"
             data-model="editingRowId"
             data-value=""
-            title="Exit edit mode"
+            title="{{ 'Exit edit mode'|trans }}"
         >✕</button>
     {% else %}
         {% set actions = admin_visible_row_actions(entityClass, entity, entityShortClass, 'index') %}

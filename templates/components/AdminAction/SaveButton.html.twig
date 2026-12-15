@@ -5,6 +5,7 @@
  # broadcast event system — see SaveButton.php for the 'save' /
  # 'admin:form:state' event contract and why only $saving gates `disabled`.
  #}
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 <button {{ attributes }}
@@ -18,7 +19,7 @@
         {% if this.status == 'error' or not this.valid %}aria-invalid="true"{% endif %}
         {% if this.saving %}disabled{% endif %}
 >
-    {{ this.saving ? 'Saving…' : 'Save' }}
+    {{ this.saving ? 'Saving…'|trans : 'Save'|trans }}
     {% if this.status == 'success' %}<span aria-hidden="true" class="{{ css.save_success_marker() }}">✓</span>{% endif %}
     {% if this.status == 'error' or not this.valid %}<span aria-hidden="true" class="{{ css.save_error_marker() }}">⚠</span>{% endif %}
     {% if this.hasUnsavedChanges %}<span aria-hidden="true" class="{{ css.save_unsaved_marker() }}">&#9679;</span>{% endif %}

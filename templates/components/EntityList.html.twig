@@ -11,6 +11,7 @@
  # @var bool showArchived - Whether archived rows are shown
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 {% set dataSource = this.dataSource %}
 {% set isDoctrineEntity = this.isDoctrineEntity() %}
@@ -33,16 +34,17 @@
             <input
                 type="text"
                 class="{{ css.form_input() }}"
-                placeholder="Search…"
+                placeholder="{{ 'Search…'|trans }}"
                 data-model="search"
                 value="{{ this.search }}"
                 style="flex:1;"
             >
             {% if searchColumnLabels is not empty %}
+                {% set searchHelp = 'Searches in: %columns%'|trans({'%columns%': searchColumnLabels|join(', ')}) %}
                 <span
                     class="admin-search-help"
-                    title="Searches in: {{ searchColumnLabels|join(', ') }}"
-                    aria-label="Searches in: {{ searchColumnLabels|join(', ') }}"
+                    title="{{ searchHelp }}"
+                    aria-label="{{ searchHelp }}"
                     style="cursor:help;opacity:0.5;font-size:0.9em;flex-shrink:0;user-select:none;"
                     role="img"
                 >&#9432;</span>
@@ -118,7 +120,7 @@
                         } only %}
                     {% endif %}
                 {% endfor %}
-                <th>Actions</th>
+                <th>{{ 'Actions'|trans }}</th>
             </tr>
             <tr class="filters">
                 {% if showBatchColumn %}
