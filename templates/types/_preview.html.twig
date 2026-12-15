@@ -8,6 +8,7 @@
  # @var bool|null cell - Whether this is being rendered in a table cell
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% if value is null %}
@@ -15,13 +16,13 @@
 {% elseif value is iterable %}
     {# Handle Collections/Arrays #}
     {% if value is not empty %}
-        {{ value|length }} related items
+        {{ 'Related items: %count%'|trans({'%count%': value|length}) }}
     {% else %}
         <span class="{{ css.text_muted() }}">-</span>
     {% endif %}
 {% elseif value is same as(true) or value is same as(false) %}
     {# Handle booleans #}
-    {{ value ? 'Yes' : 'No' }}
+    {{ value ? 'Yes'|trans : 'No'|trans }}
 {% else %}
     {# Try to detect the type of value and render appropriately #}
 

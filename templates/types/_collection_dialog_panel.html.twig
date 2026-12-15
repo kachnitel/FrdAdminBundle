@@ -6,6 +6,7 @@
  #
  # Variables (from the including template): entity, property, dialogId, ownerClass, targetClass
  #}
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% set targetClass = admin_get_association_type(entity, property) %}
@@ -27,7 +28,7 @@
             {{ property|humanize }}
             <a href="{{ collectionUrl }}"
                class="{{ css.btn_link() }}"
-               title="View all in list">↗</a>
+               title="{{ 'View all in list'|trans }}">↗</a>
         </span>
         <button type="button"
                 class="{{ css.btn_close() }}"
