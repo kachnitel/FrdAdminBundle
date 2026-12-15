@@ -35,7 +35,7 @@
         action="{{ actionUrl }}"
         style="display:inline;"
         {% if action.confirmMessage %}
-            onsubmit="return confirm('{{ action.getConfirmMessage(selectedIds|length)|e('js') }}')"
+            onsubmit="return confirm('{{ action.confirmMessage|trans({'%count%': selectedIds|length}, action.translationDomain ?? kachnitel_admin_translation_domain)|e('js') }}')"
         {% endif %}
     >
         {% for id in selectedIds %}
@@ -49,7 +49,7 @@
             {% if selectedIds|length == 0 %}disabled{% endif %}
         >
             {% if action.icon %}{{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: action.icon}) }} {% endif %}
-            {{ action.label }} ({{ selectedIds|length }})
+            {{ action.label|trans({}, action.translationDomain ?? kachnitel_admin_translation_domain) }} ({{ selectedIds|length }})
         </button>
     </form>
 {% endif %}

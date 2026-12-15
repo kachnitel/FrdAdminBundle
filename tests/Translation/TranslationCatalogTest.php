@@ -93,6 +93,16 @@ final class TranslationCatalogTest extends TestCase
             }
         }
 
+        // Bundle-provided actions: label/confirmMessage literals in classes that set the bundle domain.
+        foreach ($this->files('src', 'php') as $code) {
+            if (str_contains($code, 'translationDomain: AdminTranslator::DOMAIN')) {
+                preg_match_all('/(?:label|confirmMessage):\s*' . self::STRING . '/', $code, $m);
+                foreach ($m[1] as $i => $single) {
+                    $ids[] = stripslashes($single !== '' ? $single : $m[2][$i]);
+                }
+            }
+        }
+
         return array_values(array_unique($ids));
     }
 

@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\RowAction;
 
 use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 
 /**
@@ -65,6 +66,7 @@ class ArchiveRowActionProvider implements RowActionProviderInterface
                 condition: $archiveCondition,
                 confirmMessage: 'Archive this item? It will be hidden from the default list view.',
                 priority: 25,
+                translationDomain: AdminTranslator::DOMAIN,
             ),
             new RowAction(
                 name: 'unarchive',
@@ -74,6 +76,7 @@ class ArchiveRowActionProvider implements RowActionProviderInterface
                 voterAttribute: AdminEntityVoter::ADMIN_ARCHIVE,
                 condition: $unarchiveCondition,
                 priority: 26,
+                translationDomain: AdminTranslator::DOMAIN,
             ),
         ];
     }

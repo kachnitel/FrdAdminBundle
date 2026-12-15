@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\RowAction;
 
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 
 /**
@@ -32,6 +33,7 @@ class DefaultRowActionProvider implements RowActionProviderInterface
                 icon: '👀',
                 voterAttribute: AdminEntityVoter::ADMIN_SHOW,
                 priority: 10,
+                translationDomain: AdminTranslator::DOMAIN,
             ),
             new RowAction(
                 name: 'edit',
@@ -39,6 +41,7 @@ class DefaultRowActionProvider implements RowActionProviderInterface
                 icon: '🖊',
                 voterAttribute: AdminEntityVoter::ADMIN_EDIT,
                 priority: 20,
+                translationDomain: AdminTranslator::DOMAIN,
             ),
         ];
     }

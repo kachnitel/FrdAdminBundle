@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\BatchAction;
 
 use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Kachnitel\AdminBundle\ValueObject\BatchAction;
 
 /**
@@ -50,6 +51,7 @@ class ArchiveBatchActionProvider implements BatchActionProviderInterface
                 voterAttribute: AdminEntityVoter::ADMIN_ARCHIVE,
                 confirmMessage: 'Archive %count% item(s)? They will be hidden from the default list view.',
                 priority: 25,
+                translationDomain: AdminTranslator::DOMAIN,
             ),
         ];
     }
