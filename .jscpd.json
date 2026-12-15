@@ -1,0 +1,22 @@
+{
+  "path": ["src"],
+  "format": ["php"],
+  "mode": "mild",
+  "minLines": 8,
+  "minTokens": 70,
+  "threshold": 5,
+  "gitignore": true,
+  "ignore": [
+    "**/vendor/**",
+    "**/var/**",
+    "**/migrations/**",
+    "**/src/Kernel.php"
+  ],
+  "ignorePattern": [
+    "(?:use [^;]+;\\s*){5,}",
+    "namespace App\\\\[A-Za-z\\\\]+;\\s*(?:use [^;]+;\\s*){3,}"
+  ],
+  "reporters": ["console", "ai", "html"],
+  "output": "./var/jscpd"
+}
+

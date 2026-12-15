@@ -34,3 +34,5 @@ config/reference.php
 
 # Rector config is essentially transient
 rector.php
+
+report/jscpd-report.html
