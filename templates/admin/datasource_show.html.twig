@@ -8,16 +8,17 @@
  #}
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% block headerTitle %}
-    {{ dataSource.label }} - Entry #{{ dataSource.getItemId(item) }}
+    {{ dataSource.label }} - {{ 'Entry #%id%'|trans({'%id%': dataSource.getItemId(item)}) }}
 {% endblock %}
 
 {% block headerButtons %}
     {# Read-only, no edit/delete buttons #}
     <a href="{{ path('app_admin_datasource_index', { dataSourceId: dataSourceId }) }}" class="{{ css.btn_outline_secondary() }}">
-        Back to List
+        {{ 'Back to List'|trans }}
     </a>
 {% endblock %}
 
@@ -34,7 +35,7 @@
             {% elseif column.type == 'json' %}
               <pre class="{{ css.mb_0() }}"><code>{{ value|json_encode(constant('JSON_PRETTY_PRINT')) }}</code></pre>
             {% elseif column.type == 'boolean' %}
-              {{ value ? 'Yes' : 'No' }}
+              {{ value ? 'Yes'|trans : 'No'|trans }}
             {% else %}
               {{ value ?? '-' }}
             {% endif %}

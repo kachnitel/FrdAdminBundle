@@ -1,17 +1,18 @@
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
-{% block title %}Admin Dashboard{% endblock %}
+{% block title %}{{ 'Admin Dashboard'|trans }}{% endblock %}
 
 {% block headerTitle %}
-  Administration Dashboard
+  {{ 'Administration Dashboard'|trans }}
 {% endblock %}
 
 {% block content %}
   {# Entities Section #}
   {% if entities|length > 0 %}
-  <h2 class="{{ css.h4() }}">Entities</h2>
+  <h2 class="{{ css.h4() }}">{{ 'Entities'|trans }}</h2>
   <div class="{{ css.row_spaced() }}">
     {% for entity in entities %}
       <div class="{{ css.col_card() }}">
@@ -27,7 +28,7 @@
             #}
             <a href="{{ path('app_admin_entity_index', { entitySlug: entity.slug }) }}"
                class="{{ css.btn_outline_primary() }}">
-              Manage {{ entity.label }}s
+              {{ 'Manage %label%'|trans({'%label%': entity.label}) }}
             </a>
           </div>
         </div>
@@ -38,7 +39,7 @@
 
   {# Data Sources Section (e.g., Audit Logs) #}
   {% if dataSources|default([])|length > 0 %}
-  <h2 class="{{ css.h4() }}">Data Sources</h2>
+  <h2 class="{{ css.h4() }}">{{ 'Data Sources'|trans }}</h2>
   <div class="{{ css.row() }}">
     {% for ds in dataSources %}
       <div class="{{ css.col_card() }}">
@@ -49,7 +50,7 @@
             </h3>
             <a href="{{ path('app_admin_datasource_index', { dataSourceId: ds.identifier }) }}"
                class="{{ css.btn_outline_info() }}">
-              View {{ ds.label }}
+              {{ 'View %label%'|trans({'%label%': ds.label}) }}
             </a>
           </div>
         </div>
@@ -63,7 +64,7 @@
     <div class="{{ css.col_full() }}">
       <div class="{{ css.alert_warning() }}">
         <div>
-          No entities or data sources configured.
+          {{ 'No entities or data sources configured.'|trans }}
         </div>
       </div>
     </div>

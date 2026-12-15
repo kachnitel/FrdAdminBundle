@@ -8,12 +8,13 @@
  #}
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% block title %}{{ entityLabel|default(entityClass|split('\\')|last) }} · {{ admin_entity_label(entity) }}{% endblock %}
 
 {% block headerTitle %}
-  View {{ entityLabel|default(entityClass|split('\\')|last) }} · {{ admin_entity_label(entity) }}
+  {{ 'View %label%'|trans({'%label%': entityLabel|default(entityClass|split('\\')|last)}) }} · {{ admin_entity_label(entity) }}
 {% endblock %}
 
 {% block headerButtons %}

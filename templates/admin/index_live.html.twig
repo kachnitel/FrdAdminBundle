@@ -10,6 +10,7 @@
  #}
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% block title %}
@@ -24,7 +25,7 @@
     {% if admin_action_accessible(entityShortClass, 'new') %}
         <a href="{{ admin_object_path(entityClass, 'new', { class: entityShortClass }) }}" class="{{ css.btn_primary() }}">
             {% block newButtonLabel %}
-                ➕ New
+                ➕ {{ 'New'|trans }}
             {% endblock %}
         </a>
     {% endif %}
@@ -35,8 +36,8 @@
     {% if scope is not empty %}
         <p class="admin-collection-scope-banner" data-testid="collection-scope-banner">
             <strong>{{ scope.property|humanize }}</strong>
-            of {{ scope.ownerClass|split('\\')|last }} #{{ scope.ownerId }}
-            <a href="{{ path(app.current_route, app.current_route_parameters) }}" aria-label="Clear collection scope" title="Show all">✕</a>
+            {{ 'of %class% #%id%'|trans({'%class%': scope.ownerClass|split('\\')|last, '%id%': scope.ownerId}) }}
+            <a href="{{ path(app.current_route, app.current_route_parameters) }}" aria-label="{{ 'Clear collection scope'|trans }}" title="{{ 'Show all'|trans }}">✕</a>
         </p>
     {% endif %}
     <twig:K:Admin:EntityList

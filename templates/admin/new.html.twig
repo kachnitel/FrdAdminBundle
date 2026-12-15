@@ -9,9 +9,10 @@
  #}
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
-{% block title %}New {{ entityLabel|default(entityClass|split('\\')|last) }}{% endblock %}
+{% trans_default_domain 'KachnitelAdminBundle' %}
+{% block title %}{{ 'New %label%'|trans({'%label%': entityLabel|default(entityClass|split('\\')|last)}) }}{% endblock %}
 
-{% block headerTitle %}New {{ entityLabel|default(entityClass|split('\\')|last) }}{% endblock %}
+{% block headerTitle %}{{ 'New %label%'|trans({'%label%': entityLabel|default(entityClass|split('\\')|last)}) }}{% endblock %}
 
 {% block headerButtons %}
   {{ include('@KachnitelAdmin/admin/_save_button.html.twig', {}, ignore_missing = true) }}

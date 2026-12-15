@@ -8,11 +8,12 @@
  # Variables:
  # @var object entity - The entity being displayed
  #}
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% if admin_is_archived(entity) %}
 <div class="{{ css.alert_warning() }}" role="alert" style="margin-bottom: 1rem;">
-    <strong>🗃 Archived</strong>
-    &nbsp;This record is archived and hidden from the default list view.
+    <strong>🗃 {{ 'Archived'|trans }}</strong>
+    &nbsp;{{ 'This record is archived and hidden from the default list view.'|trans }}
 </div>
 {% endif %}
