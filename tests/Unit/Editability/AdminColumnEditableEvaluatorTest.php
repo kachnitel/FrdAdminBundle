@@ -15,6 +15,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 #[PHPUnit\CoversClass(AdminColumnEditableEvaluator::class)]
 #[PHPUnit\Group('inline-edit')]
 #[PHPUnit\Group('expressions')]
+#[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class AdminColumnEditableEvaluatorTest extends TestCase
 {
     /** @var RowActionExpressionLanguage&MockObject */
