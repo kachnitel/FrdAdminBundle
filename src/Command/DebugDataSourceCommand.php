@@ -174,18 +174,30 @@ class DebugDataSourceCommand extends Command
         $io->section('Admin Configuration');
         $io->definitionList(
             ['Entity Class' => $dataSource->getEntityClass()],
-            ['Resolved Form Type' => $this->formTypeResolver !== null
-                ? $this->formTypeResolver->resolve($dataSource->getShortName())
-                : ($admin->getFormType() ?? '<not resolved>')],
-            ['Object Authorization' => $admin->isEnableObjectAuth() ? 'enabled' : 'disabled'],
-            ['Filters' => $admin->isEnableFilters() ? 'enabled' : 'disabled'],
-            ['Batch Actions' => $admin->isEnableBatchActions() ? 'enabled' : 'disabled'],
-            ['Column Visibility' => $admin->isEnableColumnVisibility() ? 'enabled' : 'disabled'],
-            ['Inline Editing' => $admin->isEnableInlineEdit() ? 'enabled' : 'disabled'],
+            ['Resolved Form Type' => $this->resolveFormType($dataSource)],
+            ['Object Authorization' => $this->enabledLabel($admin->isEnableObjectAuth())],
+            ['Filters' => $this->enabledLabel($admin->isEnableFilters())],
+            ['Batch Actions' => $this->enabledLabel($admin->isEnableBatchActions())],
+            ['Column Visibility' => $this->enabledLabel($admin->isEnableColumnVisibility())],
+            ['Inline Editing' => $this->enabledLabel($admin->isEnableInlineEdit())],
             ['Archive Expression' => $admin->getArchiveExpression() ?? '<global/default>'],
             ['Archive Role' => $admin->getArchiveRole() ?? '<global/default or authenticated>'],
             ['Archive Disabled' => $admin->isArchiveDisabled() ? 'yes' : 'no'],
         );
+    }
+
+    private function enabledLabel(bool $enabled): string
+    {
+        return $enabled ? 'enabled' : 'disabled';
+    }
+
+    private function resolveFormType(DoctrineDataSource $dataSource): string
+    {
+        if ($this->formTypeResolver !== null) {
+            return $this->formTypeResolver->resolve($dataSource->getShortName());
+        }
+
+        return $dataSource->getAdminAttribute()->getFormType() ?? '<not resolved>';
     }
 
     private function getActionPermission(DataSourceInterface $dataSource, string $action): string
