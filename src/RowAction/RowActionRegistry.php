@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\RowAction;
 
 use Kachnitel\AdminBundle\Attribute\AdminActionsConfig;
+use Kachnitel\AdminBundle\Utils\PrioritySorter;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -24,7 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
  */
 class RowActionRegistry
 {
-    /** @var array<RowActionProviderInterface>|null */
+    /** @var list<RowActionProviderInterface>|null */
     private ?array $sortedProviders = null;
 
     /** @var array<string, array<RowAction>> Cache keyed by "entityClass:context" */
@@ -54,18 +55,13 @@ class RowActionRegistry
             return $this->cache[$cacheKey];
         }
 
-        $this->ensureProvidersSorted();
-
         /** @var array<string, RowAction> $actionsByName */
         $actionsByName = [];
 
         /** @var array<string, RowAction> $overrides */
         $overrides = [];
 
-        /** @var array<RowActionProviderInterface> $sortedProviders */
-        $sortedProviders = $this->sortedProviders;
-
-        foreach ($sortedProviders as $provider) {
+        foreach ($this->getSortedProviders() as $provider) {
             if (!$provider->supports($entityClass)) {
                 continue;
             }
@@ -134,15 +130,12 @@ class RowActionRegistry
         }
     }
 
-    private function ensureProvidersSorted(): void
+    /**
+     * @return list<RowActionProviderInterface>
+     */
+    private function getSortedProviders(): array
     {
-        if ($this->sortedProviders !== null) {
-            return;
-        }
-
-        $providers = iterator_to_array($this->providers);
-        usort($providers, fn ($a, $b): int => $a->getPriority() <=> $b->getPriority());
-        $this->sortedProviders = $providers;
+        return $this->sortedProviders ??= PrioritySorter::byPriority($this->providers);
     }
 
     /**

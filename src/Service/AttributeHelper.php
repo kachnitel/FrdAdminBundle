@@ -21,12 +21,10 @@ class AttributeHelper
      */
     public function getAttribute(object|string $entity, string $attributeClass): mixed
     {
-        if (!is_object($entity) && !class_exists($entity)) {
+        $realClass = $this->resolveRealClass($entity);
+        if ($realClass === null) {
             return null;
         }
-
-        $class = is_object($entity) ? get_class($entity) : $entity;
-        $realClass = ObjectHelper::getRealClass($class);
 
         $reflectionClass = new \ReflectionClass($realClass);
         $reflectionAttr = $reflectionClass->getAttributes($attributeClass)[0] ?? null;
@@ -44,17 +42,30 @@ class AttributeHelper
      */
     public function getPropertyAttribute(object|string $entity, string $property, string $attributeClass): mixed
     {
-        if (!is_object($entity) && !class_exists($entity)) {
+        $realClass = $this->resolveRealClass($entity);
+        if ($realClass === null) {
             return null;
         }
-
-        $class = is_object($entity) ? get_class($entity) : $entity;
-        $realClass = ObjectHelper::getRealClass($class);
 
         $reflectionClass = new \ReflectionClass($realClass);
         $reflectionProperty = PropertyReflection::get($reflectionClass, $property);
         $reflectionAttr = $reflectionProperty->getAttributes($attributeClass)[0] ?? null;
 
         return $reflectionAttr ? $reflectionAttr->newInstance() : null;
+    }
+
+    /**
+     * Real class name (Doctrine proxies unwrapped) of an object or class-string,
+     * or null when a string does not name an existing class.
+     *
+     * @return class-string|null
+     */
+    private function resolveRealClass(object|string $entity): ?string
+    {
+        if (!is_object($entity) && !class_exists($entity)) {
+            return null;
+        }
+
+        return ObjectHelper::getRealClass(is_object($entity) ? get_class($entity) : $entity);
     }
 }

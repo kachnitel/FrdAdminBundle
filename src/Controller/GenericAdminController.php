@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Archive\ArchiveConfig;
 use Kachnitel\AdminBundle\Archive\ArchiveEntityService;
 use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
@@ -144,14 +145,6 @@ class GenericAdminController extends AbstractAdminController
      */
     protected function getFormType(string $class): string
     {
-        // $resolver = new AdminFormTypeResolver(
-        //     $this->entityDiscovery,
-        //     $this->formRegistry,
-        //     $this->formNamespace,
-        //     $this->formSuffix,
-        //     $this->entityNamespace,
-        // );
-
         return $this->resolver->resolve($class);
     }
 
@@ -238,36 +231,15 @@ class GenericAdminController extends AbstractAdminController
         ArchiveService $archiveService,
         ArchiveEntityService $archiveEntityService,
     ): Response {
-        $entityName = $this->resolveEntityName($entitySlug);
-        $this->checkEntityPermission(AdminEntityVoter::ADMIN_ARCHIVE, $entityName);
-
-        $entity = $this->getRepository($entityName)->find($id);
-        if (!$entity) {
-            throw $this->createNotFoundException('No ' . $entityName . ' found for id ' . $id);
-        }
-
-        $this->validateArchiveCsrf($request, 'archive', $id);
-
-        $this->objectAuthChecker->denyAccessUnlessGranted(AdminEntityVoter::ADMIN_ARCHIVE, $entity);
-
-        $entityClassName = $this->entityNamespace . $entityName;
-        if (!class_exists($entityClassName)) {
-            throw new NotFoundHttpException('Entity class not found: ' . $entityClassName);
-        }
-
-        /** @var class-string $entityClass */
-        $entityClass = $entityClassName;
-        $config = $archiveService->resolveConfig($entityClass);
-
-        if ($config === null) {
-            throw new NotFoundHttpException('Archive is not configured for ' . $entityName);
-        }
-
-        $archiveEntityService->archive($entity, $config);
-
-        $this->addFlash('success', $entityName . ' #' . $id . ' archived.');
-
-        return $this->redirectToRefererOrIndex($request, $entitySlug);
+        return $this->handleArchiveAction(
+            'archive',
+            'archived',
+            $request,
+            $entitySlug,
+            $id,
+            $archiveService,
+            static fn (object $entity, ArchiveConfig $config) => $archiveEntityService->archive($entity, $config),
+        );
     }
 
     #[Route('/admin/{entitySlug}/{id}/unarchive', name: 'app_admin_entity_unarchive', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -278,6 +250,41 @@ class GenericAdminController extends AbstractAdminController
         ArchiveService $archiveService,
         ArchiveEntityService $archiveEntityService,
     ): Response {
+        return $this->handleArchiveAction(
+            'unarchive',
+            'unarchived',
+            $request,
+            $entitySlug,
+            $id,
+            $archiveService,
+            static fn (object $entity, ArchiveConfig $config) => $archiveEntityService->unarchive($entity, $config),
+        );
+    }
+
+    /**
+     * Shared body of archive() / unarchive(). The ORDER of steps is a security property
+     * and must not change:
+     *
+     *   1. class-level permission     (before touching the database)
+     *   2. load entity, 404 if absent
+     *   3. CSRF                       (before object-level auth, so an invalid token always
+     *                                  yields the same error whatever the user's access to
+     *                                  this row — see docs/OBJECT_AUTHORIZATION.md)
+     *   4. object-level authorization
+     *   5. archive config, 404 if the entity has none
+     *   6. mutate, flash, redirect
+     *
+     * @param \Closure(object, ArchiveConfig): void $mutate
+     */
+    private function handleArchiveAction(
+        string $action,
+        string $pastTense,
+        Request $request,
+        string $entitySlug,
+        int $id,
+        ArchiveService $archiveService,
+        \Closure $mutate,
+    ): Response {
         $entityName = $this->resolveEntityName($entitySlug);
         $this->checkEntityPermission(AdminEntityVoter::ADMIN_ARCHIVE, $entityName);
 
@@ -286,7 +293,7 @@ class GenericAdminController extends AbstractAdminController
             throw $this->createNotFoundException('No ' . $entityName . ' found for id ' . $id);
         }
 
-        $this->validateArchiveCsrf($request, 'unarchive', $id);
+        $this->validateArchiveCsrf($request, $action, $id);
 
         $this->objectAuthChecker->denyAccessUnlessGranted(AdminEntityVoter::ADMIN_ARCHIVE, $entity);
 
@@ -303,9 +310,9 @@ class GenericAdminController extends AbstractAdminController
             throw new NotFoundHttpException('Archive is not configured for ' . $entityName);
         }
 
-        $archiveEntityService->unarchive($entity, $config);
+        $mutate($entity, $config);
 
-        $this->addFlash('success', $entityName . ' #' . $id . ' unarchived.');
+        $this->addFlash('success', $entityName . ' #' . $id . ' ' . $pastTense . '.');
 
         return $this->redirectToRefererOrIndex($request, $entitySlug);
     }

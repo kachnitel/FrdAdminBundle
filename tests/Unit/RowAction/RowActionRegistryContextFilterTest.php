@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\RowAction;
 use Kachnitel\AdminBundle\RowAction\AttributeRowActionProvider;
 use Kachnitel\AdminBundle\RowAction\RowActionProviderInterface;
 use Kachnitel\AdminBundle\RowAction\RowActionRegistry;
+use Kachnitel\AdminBundle\Utils\PrioritySorter;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -26,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\Group('row-action')]
 #[PHPUnit\CoversClass(RowActionRegistry::class)]
 #[PHPUnit\UsesClass(RowAction::class)]
+#[PHPUnit\UsesClass(PrioritySorter::class)]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class RowActionRegistryContextFilterTest extends TestCase
 {
