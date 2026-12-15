@@ -1,9 +1,10 @@
 {% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
+{% set targetLabel = (filterMetadata.targetEntity|default(column|humanize))|trans({}, kachnitel_admin_translation_domain) %}
 <input
     type="text"
     class="{{ css.form_input_sm() }}"
-    placeholder="{{ filterMetadata.placeholder|default('Search %target%…'|trans({'%target%': filterMetadata.targetEntity|default(column|humanize)})) }}"
+    placeholder="{{ filterMetadata.placeholder|default('Search %target%…'|trans({'%target%': targetLabel}))|trans({}, kachnitel_admin_translation_domain) }}"
     data-model="debounce(300)|value"
     value="{{ value }}"
     {% if filterMetadata.searchFields is defined %}

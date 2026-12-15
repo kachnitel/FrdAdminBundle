@@ -25,8 +25,8 @@ final class TranslationCatalogTest extends TestCase
         foreach ($this->files('templates', 'twig') as $file => $code) {
             // saveError holds a source id produced by adminTrans() callers; calls with an explicit domain
             // translate developer-supplied labels.
-            $all = preg_match_all('/\|\s*trans\b(?!\(\s*\{[^}]*\}\s*,)/', str_replace('saveError|trans', '', $code));
-            $literal = preg_match_all('/' . self::STRING . '\s*\|\s*trans\b(?!\(\s*\{[^}]*\}\s*,)/', $code);
+            $all = preg_match_all('/\|\s*trans\b(?!\(\s*\{[^{}]*\}\s*,)/', str_replace('saveError|trans', '', $code));
+            $literal = preg_match_all('/' . self::STRING . '\s*\|\s*trans\b(?!\(\s*\{[^{}]*\}\s*,)/', $code);
             if ($all !== $literal) {
                 $bad[] = $file;
             }
@@ -47,7 +47,7 @@ final class TranslationCatalogTest extends TestCase
         $bad = [];
         foreach ($this->files('templates', 'twig') as $file => $code) {
             $hasDirective = str_contains($code, "{% trans_default_domain '" . self::DOMAIN . "' %}");
-            $unscoped = preg_match('/\|\s*trans\b(?!\(\s*\{[^}]*\}\s*,)/', $code);
+            $unscoped = preg_match('/\|\s*trans\b(?!\(\s*\{[^{}]*\}\s*,)/', $code);
             if ($unscoped && !$hasDirective) {
                 $bad[] = $file;
             }
@@ -81,7 +81,7 @@ final class TranslationCatalogTest extends TestCase
     {
         $ids = [];
         $patterns = [
-            'templates' => ['twig', '/' . self::STRING . '\s*\|\s*trans\b(?!\(\s*\{[^}]*\}\s*,)/'],
+            'templates' => ['twig', '/' . self::STRING . '\s*\|\s*trans\b(?!\(\s*\{[^{}]*\}\s*,)/'],
             'src' => ['php', '/(?:adminTrans|->trans)\(\s*' . self::STRING . '/'],
         ];
         foreach ($patterns as $dir => [$ext, $regex]) {

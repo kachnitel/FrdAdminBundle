@@ -29,7 +29,7 @@
                         data-live-action-param="toggleColumnVisibility"
                         data-live-column-param="{{ column }}"
                     >
-                    <span style="margin-left: 8px;">{{ columnLabels[column] ?? (column|humanize) }}</span>
+                    <span style="margin-left: 8px;">{{ (columnLabels[column] ?? (column|humanize))|trans({}, kachnitel_admin_translation_domain) }}</span>
                 </label>
             {% endfor %}
         </div>

@@ -14,11 +14,11 @@
 {% import kachnitel_admin_theme as css %}
 
 {% block title %}
-    {{ title|default(entityLabel|default(entityShortClass)) }}
+    {{ (title|default(entityLabel|default(entityShortClass)))|trans({}, kachnitel_admin_translation_domain) }}
 {% endblock %}
 
 {% block headerTitle %}
-    {{ title|default(entityLabel|default(entityShortClass)) }}
+    {{ (title|default(entityLabel|default(entityShortClass)))|trans({}, kachnitel_admin_translation_domain) }}
 {% endblock %}
 
 {% block headerButtons %}

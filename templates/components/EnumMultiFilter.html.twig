@@ -24,7 +24,7 @@
 
     <div popover id="{{ popoverId }}" style="position-area: top; margin: 1em;">
         <div class="{{ css.flex_between() }} {{ css.mb_1() }}">
-            <strong>{{ label|default(column|title) }}</strong>
+            <strong>{{ label|default(column|title)|trans({}, kachnitel_admin_translation_domain) }}</strong>
             <div class="{{ css.flex_center() }} {{ css.gap_sm() }}">
                 {% if selectedValues|length > 0 %}
                     <button

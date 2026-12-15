@@ -19,6 +19,7 @@
 {% set showColumnVisibility = this.supportsColumnVisibility() %}
 {% set visibleColumns = showColumnVisibility ? this.visibleColumns : this.columns %}
 {% set archiveConfig = this.archiveConfig %}
+{% set dataSourceLabel = dataSource.label|trans({}, kachnitel_admin_translation_domain) %}
 
 <div
     {% if showBatchColumn %}
@@ -208,7 +209,7 @@
             {% else %}
                 <tr>
                     <td colspan="{{ this.columnSlots|length + (showBatchColumn ? 2 : 1) }}" class="{{ css.text_center() }} {{ css.text_muted() }} {{ css.py_4() }}">
-                        No {{ dataSource.label }} found.
+                        {{ 'No %label% found.'|trans({'%label%': dataSourceLabel}) }}
                     </td>
                 </tr>
             {% endfor %}

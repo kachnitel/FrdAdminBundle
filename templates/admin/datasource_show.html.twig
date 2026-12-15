@@ -12,7 +12,7 @@
 {% import kachnitel_admin_theme as css %}
 
 {% block headerTitle %}
-    {{ dataSource.label }} - {{ 'Entry #%id%'|trans({'%id%': dataSource.getItemId(item)}) }}
+    {{ dataSource.label|trans({}, kachnitel_admin_translation_domain) }} - {{ 'Entry #%id%'|trans({'%id%': dataSource.getItemId(item)}) }}
 {% endblock %}
 
 {% block headerButtons %}
@@ -27,7 +27,7 @@
     <tbody>
       {% for columnId, column in dataSource.columns %}
         <tr>
-          <th>{{ column.label }}</th>
+          <th>{{ column.label|trans({}, kachnitel_admin_translation_domain) }}</th>
           <td>
             {% set value = dataSource.getItemValue(item, columnId) %}
             {% if column.type == 'datetime' %}

@@ -34,7 +34,7 @@
 
         {# Always-expanded: group label + per-sub-column sort and filter rows #}
         <div class="admin-composite-header">
-            <div class="admin-composite-group-label">{{ slot.label }}</div>
+            <div class="admin-composite-group-label">{{ slot.label|trans({}, kachnitel_admin_translation_domain) }}</div>
             {% for columnName, columnMeta in slot.columns %}
                 <div class="admin-composite-header-row">
                     <div class="admin-composite-sort">
@@ -67,7 +67,7 @@
 
         {# Collapsible: group label as <summary>, sub-column rows inside <details> #}
         <details class="admin-composite-header-collapsible">
-            <summary class="admin-composite-group-label">{{ slot.label }}</summary>
+            <summary class="admin-composite-group-label">{{ slot.label|trans({}, kachnitel_admin_translation_domain) }}</summary>
             <div class="admin-composite-header">
                 {% for columnName, columnMeta in slot.columns %}
                     <div class="admin-composite-header-row">
@@ -101,7 +101,7 @@
     {% else %}
 
         {# Default: 'text' — plain label only, like a regular column header #}
-        {{ slot.label }}
+        {{ slot.label|trans({}, kachnitel_admin_translation_domain) }}
 
     {% endif %}
 
