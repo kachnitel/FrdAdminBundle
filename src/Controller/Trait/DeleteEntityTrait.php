@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Provides safe entity deletion with foreign key constraint handling and CSRF protection.
+ *
+ * Requires the using class to provide a `$translator` (AdminTranslator) property.
  */
 trait DeleteEntityTrait
 {
@@ -29,9 +31,9 @@ trait DeleteEntityTrait
         try {
             $em->remove($entity);
             $em->flush();
-            $this->addFlash('success', $shortName . ' #' . $entityIdLabel . ' deleted.');
+            $this->addFlash('success', $this->translator->trans('%entity% #%id% deleted.', ['%entity%' => $shortName, '%id%' => $entityIdLabel]));
         } catch (ForeignKeyConstraintViolationException) {
-            $this->addFlash('error', 'Cannot delete ' . $shortName . ' because it is in use.');
+            $this->addFlash('error', $this->translator->trans('Cannot delete %entity% because it is in use.', ['%entity%' => $shortName]));
 
             if ($request->headers->get('referer')) {
                 return $this->redirect($request->headers->get('referer'));

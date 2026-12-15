@@ -10,6 +10,7 @@ use Kachnitel\AdminBundle\Archive\ArchiveEntityService;
 use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\Design\CouplingBetweenObjects;
+use PHPMD\Rule\Design\ExcessiveParameterList;
 
 /**
  * Generic Admin Controller with auto-discovery via #[Admin] attribute.
@@ -49,6 +51,8 @@ use PHPMD\Rule\Design\CouplingBetweenObjects;
  * 2. Global required_role configuration (fallback)
  */
 #[SuppressWarnings(CouplingBetweenObjects::class)]
+// Constructor takes every collaborator the generic controller wires; splitting would only move the list.
+#[SuppressWarnings(ExcessiveParameterList::class)]
 class GenericAdminController extends AbstractAdminController
 {
     public function __construct(
@@ -60,10 +64,11 @@ class GenericAdminController extends AbstractAdminController
         private readonly AdminFormTypeResolver $resolver,
         ObjectAuthorizationChecker $objectAuthChecker,
         private readonly AdminTemplateResolver $templateResolver,
+        AdminTranslator $translator,
         private readonly string $routePrefix = 'app_admin_entity',
         private readonly ?string $requiredRole = 'ROLE_ADMIN',
     ) {
-        parent::__construct($em, $objectAuthChecker);
+        parent::__construct($em, $objectAuthChecker, $translator);
     }
 
     /**
@@ -233,7 +238,6 @@ class GenericAdminController extends AbstractAdminController
     ): Response {
         return $this->handleArchiveAction(
             'archive',
-            'archived',
             $request,
             $entitySlug,
             $id,
@@ -252,7 +256,6 @@ class GenericAdminController extends AbstractAdminController
     ): Response {
         return $this->handleArchiveAction(
             'unarchive',
-            'unarchived',
             $request,
             $entitySlug,
             $id,
@@ -278,7 +281,6 @@ class GenericAdminController extends AbstractAdminController
      */
     private function handleArchiveAction(
         string $action,
-        string $pastTense,
         Request $request,
         string $entitySlug,
         int $id,
@@ -312,7 +314,10 @@ class GenericAdminController extends AbstractAdminController
 
         $mutate($entity, $config);
 
-        $this->addFlash('success', $entityName . ' #' . $id . ' ' . $pastTense . '.');
+        $params = ['%entity%' => $entityName, '%id%' => $id];
+        $this->addFlash('success', $action === 'archive'
+            ? $this->translator->trans('%entity% #%id% archived.', $params)
+            : $this->translator->trans('%entity% #%id% unarchived.', $params));
 
         return $this->redirectToRefererOrIndex($request, $entitySlug);
     }

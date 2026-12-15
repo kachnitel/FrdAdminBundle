@@ -8,6 +8,7 @@ use Kachnitel\AdminBundle\Controller\Trait\DeleteEntityTrait;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -43,6 +44,7 @@ abstract class AbstractAdminController extends AbstractController
     public function __construct(
         protected EntityManagerInterface $em,
         protected ObjectAuthorizationChecker $objectAuthChecker,
+        protected AdminTranslator $translator,
     ) {}
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Controller;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
@@ -47,6 +48,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             resolver:         $this->resolver,
             objectAuthChecker: new PermissiveObjectAuthorizationChecker(),
             templateResolver: $this->createStub(AdminTemplateResolver::class),
+            translator:       new AdminTranslator(),
         );
     }
 

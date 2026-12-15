@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Twig\Components;
 
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -92,6 +93,34 @@ trait AdminFormComponentTrait
     public function setObjectAuthorizationChecker(ObjectAuthorizationChecker $objectAuthChecker): void
     {
         $this->objectAuthChecker = $objectAuthChecker;
+    }
+
+    /**
+     * Optional: an unset translator behaves as the identity translator, so test doubles
+     * built via `new` keep working.
+     */
+    private ?AdminTranslator $adminTranslator = null;
+
+    #[Required]
+    public function setAdminTranslator(AdminTranslator $translator): void
+    {
+        $this->adminTranslator = $translator;
+    }
+
+    /** @param array<string, scalar> $params */
+    protected function adminTrans(string $id, array $params = []): string
+    {
+        return ($this->adminTranslator ??= new AdminTranslator())->trans($id, $params);
+    }
+
+    /**
+     * Shared access-denied handling. The source id stays in the saveError LiveProp (the template
+     * translates it on render); the toast gets the translated text.
+     */
+    protected function denyAccess(): void
+    {
+        $this->saveError = 'You are not allowed to manage this entity.';
+        $this->dispatchBrowserEvent('toast.show', ['message' => $this->adminTrans('You are not allowed to manage this entity.')]);
     }
 
     /**
