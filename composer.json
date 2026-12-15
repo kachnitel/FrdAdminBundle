@@ -31,6 +31,7 @@
         "symfony/framework-bundle": "^7.4|^8.0",
         "symfony/security-bundle": "^7.4|^8.0",
         "symfony/serializer": "^7.4|^8.0",
+        "symfony/translation-contracts": "^3.0",
         "symfony/twig-bundle": "^7.4|^8.0",
         "symfony/ux-live-component": "^2.13",
         "symfony/ux-twig-component": "^2.13",
@@ -52,9 +53,13 @@
         "symfony/console": "^7.4|^8.0",
         "symfony/css-selector": "^7.4|^8.0",
         "symfony/stimulus-bundle": "^2.31",
+        "symfony/translation": "^7.4|^8.0",
         "symfony/var-exporter": "^7.4|^8.0",
         "symfony/webpack-encore-bundle": "^2.4",
         "symfony/yaml": "^7.4|^8.0"
+    },
+    "suggest": {
+        "symfony/translation": "enables locale catalogs"
     },
     "autoload": {
         "psr-4": {

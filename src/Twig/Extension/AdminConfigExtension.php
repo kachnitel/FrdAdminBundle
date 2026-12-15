@@ -14,7 +14,8 @@ class AdminConfigExtension extends AbstractExtension implements GlobalsInterface
 {
     public function __construct(
         private readonly ?string $baseLayout,
-        private readonly string $theme
+        private readonly string $theme,
+        private readonly string $translationDomain = 'messages',
     ) {}
 
     public function getGlobals(): array
@@ -22,6 +23,7 @@ class AdminConfigExtension extends AbstractExtension implements GlobalsInterface
         return [
             'kachnitel_admin_base_layout' => $this->baseLayout,
             'kachnitel_admin_theme' => $this->theme,
+            'kachnitel_admin_translation_domain' => $this->translationDomain,
         ];
     }
 }
