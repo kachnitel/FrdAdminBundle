@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Editability;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityResolver;
+use Kachnitel\AdminBundle\Editability\AdminColumnEditableEvaluator;
 use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[PHPUnit\CoversClass(AdminColumnEditabilityResolver::class)]
 #[PHPUnit\UsesClass(AdminColumn::class)]
+#[PHPUnit\UsesClass(AdminColumnEditableEvaluator::class)]
 #[PHPUnit\UsesClass(AttributeHelper::class)]
 #[PHPUnit\UsesClass(ObjectHelper::class)]
 #[PHPUnit\UsesClass(PropertyReflection::class)]
@@ -60,9 +62,11 @@ final class AdminColumnEditabilityResolverTest extends TestCase
 
         $this->resolver = new AdminColumnEditabilityResolver(
             new AttributeHelper(),
-            $this->expressionLanguage,
-            $this->conditionEvaluator,
-            $this->createStub(\Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface::class),
+            new AdminColumnEditableEvaluator(
+                $this->expressionLanguage,
+                $this->conditionEvaluator,
+                $this->createStub(\Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface::class),
+            ),
             $columnPermissions,
         );
     }
