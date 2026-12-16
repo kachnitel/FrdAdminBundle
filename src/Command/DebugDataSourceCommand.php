@@ -9,6 +9,8 @@ use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
 use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\DataSourceContracts\FilterMetadata;
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Design\NPathComplexity;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -23,6 +25,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
     name: 'debug:datasource',
     description: 'Debug registered data sources and their configuration'
 )]
+#[SuppressWarnings(NPathComplexity::class)]
 class DebugDataSourceCommand extends Command
 {
     public function __construct(
