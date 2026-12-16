@@ -249,7 +249,7 @@ Batch action visibility is controlled by `permission` (role check) and `voterAtt
 
 ### Confirmation Dialogs
 
-Use `confirmMessage` to show a native browser confirmation before the action fires. The `%count%` placeholder is replaced with the number of selected items:
+Use `confirmMessage` to show a native browser confirmation before the action fires. The `%count%` placeholder is replaced with the number of selected items. `label` and `confirmMessage` are looked up in your [`translation_domain`](TRANSLATIONS.md) (default `messages`), so use the English text as the translation id:
 
 ```php
 #[AdminAction(
