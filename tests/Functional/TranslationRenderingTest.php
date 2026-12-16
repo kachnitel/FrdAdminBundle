@@ -25,6 +25,16 @@ final class TranslationRenderingTest extends ComponentTestCase
     }
 
     #[PHPUnit\Test]
+    public function catalogsAreLoadedByTheTranslator(): void
+    {
+        $translator = static::getContainer()->get('translator');
+        $this->assertInstanceOf(\Symfony\Contracts\Translation\TranslatorInterface::class, $translator);
+
+        $this->assertSame('Další', $translator->trans('Next', [], 'KachnitelAdminBundle', 'cs'), 'bundle catalog (translations/*.xlf)');
+        $this->assertSame('Jméno', $translator->trans('Name', [], 'messages', 'cs'), 'app catalog (Fixtures/translations)');
+    }
+
+    #[PHPUnit\Test]
     public function chromeIsTranslatedFromTheBundleCatalog(): void
     {
         $vars = [

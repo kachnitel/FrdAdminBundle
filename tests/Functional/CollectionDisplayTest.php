@@ -84,7 +84,7 @@ final class CollectionDisplayTest extends ComponentTestCase
 
         $rendered = $this->renderEntityList();
 
-        $this->assertStringContainsString('Items: 5', $rendered);
+        $this->assertStringContainsString('Items (5)', $rendered);
     }
 
     #[PHPUnit\Test]
@@ -130,7 +130,7 @@ final class CollectionDisplayTest extends ComponentTestCase
 
         $rendered = $this->renderEntityList();
 
-        $this->assertStringContainsString('Items: 2', $rendered);
+        $this->assertStringContainsString('Items (2)', $rendered);
         $this->assertStringContainsString('<summary', $rendered);
     }
 
@@ -169,7 +169,7 @@ final class CollectionDisplayTest extends ComponentTestCase
 
         $rendered = $this->renderEntityList();
 
-        $this->assertStringContainsString('Items: 4', $rendered);
+        $this->assertStringContainsString('Items (4)', $rendered);
     }
 
     #[PHPUnit\Test]
@@ -226,7 +226,7 @@ final class CollectionDisplayTest extends ComponentTestCase
 
         $this->assertStringNotContainsString('data-controller="admin-collection-dialog"', $rendered);
         $this->assertStringNotContainsString('<dialog', $rendered);
-        $this->assertStringContainsString('Items: 1', $rendered);
+        $this->assertStringContainsString('Items (1)', $rendered);
     }
 
     #[PHPUnit\Test]
@@ -426,6 +426,6 @@ final class CollectionDisplayTest extends ComponentTestCase
 
         $rendered = $this->renderEntityList();
 
-        $this->assertStringContainsString('Items: 1', $rendered);
+        $this->assertStringContainsString('Items (1)', $rendered);
     }
 }

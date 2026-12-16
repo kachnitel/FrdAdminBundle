@@ -127,7 +127,7 @@ final class TranslationCatalogTest extends TestCase
     {
         $esc = htmlspecialchars($id, ENT_XML1 | ENT_QUOTES);
 
-        return sprintf('<unit id="%s"><segment><source>%s</source><target>%s</target></segment></unit>', substr(sha1($id), 0, 8), $esc, $esc);
+        return sprintf('<unit id="u%s"><segment><source>%s</source><target>%s</target></segment></unit>', substr(sha1($id), 0, 8), $esc, $esc);
     }
 
     /** @return list<string> */

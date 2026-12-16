@@ -26,7 +26,8 @@ Put `translations/KachnitelAdminBundle.<locale>.xlf` (or `.yaml`) in your app; a
 
 - Ids are the English source string; no dotted keys, no `en` catalog.
 - Ids must be **string literals** (guard test `TranslationCatalogTest` extracts them).
-- Placeholders are `%name%`; no ICU or plural syntax. Wording avoids plurals (`Items: %count%`).
+- Placeholders are `%name%`; no ICU or plural syntax. Wording avoids plurals (`Items (%count%)`).
+- Ids that receive a `%count%` parameter must not start with `word:` — Symfony reads that as a plural-rule label and strips it (`Items: %count%` renders `5`).
 - Every bundle template declares `{% trans_default_domain 'KachnitelAdminBundle' %}`.
 - Translated strings are never stored in LiveProps; `saveError` keeps the source id and is translated on render.
 

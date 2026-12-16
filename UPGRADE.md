@@ -33,7 +33,7 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 - **Domain move:** bundle strings (including the `|trans` ids in `InlineEntityForm`, `EntityTypeAddButton` and `AdminEntityForm`) moved from `messages` to the `KachnitelAdminBundle` domain. Override them there (see [Translations](docs/TRANSLATIONS.md)).
 - **Value objects:** `RowAction` and `BatchAction` have a trailing `?string $translationDomain = null`.
 - **Dependency:** `symfony/translation-contracts` is required; `symfony/translation` is optional (enables catalogs).
-- **Wording:** dashboard `Manage Xs` is now `Manage X`; collection counts read `Items: 5`.
+- **Wording:** dashboard `Manage Xs` is now `Manage X`; collection counts read `Items (5)`.
 
 ### Extracting Packages (0.x → 0.y)
 
