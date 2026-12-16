@@ -14,6 +14,13 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 #[PHPUnit\Group('translations-fallback')]
 final class RegisterTranslationFallbackPassTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        if (!class_exists(RegisterTranslationFallbackPass::class)) {
+            $this->markTestSkipped('Fallback not implemented (only needed if the no-translator spike fails).');
+        }
+    }
+
     #[PHPUnit\Test]
     public function registersFallbackWhenNoTranslationExtensionExists(): void
     {

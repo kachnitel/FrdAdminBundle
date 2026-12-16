@@ -25,7 +25,7 @@ final class NoTranslatorSpikeTest extends TestCase
         try {
             $container = $kernel->getContainer();
             /** @var Environment $twig */
-            $twig = $container->get('twig');
+            $twig = $container->get('test.service_container')->get('twig');
 
             $template = $twig->createTemplate("{% trans_default_domain 'KachnitelAdminBundle' %}{{ 'Hello %n%'|trans({'%n%': 5}) }}");
             $this->assertSame('Hello 5', $template->render());

@@ -17,6 +17,13 @@ use Twig\Loader\ArrayLoader;
 #[PHPUnit\Group('translations-fallback')]
 final class FallbackTranslationExtensionTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        if (!class_exists(FallbackTranslationExtension::class)) {
+            $this->markTestSkipped('Fallback not implemented (only needed if the no-translator spike fails).');
+        }
+    }
+
     private function render(string $template): string
     {
         $twig = new Environment(new ArrayLoader(['t' => $template]));

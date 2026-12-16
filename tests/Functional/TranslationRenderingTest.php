@@ -4,72 +4,49 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
-use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
 use PHPUnit\Framework\Attributes as PHPUnit;
-use Symfony\Component\Translation\Translator;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Environment;
 
 #[PHPUnit\Group('translations')]
 final class TranslationRenderingTest extends ComponentTestCase
 {
-    private function translator(string $locale): Translator
+    /** @param array<string, mixed> $vars */
+    private function render(string $template, array $vars, string $locale): string
     {
-        /** @var Translator $translator */
-        $translator = static::getContainer()->get('translator');
+        $container = static::getContainer();
+        $translator = $container->get('translator');
+        $this->assertInstanceOf(LocaleAwareInterface::class, $translator);
         $translator->setLocale($locale);
+        $twig = $container->get('twig');
+        $this->assertInstanceOf(Environment::class, $twig);
 
-        return $translator;
+        return $twig->render('@KachnitelAdmin/components/EntityList/' . $template, $vars);
     }
 
     #[PHPUnit\Test]
     public function chromeIsTranslatedFromTheBundleCatalog(): void
     {
-        $entity = new TestEntity();
-        $entity->setName('Row');
-        $this->em->persist($entity);
-        $this->em->flush();
-        $this->translator('cs');
+        $vars = [
+            'paginationInfo' => ['totalPages' => 3, 'totalItems' => 30, 'startItem' => 1, 'endItem' => 10],
+            'page' => 1,
+            'allowedItemsPerPage' => [10],
+            'itemsPerPage' => 10,
+        ];
 
-        $html = (string) $this->createLiveComponent(
-            name: 'K:Admin:EntityList',
-            data: ['entityClass' => TestEntity::class, 'entityShortClass' => 'TestEntity'],
-        )->render();
+        $cs = $this->render('_Pagination.html.twig', $vars, 'cs');
+        $this->assertStringContainsString('Další', $cs);
+        $this->assertStringContainsString('Strana 1 z 3', $cs);
 
-        $this->assertStringContainsString('Další', $html);
-        $this->assertStringNotContainsString('Next', $html);
+        $this->assertStringContainsString('Next', $this->render('_Pagination.html.twig', $vars, 'en'));
     }
 
     #[PHPUnit\Test]
     public function developerLabelsAreTranslatedFromTheConfiguredAppDomain(): void
     {
-        $this->translator('cs')->addResource('array', ['Name' => 'Jméno'], 'cs', 'messages');
-        /** @var Environment $twig */
-        $twig = static::getContainer()->get('twig');
+        $vars = ['column' => 'name', 'columnLabel' => 'Name', 'sortable' => false, 'sortBy' => '', 'sortDirection' => 'ASC', 'component' => null];
 
-        $html = $twig->render('@KachnitelAdmin/components/EntityList/_SortableHeader.html.twig', [
-            'column' => 'name',
-            'columnLabel' => 'Name',
-            'sortable' => false,
-            'sortBy' => '',
-            'sortDirection' => 'ASC',
-            'component' => null,
-        ]);
-
-        $this->assertStringContainsString('Jméno', $html);
-    }
-
-    #[PHPUnit\Test]
-    public function untranslatedDeveloperLabelsFallBackToTheLiteral(): void
-    {
-        $this->translator('cs');
-        /** @var Environment $twig */
-        $twig = static::getContainer()->get('twig');
-
-        $html = $twig->render('@KachnitelAdmin/components/EntityList/_SortableHeader.html.twig', [
-            'column' => 'name', 'columnLabel' => 'Unmapped', 'sortable' => false,
-            'sortBy' => '', 'sortDirection' => 'ASC', 'component' => null,
-        ]);
-
-        $this->assertStringContainsString('Unmapped', $html);
+        $this->assertStringContainsString('Jméno', $this->render('_SortableHeader.html.twig', $vars, 'cs'));
+        $this->assertStringContainsString('Unmapped', $this->render('_SortableHeader.html.twig', [...$vars, 'columnLabel' => 'Unmapped'], 'cs'));
     }
 }

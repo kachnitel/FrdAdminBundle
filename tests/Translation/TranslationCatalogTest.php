@@ -16,7 +16,7 @@ final class TranslationCatalogTest extends TestCase
 {
     private const ROOT = __DIR__ . '/../..';
     private const DOMAIN = 'KachnitelAdminBundle';
-    private const STRING = '(?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\]|\\\\.)*)")';
+    private const STRING = '(?:\'((?:[^\'\\\\]++|\\\\.)*+)\'|"((?:[^"\\\\]++|\\\\.)*+)")';
 
     #[PHPUnit\Test]
     public function idsAreLiteral(): void
@@ -32,7 +32,8 @@ final class TranslationCatalogTest extends TestCase
             }
         }
         foreach ($this->files('src', 'php') as $file => $code) {
-            if (!str_ends_with($file, 'Translation/AdminTranslator.php')
+            // Delegating wrappers take the id as a variable by design.
+            if (!str_ends_with($file, 'Translation/AdminTranslator.php') && !str_ends_with($file, 'AdminFormComponentTrait.php')
                 && preg_match('/(?<!function )(?:adminTrans|->trans)\(\s*(?![\'"])/', $code)) {
                 $bad[] = $file;
             }

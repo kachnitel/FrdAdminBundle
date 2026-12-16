@@ -62,7 +62,7 @@ class TestKernel extends Kernel
                 'storage_factory_id' => 'session.storage.factory.mock_file',
             ],
             'validation' => ['enabled' => true],
-            'translator' => ['fallbacks' => ['en']],
+            'translator' => ['fallbacks' => ['en'], 'paths' => [__DIR__ . '/../Fixtures/translations']],
         ]);
 
         $container->loadFromExtension('twig', [
