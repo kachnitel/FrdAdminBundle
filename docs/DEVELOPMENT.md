@@ -15,6 +15,17 @@ composer coverage
 open .coverage/index.html
 ```
 
+### Database compatibility tests
+
+Tests in the `database` group run filters against a real database and assert on the returned rows. They default to in-memory SQLite; point them at another platform with `TEST_DATABASE_URL` (CI runs SQLite, PostgreSQL 16 and MySQL 8.4):
+
+```bash
+TEST_DATABASE_URL='postgresql://app:app@127.0.0.1:5432/app' vendor/bin/phpunit --group database
+TEST_DATABASE_URL='mysql://root:app@127.0.0.1:3306/app' vendor/bin/phpunit --group database
+```
+
+The tests create and drop their own tables, so use a throwaway database.
+
 ## Code Quality
 
 ```bash
