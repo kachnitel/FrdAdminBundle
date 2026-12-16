@@ -21,7 +21,9 @@ final class TranslationRenderingTest extends ComponentTestCase
         $twig = $container->get('twig');
         $this->assertInstanceOf(Environment::class, $twig);
 
-        return $twig->render('@KachnitelAdmin/components/EntityList/' . $template, $vars);
+        // No @KachnitelAdmin prefix: the test app overrides that namespace with untranslated copies;
+        // the bundle's real templates are the kernel's default_path.
+        return $twig->render('components/EntityList/' . $template, $vars);
     }
 
     #[PHPUnit\Test]
