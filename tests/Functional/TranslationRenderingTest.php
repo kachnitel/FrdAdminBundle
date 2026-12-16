@@ -34,6 +34,24 @@ final class TranslationRenderingTest extends ComponentTestCase
         $this->assertSame('Jméno', $translator->trans('Name', [], 'messages', 'cs'), 'app catalog (Fixtures/translations)');
     }
 
+    /** Diagnostic: is Twig's trans filter bound to the same translator, and does the locale stick? */
+    #[PHPUnit\Test]
+    public function twigFilterUsesTheContainerTranslatorAndItsLocale(): void
+    {
+        $container = static::getContainer();
+        $translator = $container->get('translator');
+        $twig = $container->get('twig');
+        $this->assertInstanceOf(LocaleAwareInterface::class, $translator);
+        $this->assertInstanceOf(Environment::class, $twig);
+
+        $translator->setLocale('cs');
+        $this->assertSame('cs', $translator->getLocale());
+
+        $extension = $twig->getExtension(\Symfony\Bridge\Twig\Extension\TranslationExtension::class);
+        $this->assertSame($translator, $extension->getTranslator(), 'Twig trans filter is bound to a different translator instance');
+        $this->assertSame('Další', $twig->createTemplate("{{ 'Next'|trans({}, 'KachnitelAdminBundle') }}")->render());
+    }
+
     #[PHPUnit\Test]
     public function chromeIsTranslatedFromTheBundleCatalog(): void
     {
