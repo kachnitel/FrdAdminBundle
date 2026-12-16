@@ -14,7 +14,7 @@ use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 use PHPUnit\Framework\Attributes as PHPUnit;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 #[PHPUnit\Group('translations')]
@@ -66,11 +66,11 @@ final class ActionTranslationDomainTest extends TestCase
     #[PHPUnit\Test]
     public function bundleProvidersSetTheBundleDomainOnEveryAction(): void
     {
-        /** @var ArchiveService&MockObject $archive */
-        $archive = $this->createMock(ArchiveService::class);
+        /** @var ArchiveService&Stub $archive */
+        $archive = $this->createStub(ArchiveService::class);
         $archive->method('resolveConfig')->willReturn(new ArchiveConfig('item.archived', 'archived', 'boolean', null));
-        /** @var AttributeHelper&MockObject $helper */
-        $helper = $this->createMock(AttributeHelper::class);
+        /** @var AttributeHelper&Stub $helper */
+        $helper = $this->createStub(AttributeHelper::class);
 
         $actions = [
             ...(new DefaultRowActionProvider())->getActions('X'),
