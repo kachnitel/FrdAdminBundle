@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Editability;
 
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
-use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\DynamicFormBundle\Editability\FieldEditabilityResolverInterface;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\UnusedFormalParameter;
 
@@ -83,9 +81,7 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
 {
     public function __construct(
         private readonly AttributeHelper $attributeHelper,
-        private readonly RowActionExpressionLanguage $expressionLanguage,
-        private readonly AdminColumnEditabilityConditionEvaluator $conditionEvaluator,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly AdminColumnEditableEvaluator $editableEvaluator,
         private readonly ColumnPermissionService $columnPermissions,
     ) {}
 
@@ -155,12 +151,8 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
             return null;
         }
 
-        if (is_string($editable)) {
-            return $this->expressionLanguage->evaluate($editable, $entity, $this->authorizationChecker);
-        }
-
-        if (is_array($editable)) {
-            return $this->conditionEvaluator->evaluate($editable, $entity);
+        if (is_string($editable) || is_array($editable)) {
+            return $this->editableEvaluator->evaluate($editable, $entity);
         }
 
         return null;

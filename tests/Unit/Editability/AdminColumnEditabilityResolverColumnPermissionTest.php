@@ -8,6 +8,7 @@ use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Attribute\ColumnPermission;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityResolver;
+use Kachnitel\AdminBundle\Editability\AdminColumnEditableEvaluator;
 use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
@@ -33,6 +34,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 #[PHPUnit\UsesClass(ObjectHelper::class)]
 #[PHPUnit\UsesClass(PropertyReflection::class)]
 #[PHPUnit\UsesClass(AdminColumnEditabilityConditionEvaluator::class)]
+#[PHPUnit\UsesClass(AdminColumnEditableEvaluator::class)]
 #[PHPUnit\Group('column-permission-form')]
 #[PHPUnit\Group('dynamic-form')]
 final class AdminColumnEditabilityResolverColumnPermissionTest extends TestCase
@@ -52,9 +54,7 @@ final class AdminColumnEditabilityResolverColumnPermissionTest extends TestCase
 
         return new AdminColumnEditabilityResolver(
             new AttributeHelper(),
-            $expression,
-            new AdminColumnEditabilityConditionEvaluator(),
-            $auth,
+            new AdminColumnEditableEvaluator($expression, new AdminColumnEditabilityConditionEvaluator(), $auth),
             new ColumnPermissionService($auth),
         );
     }

@@ -6,8 +6,7 @@ namespace Kachnitel\AdminBundle\Field;
 
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
-use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
-use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
+use Kachnitel\AdminBundle\Editability\AdminColumnEditableEvaluator;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
@@ -72,8 +71,7 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
 {
     public function __construct(
         private readonly AttributeHelper $attributeHelper,
-        private readonly RowActionExpressionLanguage $expressionLanguage,
-        private readonly AdminColumnEditabilityConditionEvaluator $conditionEvaluator,
+        private readonly AdminColumnEditableEvaluator $editableEvaluator,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly PropertyAccessorInterface $propertyAccessor,
         private readonly ObjectAuthorizationChecker $objectAuthChecker,
@@ -128,27 +126,20 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
      */
     private function isEligibleByAttribute(object $entity, ?AdminColumn $attr): bool
     {
+        $editable = $attr?->editable;
+
         // 1. Explicit false — never editable; short-circuits everything
-        if ($attr !== null && $attr->editable === false) {
+        if ($editable === false) {
             return false;
         }
 
-        // 2. Expression string — evaluate; entity default bypassed entirely
-        if ($attr !== null && is_string($attr->editable)) {
-            return $this->expressionLanguage->evaluate(
-                $attr->editable,
-                $entity,
-                $this->authorizationChecker,
-            );
-        }
-
-        // 2b. Service condition — entity default bypassed, like an expression
-        if ($attr !== null && is_array($attr->editable)) {
-            return $this->conditionEvaluator->evaluate($attr->editable, $entity);
+        // 2 / 2b. Expression string or service condition — evaluate; entity default bypassed entirely
+        if (is_string($editable) || is_array($editable)) {
+            return $this->editableEvaluator->evaluate($editable, $entity);
         }
 
         // 3. Explicit true — bypass entity default; eligible
-        if ($attr !== null && $attr->editable === true) {
+        if ($editable === true) {
             return true;
         }
 

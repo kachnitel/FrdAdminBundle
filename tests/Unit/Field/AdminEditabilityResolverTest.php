@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Field;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
+use Kachnitel\AdminBundle\Editability\AdminColumnEditableEvaluator;
 use Kachnitel\AdminBundle\Field\AdminEditabilityResolver;
 use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\RowAction\RowActionConditionInterface;
@@ -30,6 +31,7 @@ use Symfony\Component\Security\Core\Authorization\ExpressionLanguage;
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminColumn::class)]
 #[PHPUnit\UsesClass(RowActionExpressionLanguage::class)]
+#[PHPUnit\UsesClass(AdminColumnEditableEvaluator::class)]
 #[PHPUnit\UsesClass(ObjectHelper::class)]
 #[PHPUnit\UsesClass(ColumnPermission::class)]
 #[PHPUnit\UsesClass(ColumnPermissionService::class)]
@@ -91,8 +93,11 @@ final class AdminEditabilityResolverTest extends TestCase
     {
         return new AdminEditabilityResolver(
             $this->attributeHelper,
-            new RowActionExpressionLanguage(new ExpressionLanguage()),
-            $this->conditionEvaluator,
+            new AdminColumnEditableEvaluator(
+                new RowActionExpressionLanguage(new ExpressionLanguage()),
+                $this->conditionEvaluator,
+                $this->authChecker,
+            ),
             $this->authChecker,
             $this->propertyAccessor,
             $this->objectAuthChecker,

@@ -177,18 +177,14 @@ class GenericAdminController extends AbstractAdminController
      */
     private function resolveCollectionScope(Request $request): array
     {
-        $raw = $request->query->all()[CollectionScopeParameter::QUERY_KEY] ?? null;
-        if ($raw === null || $raw === '') {
-            return [];
-        }
-
         try {
-            if (!is_string($raw)) {
-                throw new \InvalidArgumentException('Collection scope must be a string.');
-            }
-            $decoded = CollectionScopeParameter::decode($raw);
+            $decoded = CollectionScopeParameter::fromQuery($request->query->all());
         } catch (\InvalidArgumentException) {
             throw $this->createNotFoundException('Invalid collection scope.');
+        }
+
+        if ($decoded === null) {
+            return [];
         }
 
         $ownerClass = $this->entityDiscovery->resolveEntityClass($decoded['ownerShortName'], $this->entityNamespace);
@@ -376,11 +372,7 @@ class GenericAdminController extends AbstractAdminController
         $entityClass = $this->entityDiscovery->resolveEntityClass($class, $this->entityNamespace);
         $adminAttr   = $entityClass ? $this->entityDiscovery->getAdminAttribute($entityClass) : null;
 
-        if ($adminAttr?->getFormComponent() !== null) {
-            return $adminAttr->getFormComponent();
-        }
-
-        return 'K:Admin:EntityForm';
+        return $adminAttr?->getFormComponent() ?? 'K:Admin:EntityForm';
     }
 
     private function validateArchiveCsrf(Request $request, string $actionName, int $entityId): void
