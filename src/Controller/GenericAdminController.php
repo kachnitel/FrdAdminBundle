@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
 use Kachnitel\AdminBundle\Archive\ArchiveEntityService;
 use Kachnitel\AdminBundle\Archive\ArchiveService;
+use Kachnitel\AdminBundle\Controller\Trait\ArchiveActionTrait;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
@@ -51,6 +52,8 @@ use PHPMD\Rule\Design\CouplingBetweenObjects;
 #[SuppressWarnings(CouplingBetweenObjects::class)]
 class GenericAdminController extends AbstractAdminController
 {
+    use ArchiveActionTrait;
+
     public function __construct(
         EntityManagerInterface $em,
         private readonly EntityDiscoveryService $entityDiscovery,
@@ -257,62 +260,6 @@ class GenericAdminController extends AbstractAdminController
         );
     }
 
-    /**
-     * Shared body of archive() / unarchive(). The ORDER of steps is a security property
-     * and must not change:
-     *
-     *   1. class-level permission     (before touching the database)
-     *   2. load entity, 404 if absent
-     *   3. CSRF                       (before object-level auth, so an invalid token always
-     *                                  yields the same error whatever the user's access to
-     *                                  this row — see docs/OBJECT_AUTHORIZATION.md)
-     *   4. object-level authorization
-     *   5. archive config, 404 if the entity has none
-     *   6. mutate, flash, redirect
-     *
-     * @param \Closure(object, ArchiveConfig): void $mutate
-     */
-    private function handleArchiveAction(
-        string $action,
-        string $pastTense,
-        Request $request,
-        string $entitySlug,
-        int $id,
-        ArchiveService $archiveService,
-        \Closure $mutate,
-    ): Response {
-        $entityName = $this->resolveEntityName($entitySlug);
-        $this->checkEntityPermission(AdminEntityVoter::ADMIN_ARCHIVE, $entityName);
-
-        $entity = $this->getRepository($entityName)->find($id);
-        if (!$entity) {
-            throw $this->createNotFoundException('No ' . $entityName . ' found for id ' . $id);
-        }
-
-        $this->validateArchiveCsrf($request, $action, $id);
-
-        $this->objectAuthChecker->denyAccessUnlessGranted(AdminEntityVoter::ADMIN_ARCHIVE, $entity);
-
-        $entityClassName = $this->entityNamespace . $entityName;
-        if (!class_exists($entityClassName)) {
-            throw new NotFoundHttpException('Entity class not found: ' . $entityClassName);
-        }
-
-        /** @var class-string $entityClass */
-        $entityClass = $entityClassName;
-        $config = $archiveService->resolveConfig($entityClass);
-
-        if ($config === null) {
-            throw new NotFoundHttpException('Archive is not configured for ' . $entityName);
-        }
-
-        $mutate($entity, $config);
-
-        $this->addFlash('success', $entityName . ' #' . $id . ' ' . $pastTense . '.');
-
-        return $this->redirectToRefererOrIndex($request, $entitySlug);
-    }
-
     // ── Delete ─────────────────────────────────────────────────────────────────
 
     #[Route('/admin/{entitySlug}/{id}', name: 'app_admin_entity_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -368,24 +315,5 @@ class GenericAdminController extends AbstractAdminController
         $adminAttr   = $entityClass ? $this->entityDiscovery->getAdminAttribute($entityClass) : null;
 
         return $adminAttr?->getFormComponent() ?? 'K:Admin:EntityForm';
-    }
-
-    private function validateArchiveCsrf(Request $request, string $actionName, int $entityId): void
-    {
-        $csrfKey = $actionName . '_' . $entityId;
-        $token   = $request->request->get('_token');
-        if (!$this->isCsrfTokenValid($csrfKey, is_string($token) ? $token : null)) {
-            throw new \InvalidArgumentException('Invalid CSRF token for ' . $csrfKey);
-        }
-    }
-
-    private function redirectToRefererOrIndex(Request $request, string $entitySlug): Response
-    {
-        $referer = $request->headers->get('referer');
-        if ($referer) {
-            return $this->redirect($referer);
-        }
-
-        return $this->redirectToRoute('app_admin_entity_index', ['entitySlug' => $entitySlug]);
     }
 }
