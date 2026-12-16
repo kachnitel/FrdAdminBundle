@@ -182,6 +182,33 @@ if (!$vitestRan) {
     $vitestColor = $vitestExit === 0 ? 'brightgreen' : 'red';
 }
 
+// ── Code duplication (PHP) ───────────────────────────────────────────────
+echo "Running code duplication check (jscpd)...\n";
+$cpdRan = false;
+$cpdCount = 0;
+$cpdPercentage = null;
+exec(
+    'cd ' . escapeshellarg($projectRoot) . ' && npx jscpd --config .jscpd.json 2>&1',
+    $cpdOutputLines,
+    $cpdExit
+);
+$cpdRan = $cpdExit !== 127;
+$cpdOutput = implode("\n", $cpdOutputLines);
+$cpdOutput = preg_replace('/\x1b\[[\d;]*m/', '', $cpdOutput);
+// jscpd outputs "No duplicates found" or "Found X duplicates"
+if (preg_match('/Found\s+(\d+)\s+clones/i', $cpdOutput, $cm)) {
+    $cpdCount = (int)$cm[1];
+}
+if (preg_match('/(\d+(?:\.\d+)?)%\s+duplication/i', $cpdOutput, $pm)) {
+    $cpdPercentage = (float)$pm[1];
+}
+$cpdStatus = !$cpdRan
+    ? 'not%20installed'
+    : ($cpdPercentage === null ? 'unknown' : number_format($cpdPercentage, 1, '.', '') . '%25');
+$cpdColor = !$cpdRan || $cpdPercentage === null
+    ? 'lightgrey'
+    : ($cpdPercentage <= 1 ? 'brightgreen' : ($cpdPercentage <= 3 ? 'yellow' : 'red'));
+
 // ── Requirements (PHP / Symfony) ─────────────────────────────────────────
 
 // Read PHP/Symfony requirements from composer.json
@@ -202,6 +229,7 @@ $badges = <<<MARKDOWN
 ![PHPStan](<https://img.shields.io/badge/PHPStan-{$phpstanLevel}-{$phpstanColor}>)
 ![PHPMD](<https://img.shields.io/badge/PHPMD-{$phpmdStatus}-{$phpmdColor}>)
 ![Code Style](<https://img.shields.io/badge/code%20style-{$csStatus}-{$csColor}>)
+![jscpd](<https://img.shields.io/badge/jscpd-{$cpdStatus}-{$cpdColor}>)
 ![Vitest](<https://img.shields.io/badge/vitest-{$vitestStatus}-{$vitestColor}>)
 ![PHP](<https://img.shields.io/badge/PHP-{$phpVersionSafe}-777BB4?logo=php&logoColor=white>)
 ![Symfony](<https://img.shields.io/badge/Symfony-{$symfonyVersion}-000000?logo=symfony&logoColor=white>)
@@ -240,6 +268,12 @@ $summary = [
     'code_style' => [
         'ran' => $csRan,
         'status' => !$csRan ? 'not_installed' : ($csExit === 0 ? 'clean' : 'issues_found'),
+    ],
+    'code_duplication' => [
+        'ran' => $cpdRan,
+        'count' => $cpdRan ? $cpdCount : null,
+        'percentage' => $cpdPercentage,
+        'status' => !$cpdRan ? 'not_installed' : ($cpdCount === 0 ? 'clean' : 'duplicates_found'),
     ],
     'vitest' => [
         'ran' => $vitestRan,

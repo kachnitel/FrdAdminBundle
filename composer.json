@@ -92,7 +92,8 @@
         "vitest": "npm --prefix assets test",
         "metrics": ".metrics/update-metrics.sh",
         "install-hooks": ".githooks/install-hooks.sh",
-        "release": ".scripts/release.sh"
+        "release": ".scripts/release.sh",
+        "cpd": "npx jscpd --config .jscpd.json"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
