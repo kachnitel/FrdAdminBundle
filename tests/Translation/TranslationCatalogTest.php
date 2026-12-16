@@ -64,12 +64,12 @@ final class TranslationCatalogTest extends TestCase
 
         $missing = array_values(array_diff($used, array_keys($catalog)));
         $stale = array_values(array_diff(array_keys($catalog), $used));
-        $badPlaceholders = array_filter(
-            $catalog,
-            static fn (string $target, string $source): bool => $target !== ''
-                && $this->placeholders($source) !== $this->placeholders($target),
-            ARRAY_FILTER_USE_BOTH,
-        );
+        $badPlaceholders = [];
+        foreach ($catalog as $source => $target) {
+            if ($target !== '' && $this->placeholders($source) !== $this->placeholders($target)) {
+                $badPlaceholders[$source] = $target;
+            }
+        }
 
         $this->assertSame([], $stale, "Stale ids in cs catalog:\n" . implode("\n", $stale));
         $this->assertSame([], array_keys($badPlaceholders), 'cs targets must keep the source placeholders');
@@ -111,12 +111,12 @@ final class TranslationCatalogTest extends TestCase
     {
         $xml = new \DOMDocument();
         $xml->load(self::ROOT . '/translations/KachnitelAdminBundle.cs.xlf');
-        $xpath = new \DOMXPath($xml);
-        $xpath->registerNamespace('x', 'urn:oasis:names:tc:xliff:document:2.0');
+        $ns = 'urn:oasis:names:tc:xliff:document:2.0';
 
         $catalog = [];
-        foreach ($xpath->query('//x:unit/x:segment') ?: [] as $segment) {
-            $catalog[(string) $xpath->evaluate('string(x:source)', $segment)] = (string) $xpath->evaluate('string(x:target)', $segment);
+        foreach ($xml->getElementsByTagNameNS($ns, 'segment') as $segment) {
+            $catalog[$segment->getElementsByTagNameNS($ns, 'source')->item(0)?->textContent ?? ''] =
+                $segment->getElementsByTagNameNS($ns, 'target')->item(0)?->textContent ?? '';
         }
 
         return $catalog;

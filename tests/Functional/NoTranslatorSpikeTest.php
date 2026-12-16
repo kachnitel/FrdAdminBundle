@@ -29,7 +29,9 @@ final class NoTranslatorSpikeTest extends TestCase
 
             $template = $twig->createTemplate("{% trans_default_domain 'KachnitelAdminBundle' %}{{ 'Hello %n%'|trans({'%n%': 5}) }}");
             $this->assertSame('Hello 5', $template->render());
-            $this->assertSame('Hello 5', $container->get('test.service_container')->get(AdminTranslator::class)->trans('Hello %n%', ['%n%' => 5]));
+            $translator = $container->get('test.service_container')->get(AdminTranslator::class);
+            $this->assertInstanceOf(AdminTranslator::class, $translator);
+            $this->assertSame('Hello 5', $translator->trans('Hello %n%', ['%n%' => 5]));
         } finally {
             $kernel->shutdown();
         }

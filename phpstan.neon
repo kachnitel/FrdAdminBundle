@@ -3,6 +3,10 @@ parameters:
     paths:
         - src
         - tests
+    excludePaths:
+        # Specs for the optional trans fallback; classes don't exist until the step 0 spike calls for them.
+        - tests/Unit/Translation/FallbackTranslationExtensionTest.php
+        - tests/Unit/DependencyInjection/RegisterTranslationFallbackPassTest.php
     ignoreErrors:
         # --- Tests ---
 
