@@ -9,12 +9,13 @@
  # @var array columnLabels - Map of column name => label
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 <div class="admin-column-visibility">
     <details class="{{ css.inline_block() }}" style="position: relative;">
         <summary class="{{ css.btn_outline_secondary() }} {{ css.btn_sm() }}" style="cursor: pointer; list-style: none;">
-            Columns
+            {{ 'Columns'|trans }}
         </summary>
         <div style="position: absolute; z-index: 1000; min-width: 200px; background: white; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.15); margin-top: 4px; right: 0;">
             {% for column in allColumns %}
@@ -28,7 +29,7 @@
                         data-live-action-param="toggleColumnVisibility"
                         data-live-column-param="{{ column }}"
                     >
-                    <span style="margin-left: 8px;">{{ columnLabels[column] ?? (column|humanize) }}</span>
+                    <span style="margin-left: 8px;">{{ (columnLabels[column] ?? (column|humanize))|trans({}, kachnitel_admin_translation_domain) }}</span>
                 </label>
             {% endfor %}
         </div>

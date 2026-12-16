@@ -66,6 +66,9 @@ services:
     Kachnitel\AdminBundle\Editability\:
         resource: '../src/Editability'
 
+    Kachnitel\AdminBundle\Translation\:
+        resource: '../src/Translation'
+
     # Twig Extensions
     Kachnitel\AdminBundle\Twig\Extension\:
         resource: '../src/Twig/Extension'
@@ -77,6 +80,7 @@ services:
         arguments:
             $baseLayout: '%kachnitel_admin.base_layout%'
             $theme: '%kachnitel_admin.theme%'
+            $translationDomain: '%kachnitel_admin.translation_domain%'
         tags: ['twig.extension']
 
     # Twig Runtimes

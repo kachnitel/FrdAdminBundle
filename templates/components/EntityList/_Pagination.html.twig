@@ -8,13 +8,14 @@
  # @var int itemsPerPage - Current items per page
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% if paginationInfo.totalPages > 0 %}
     <div class="pagination-wrapper {{ css.flex_between() }} {{ css.mt_3() }}">
         {# Items per page selector #}
         <div class="items-per-page">
-            <label for="items-per-page" class="{{ css.form_label() }} {{ css.me_2() }}">Items per page:</label>
+            <label for="items-per-page" class="{{ css.form_label() }} {{ css.me_2() }}">{{ 'Items per page:'|trans }}</label>
             <select
                 id="items-per-page"
                 class="{{ css.form_select_sm() }} {{ css.inline_block() }}"
@@ -33,14 +34,14 @@
             {# Showing X-Y of Z #}
             <span class="{{ css.text_muted() }}">
                 {% if paginationInfo.totalItems > 0 %}
-                    Showing {{ paginationInfo.startItem }}-{{ paginationInfo.endItem }} of {{ paginationInfo.totalItems }}
+                    {{ 'Showing %start%-%end% of %total%'|trans({'%start%': paginationInfo.startItem, '%end%': paginationInfo.endItem, '%total%': paginationInfo.totalItems}) }}
                 {% else %}
-                    No items
+                    {{ 'No items'|trans }}
                 {% endif %}
             </span>
 
             {# Page navigation #}
-            <nav aria-label="Page navigation">
+            <nav aria-label="{{ 'Page navigation'|trans }}">
                 <ul class="{{ css.pagination() }}">
                     {# Previous button #}
                     <li class="{{ page <= 1 ? css.page_item_disabled() : css.page_item() }}">
@@ -50,14 +51,14 @@
                             data-live-action-param="previousPage"
                             {% if page <= 1 %}disabled{% endif %}
                         >
-                            Previous
+                            {{ 'Previous'|trans }}
                         </button>
                     </li>
 
                     {# Page number display #}
                     <li class="{{ css.page_item_disabled() }}">
                         <span class="{{ css.page_link() }}">
-                            Page {{ page }} of {{ paginationInfo.totalPages }}
+                            {{ 'Page %page% of %total%'|trans({'%page%': page, '%total%': paginationInfo.totalPages}) }}
                         </span>
                     </li>
 
@@ -69,7 +70,7 @@
                             data-live-action-param="nextPage"
                             {% if page >= paginationInfo.totalPages %}disabled{% endif %}
                         >
-                            Next
+                            {{ 'Next'|trans }}
                         </button>
                     </li>
                 </ul>

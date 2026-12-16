@@ -361,7 +361,14 @@ class EntityList
     #[ExposeInTemplate('archiveConfig')]
     public function getArchiveConfig(): ?ArchiveConfig
     {
-        return $this->resolveArchiveConfig();
+        if (!$this->isDoctrineEntity()) {
+            return null;
+        }
+
+        /** @var class-string $entityClass */
+        $entityClass = $this->entityClass;
+
+        return $this->archiveService->resolveConfig($entityClass);
     }
 
     /**
@@ -374,11 +381,7 @@ class EntityList
             return false;
         }
 
-        /** @var class-string $entityClass */
-        $entityClass = $this->entityClass;
-        $config = $this->archiveService->resolveConfig($entityClass);
-
-        return $this->permissionService->canToggleArchive($config);
+        return $this->permissionService->canToggleArchive($this->getArchiveConfig());
     }
 
     /**
@@ -391,7 +394,7 @@ class EntityList
             return false;
         }
 
-        $config = $this->resolveArchiveConfig();
+        $config = $this->getArchiveConfig();
         if ($config === null) {
             return false;
         }
@@ -430,7 +433,7 @@ class EntityList
         // rather than being smuggled through the $filters array.
         $dataSource = $this->getDataSource();
         if ($this->isDoctrineEntity() && $dataSource instanceof DoctrineDataSource) {
-            $archiveConfig = $this->resolveArchiveConfig();
+            $archiveConfig = $this->getArchiveConfig();
             if ($archiveConfig !== null) {
                 $condition = $this->archiveService->buildDqlCondition(
                     'e',
@@ -772,21 +775,5 @@ class EntityList
         }
 
         return $columns[$column]->sortable;
-    }
-
-    /**
-     * Archive config for this list's entity, or null for non-Doctrine lists or entities
-     * without archive configured. Single place that owns the class-string cast.
-     */
-    private function resolveArchiveConfig(): ?ArchiveConfig
-    {
-        if (!$this->isDoctrineEntity()) {
-            return null;
-        }
-
-        /** @var class-string $entityClass */
-        $entityClass = $this->entityClass;
-
-        return $this->archiveService->resolveConfig($entityClass);
     }
 }

@@ -7,12 +7,13 @@
  # @var string|int entityId - ID of the entry
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 <td class="actions">
     {% if dataSource.supportsAction('show') %}
         <a href="{{ path('app_admin_datasource_show', { dataSourceId: dataSourceId, id: entityId }) }}" class="{{ css.btn_outline_primary() }} {{ css.btn_sm() }}">
-            View
+            {{ 'View'|trans }}
         </a>
     {% endif %}
 </td>

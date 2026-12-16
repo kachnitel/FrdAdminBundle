@@ -5,4 +5,5 @@
  # @var bool value - The boolean value
  #}
 
-{{ value ? 'Yes' : 'No' }}
+{% trans_default_domain 'KachnitelAdminBundle' %}
+{{ value ? 'Yes'|trans : 'No'|trans }}

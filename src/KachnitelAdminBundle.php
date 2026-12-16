@@ -91,6 +91,10 @@ class KachnitelAdminBundle extends AbstractBundle
                     ->defaultValue('@KachnitelAdmin/theme/bootstrap.html.twig')
                     ->info('CSS theme template. Use @KachnitelAdmin/theme/tailwind.html.twig for Tailwind, or provide your own.')
                 ->end()
+                ->scalarNode('translation_domain')
+                    ->defaultValue('messages')
+                    ->info('Translation domain for developer-supplied labels (entity names, column headers, filter labels). Bundle chrome always uses the KachnitelAdminBundle domain.')
+                ->end()
                 ->arrayNode('archive')
                     ->info('Global archive/soft-delete filter configuration. Override per-entity with #[Admin(archiveExpression: ...)].')
                     ->addDefaultsIfNotSet()
@@ -124,6 +128,7 @@ class KachnitelAdminBundle extends AbstractBundle
         *     enable_generic_controller: bool,
         *     pagination: array{default_items_per_page: int, allowed_items_per_page: list<int>},
         *     theme: string,
+        *     translation_domain: string,
         *     archive: array{expression: string|null, role: string|null}
         * } $config
      */
@@ -139,6 +144,7 @@ class KachnitelAdminBundle extends AbstractBundle
         $builder->setParameter('kachnitel_admin.pagination.default_items_per_page', $config['pagination']['default_items_per_page']);
         $builder->setParameter('kachnitel_admin.pagination.allowed_items_per_page', $config['pagination']['allowed_items_per_page']);
         $builder->setParameter('kachnitel_admin.theme', $config['theme']);
+        $builder->setParameter('kachnitel_admin.translation_domain', $config['translation_domain']);
         $builder->setParameter('kachnitel_admin.archive.expression', $config['archive']['expression']);
         $builder->setParameter('kachnitel_admin.archive.role', $config['archive']['role']);
 

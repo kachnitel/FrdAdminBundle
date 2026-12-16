@@ -14,6 +14,7 @@
  #                                       rendered as "Details…" when nothing overflows
  # @var AdminColumn|null columnAttr    - The collection's AdminColumn attribute instance (optional, may be used for custom item rendering)
  #}
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 <ul class="{{ css.collection_list() }}">
@@ -34,12 +35,12 @@
                 <button type="button"
                         class="{{ css.btn_link() }}"
                         data-action="admin-collection-dialog#open">
-                    {{- overflow > 0 ? '+ ' ~ overflow ~ ' more…' : 'Details…'|trans -}}
+                    {{- overflow > 0 ? '+ %count% more…'|trans({'%count%': overflow}) : 'Details…'|trans -}}
                 </button>
             {%- elseif collectionUrl -%}
-                <a href="{{ collectionUrl }}">+ {{ overflow }} more…</a>
+                <a href="{{ collectionUrl }}">{{ '+ %count% more…'|trans({'%count%': overflow}) }}</a>
             {%- else -%}
-                + {{ overflow }} more…
+                {{ '+ %count% more…'|trans({'%count%': overflow}) }}
             {%- endif -%}
         </li>
     {% endif %}

@@ -1,3 +1,4 @@
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 {% if filterMetadata.multiple|default(false) %}
     <twig:K:Admin:EnumMultiFilter
@@ -14,12 +15,12 @@
         data-model="value"
     >
         {% if filterMetadata.showAllOption ?? true %}
-            <option value="">All</option>
+            <option value="">{{ 'All'|trans }}</option>
         {% endif %}
         {% if filterMetadata.enumClass is defined %}
             {% for case in enum(filterMetadata.enumClass).cases() %}
                 <option value="{{ case.value }}" {{ value == case.value ? 'selected' : '' }}>
-                    {{ case.displayValue is defined ? case.displayValue() : case.name }}
+                    {{ case.trans is defined ? case|trans({}, kachnitel_admin_translation_domain) : (case.displayValue is defined ? case.displayValue() : case.name) }}
                 </option>
             {% endfor %}
         {% elseif filterMetadata.options is defined %}

@@ -178,9 +178,7 @@ class InlineEntityForm extends AbstractController implements ObjectAuthorizedFor
             // Invalid form — re-render with inline errors, dialog stays open.
             return;
         } catch (AccessDeniedException) {
-            $message = 'You are not allowed to manage this entity.';
-            $this->saveError = $message;
-            $this->dispatchBrowserEvent('toast.show', ['message' => $message]);
+            $this->denyAccess();
             return;
         }
 

@@ -44,6 +44,8 @@ See [Page Template Overrides](#page-template-overrides).
 
 ## How Template Overrides Work
 
+> **Translations:** bundle templates declare `{% trans_default_domain 'KachnitelAdminBundle' %}`. When you override one, copy that line too — a template without it looks strings up in `messages`. Each included partial needs its own directive. See [Translations](TRANSLATIONS.md).
+
 Uses Symfony's standard bundle override mechanism:
 
 1. **Application override** (priority) - `templates/bundles/KachnitelAdminBundle/`

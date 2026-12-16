@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Controller;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Controller\AbstractAdminController;
 use Kachnitel\AdminBundle\Tests\Fixtures\PermissiveObjectAuthorizationChecker;
@@ -28,7 +29,8 @@ final class AbstractAdminControllerTest extends TestCase
     {
         $this->controller = new ConcreteAdminController(
             $this->createStub(EntityManagerInterface::class),
-            new PermissiveObjectAuthorizationChecker()
+            new PermissiveObjectAuthorizationChecker(),
+            new AdminTranslator()
         );
     }
 

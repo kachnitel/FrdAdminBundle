@@ -1,8 +1,10 @@
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
+{% set columnLabel = (filterMetadata.label|default(column|humanize))|trans({}, kachnitel_admin_translation_domain) %}
 <input
     type="number"
     class="{{ css.form_input_sm() }}"
-    placeholder="{{ filterMetadata.placeholder|default('Filter ' ~ column|humanize ~ '...') }}"
+    placeholder="{{ filterMetadata.placeholder|default('Filter %column%…'|trans({'%column%': columnLabel}))|trans({}, kachnitel_admin_translation_domain) }}"
     data-model="debounce(300)|value"
     value="{{ value }}"
 >

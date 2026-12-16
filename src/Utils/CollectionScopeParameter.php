@@ -46,4 +46,27 @@ final class CollectionScopeParameter
             'property'       => $matches['property'],
         ];
     }
+
+    /**
+     * Decode the scope from a request's query parameters.
+     *
+     * @param array<array-key, mixed> $query e.g. `$request->query->all()`
+     *
+     * @return array{ownerShortName: string, ownerId: string, property: string}|null null when the parameter is absent or empty
+     *
+     * @throws \InvalidArgumentException when the value is not a string or not `Owner:id:property`
+     */
+    public static function fromQuery(array $query): ?array
+    {
+        $raw = $query[self::QUERY_KEY] ?? null;
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        if (!is_string($raw)) {
+            throw new \InvalidArgumentException('Collection scope must be a string.');
+        }
+
+        return self::decode($raw);
+    }
 }

@@ -82,7 +82,7 @@ class Product
 | `voterAttribute` | `?string`                                | `null`       | Admin voter constant, e.g. `'ADMIN_EDIT'` |
 | `condition`      | `string\|array\|null`                    | `null`       | Visibility condition — see [Conditions](#conditions-visibility) |
 | `cssClass`       | `?string`                                | `null`       | Override default button CSS classes |
-| `confirmMessage` | `?string`                                | `null`       | Show a JS `confirm()` dialog before the action fires |
+| `confirmMessage` | `?string`                                | `null`       | Show a JS `confirm()` dialog before the action fires. `label` and `confirmMessage` are translated — see [Translations](TRANSLATIONS.md) |
 | `openInNewTab`   | `bool`                                   | `false`      | Open link in a new browser tab |
 | `priority`       | `int`                                    | `100`        | Sort order — lower appears first. Default: Show=10, Edit=20 |
 | `method`         | `?string`                                | `null`       | HTTP method for form-based actions (`'POST'`, `'DELETE'`) |

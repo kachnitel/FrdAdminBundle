@@ -18,6 +18,7 @@
 {% import kachnitel_admin_theme as css %}
 
 {% set isInline = inline ?? false %}
+{% set headerLabel = (columnLabel ?? column|humanize)|trans({}, kachnitel_admin_translation_domain) %}
 
 {% if not isInline %}<th>{% endif %}
 
@@ -29,13 +30,13 @@
         data-live-action-param="sort"
         data-live-column-param="{{ column }}"
     >
-        {{ columnLabel ?? column|humanize }}
+        {{ headerLabel }}
         {% if sortBy == column %}
             <span class="sort-indicator">{{ sortDirection == constant('SORT_ASC', component) ? '▲' : '▼' }}</span>
         {% endif %}
     </button>
 {% else %}
-    {{ columnLabel ?? column|humanize }}
+    {{ headerLabel }}
 {% endif %}
 
 {% if not isInline %}</th>{% endif %}

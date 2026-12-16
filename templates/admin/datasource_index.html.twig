@@ -9,7 +9,7 @@
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
 {% block headerTitle %}
-    {{ dataSource.label }}
+    {{ dataSource.label|trans({}, kachnitel_admin_translation_domain) }}
 {% endblock %}
 
 {% block headerButtons %}

@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\RowAction;
 
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 
@@ -60,6 +61,7 @@ class InlineEditRowActionProvider implements RowActionProviderInterface
                 liveComponent: 'K:Admin:Action:InlineEdit',
                 contexts: [RowAction::CONTEXT_INDEX],
                 // priority intentionally omitted — merge() keeps DefaultRowActionProvider's 20
+                translationDomain: AdminTranslator::DOMAIN,
             ),
         ];
     }

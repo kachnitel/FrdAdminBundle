@@ -116,13 +116,11 @@ trait AdminFormSaveTrait
             $this->doSubmitForm();
         } catch (UnprocessableEntityHttpException) {
             $this->emit('admin:form:result', ['status' => 'error'], 'K:Admin:Action:Save');
-            $this->dispatchBrowserEvent('toast.show', ['message' => 'Please correct the errors below and try again.']);
+            $this->dispatchBrowserEvent('toast.show', ['message' => $this->adminTrans('Please correct the errors below and try again.')]);
             return null;
         } catch (AccessDeniedException) {
-            $message = 'You are not allowed to manage this entity.';
-            $this->saveError = $message;
             $this->emit('admin:form:result', ['status' => 'error'], 'K:Admin:Action:Save');
-            $this->dispatchBrowserEvent('toast.show', ['message' => $message]);
+            $this->denyAccess();
             return null;
         }
 
@@ -158,7 +156,7 @@ trait AdminFormSaveTrait
         }
 
         $this->emit('admin:form:result', ['status' => 'success'], 'K:Admin:Action:Save');
-        $this->dispatchBrowserEvent('toast.show', ['message' => 'Saved successfully!']);
+        $this->dispatchBrowserEvent('toast.show', ['message' => $this->adminTrans('Saved successfully!')]);
 
         return null;
     }

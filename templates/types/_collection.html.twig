@@ -17,12 +17,13 @@
  # @var bool|null  embedded - True inside an EntityListEmbedded; collectionDialog then falls back
  #                            to the plain count/link cell (dialogs don't nest)
  #}
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% set collectionUrl    = admin_collection_url(entity, property, true) %}
 {% set columnAttr       = admin_column_attribute(entity, property) %}
 {% set count            = value|length %}
-{% set countLabel       = count ~ ' item' ~ (count != 1 ? 's' : '') %}
+{% set countLabel       = 'Items (%count%)'|trans({'%count%': count}) %}
 {# A dialog never renders inside an embedded list (UX cannot scope events between same-named nested lists) #}
 {% set collectionDialog = (columnAttr.collectionDialog ?? false) and not (embedded ?? false) and collectionUrl %}
 {% if collectionDialog %}
@@ -58,7 +59,7 @@
                     <a href="{{ collectionUrl }}"
                        class="{{ css.btn_link() }} {{ css.collection_view_all() }}"
                        onclick="event.stopPropagation()"
-                       title="View all in list">↗</a>
+                       title="{{ 'View all in list'|trans }}">↗</a>
                 {% endif %}
             </summary>
             {% include '@KachnitelAdmin/types/_collection_items.html.twig' with {
@@ -86,7 +87,7 @@
                 {% if collectionUrl %}
                     <a href="{{ collectionUrl }}"
                        class="{{ css.btn_link() }} {{ css.collection_view_all() }}"
-                       title="View all in list">↗</a>
+                       title="{{ 'View all in list'|trans }}">↗</a>
                 {% endif %}
             </div>
             {% include '@KachnitelAdmin/types/_collection_items.html.twig' with {

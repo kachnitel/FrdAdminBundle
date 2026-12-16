@@ -27,6 +27,14 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
+### Translation support (0.x → 0.y)
+
+- **Constructor arguments:** `AbstractAdminController` and `GenericAdminController` take a new `AdminTranslator $translator` (autowired). Subclasses overriding the constructor, and test doubles built via `new`, must pass `new AdminTranslator()`. `GenericAdminController::handleArchiveAction()` lost its `$pastTense` argument.
+- **Domain move:** bundle strings (including the `|trans` ids in `InlineEntityForm`, `EntityTypeAddButton` and `AdminEntityForm`) moved from `messages` to the `KachnitelAdminBundle` domain. Override them there (see [Translations](docs/TRANSLATIONS.md)).
+- **Value objects:** `RowAction` and `BatchAction` have a trailing `?string $translationDomain = null`.
+- **Dependency:** `symfony/translation-contracts` is required; `symfony/translation` is optional (enables catalogs).
+- **Wording:** dashboard `Manage Xs` is now `Manage X`; collection counts read `Items (5)`.
+
 ### Extracting Packages (0.x → 0.y)
 
 Several internal packages were extracted into standalone repositories with their own release cycles:

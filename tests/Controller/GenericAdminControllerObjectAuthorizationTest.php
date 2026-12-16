@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Controller;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
@@ -42,6 +43,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * since the entity being authorized doesn't exist until the form binds it.
  */
 #[PHPUnit\CoversClass(GenericAdminController::class)]
+#[PHPUnit\UsesClass(AdminTranslator::class)]
 #[PHPUnit\UsesClass(ArchiveConfig::class)]
 #[PHPUnit\UsesClass(EntityHelper::class)]
 #[PHPUnit\Group('controller')]

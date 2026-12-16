@@ -7,6 +7,7 @@
  # @var string|null title - Optional custom title
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 {% set entityShortClass = entityClass|replace({ 'App\\Entity\\': '' }) %}
 
@@ -17,7 +18,7 @@
 {% block header_buttons %}
   {% if admin_action_accessible(entityShortClass, 'new') %}
     <a href="{{ admin_object_path(entityClass, 'new', { class: entityShortClass }) }}" class="{{ css.btn_primary() }}">
-      New {{ entityShortClass }}
+      {{ 'New'|trans }} {{ entityShortClass }}
     </a>
   {% endif %}
 {% endblock %}
@@ -27,7 +28,7 @@
     {% for column in admin_get_entity_columns(entityClass) %}
       <th>{{ column|humanize }}</th>
     {% endfor %}
-    <th>Actions</th>
+    <th>{{ 'Actions'|trans }}</th>
   </tr>
 {% endblock %}
 
@@ -52,14 +53,14 @@
     <td class="actions">
       {% block row_actions %}
         {% if admin_action_accessible(entityShortClass, 'show') %}
-          <a href="{{ admin_object_path(entity, 'show') }}" class="{{ css.btn_outline_primary() }} {{ css.btn_sm() }}" title="View">
-            Show
+          <a href="{{ admin_object_path(entity, 'show') }}" class="{{ css.btn_outline_primary() }} {{ css.btn_sm() }}" title="{{ 'View'|trans }}">
+            {{ 'Show'|trans }}
           </a>
         {% endif %}
 
         {% if admin_action_accessible(entityShortClass, 'edit') %}
-          <a href="{{ admin_object_path(entity, 'edit') }}" class="{{ css.btn_outline_primary() }} {{ css.btn_sm() }}" title="Edit">
-            Edit
+          <a href="{{ admin_object_path(entity, 'edit') }}" class="{{ css.btn_outline_primary() }} {{ css.btn_sm() }}" title="{{ 'Edit'|trans }}">
+            {{ 'Edit'|trans }}
           </a>
         {% endif %}
       {% endblock %}

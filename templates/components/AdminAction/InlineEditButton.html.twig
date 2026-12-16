@@ -8,6 +8,7 @@
  # @var object entity - The entity row (provides entity.id for the LiveArg)
  #}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
 {% set entityId = entity.id is defined and entity.id is not null ? entity.id : null %}
@@ -19,6 +20,6 @@
         data-action="live#action"
         data-live-action-param="editRow"
         data-live-id-param="{{ entityId }}"
-        title="Edit inline"
+        title="{{ 'Edit inline'|trans }}"
     >{{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: '✏️'}) }}</button>
 {% endif %}

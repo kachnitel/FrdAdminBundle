@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Controller;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
@@ -18,6 +19,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[PHPUnit\CoversClass(GenericAdminController::class)]
+#[PHPUnit\UsesClass(AdminTranslator::class)]
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminColumn::class)]
 #[PHPUnit\Group('auto-form')]
@@ -47,6 +49,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
             resolver:         $this->resolver,
             objectAuthChecker: new PermissiveObjectAuthorizationChecker(),
             templateResolver: $this->createStub(AdminTemplateResolver::class),
+            translator:       new AdminTranslator(),
         );
     }
 

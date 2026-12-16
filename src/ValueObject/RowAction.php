@@ -78,6 +78,8 @@ final class RowAction
      *                                                                      E.g. [RowAction::CONTEXT_INDEX] for list-only actions
      *                                                                      such as liveComponent buttons that fire events on the
      *                                                                      parent EntityList LiveComponent via Stimulus.
+     * @param string|null                                   $translationDomain Domain for $label/$confirmMessage; null = the app's
+     *                                                                      `translation_domain` (bundle-provided actions use AdminTranslator::DOMAIN).
      */
     #[SuppressWarnings(ExcessiveParameterList::class)]
     public function __construct(
@@ -98,6 +100,7 @@ final class RowAction
         public readonly ?string $template = null,
         public readonly ?string $liveComponent = null,
         public readonly array $contexts = [],
+        public readonly ?string $translationDomain = null,
     ) {}
 
     /**
@@ -130,7 +133,8 @@ final class RowAction
      *     method?: string|null,
      *     template?: string|null,
      *     liveComponent?: string|null,
-     *     contexts?: list<string>
+     *     contexts?: list<string>,
+     *     translationDomain?: string|null
      * } $overrides
      * @return self New instance with overrides applied
      */
@@ -154,6 +158,8 @@ final class RowAction
             template:      $this->pick($overrides, 'template',      $this->template),
             liveComponent: $this->pick($overrides, 'liveComponent', $this->liveComponent),
             contexts:      $overrides['contexts']      ?? $this->contexts,
+            // The domain travels with the label: overriding the label resets the domain unless given.
+            translationDomain: $this->pick($overrides, 'translationDomain', isset($overrides['label']) ? null : $this->translationDomain),
         );
     }
 
@@ -190,6 +196,7 @@ final class RowAction
             template:      $other->template       ?? $this->template,
             liveComponent: $other->liveComponent  ?? $this->liveComponent,
             contexts:      !empty($other->contexts) ? $other->contexts : $this->contexts,
+            translationDomain: $other->translationDomain, // travels with $other->label
         );
     }
 

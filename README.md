@@ -1,9 +1,9 @@
 # Kachnitel Admin Bundle
 
 <!-- BADGES -->
-![Tests](<https://img.shields.io/badge/tests-1949%20passed-brightgreen>)
+![Tests](<https://img.shields.io/badge/tests-1978%20passed-brightgreen>)
 ![Coverage](<https://img.shields.io/badge/coverage-94%25-brightgreen>)
-![Assertions](<https://img.shields.io/badge/assertions-4566-blue>)
+![Assertions](<https://img.shields.io/badge/assertions-4646-blue>)
 ![PHPStan](<https://img.shields.io/badge/PHPStan-10-brightgreen>)
 ![PHPMD](<https://img.shields.io/badge/PHPMD-clean-brightgreen>)
 ![Code Style](<https://img.shields.io/badge/code%20style-clean-brightgreen>)
@@ -262,6 +262,7 @@ kachnitel_admin:
 - **Multi-Layer Permissions** - Entity, action, and column-level control
 - **Row Actions** — Per-row buttons with conditions, permissions, and priority ordering; extend defaults or replace them
 - **Inline Editing** - Edit any field in-place, with type-aware inputs and per-column permission guards
+- **Translations** — Chrome strings ship with a Czech catalog; labels you provide go through your own translation domain; works without `symfony/translation` installed
 - **Archive / Soft-Delete** — Hide archived rows by default with a live toggle; works with boolean flags and nullable-datetime fields; no Doctrine filter needed
 - **Column Visibility** - Show/hide columns with session or database-backed preferences
 - **Composite Columns** — Group related properties into a single stacked table cell with `#[AdminColumn(group: '...')]`
@@ -278,6 +279,7 @@ kachnitel_admin:
 | [Filters](docs/FILTERS.md) | Automatic filtering and customization |
 | [Forms](docs/FORMS.md) | Auto-generated and custom create/edit forms |
 | [Template Overrides](docs/TEMPLATE_OVERRIDES.md) | Customize the admin appearance |
+| [Translations](docs/TRANSLATIONS.md) | Locale catalogs, translating labels, adding a language |
 
 #### Customizing Behavior
 
@@ -323,6 +325,7 @@ EasyAdmin and SonataAdmin use PHP configuration, while this bundle leans heavily
 - PHP 8.4 or higher
 - Symfony 7.4 / 8.0
 - Doctrine ORM 3.5+
+- Optional: `symfony/translation` for locale catalogs ([Translations](docs/TRANSLATIONS.md))
 - [`kachnitel/datasource-contracts`](https://github.com/kachnitel/datasource-contracts) (pulled automatically by Composer)
 - [`kachnitel/dynamic-form-bundle`](https://github.com/kachnitel/dynamic-form-bundle) (pulled automatically by Composer — licensed MPL-2.0, a file-level copyleft compatible with this bundle's MIT license and with closed-source deployments)
 

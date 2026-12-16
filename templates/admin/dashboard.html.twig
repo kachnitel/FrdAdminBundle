@@ -1,24 +1,26 @@
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 
-{% block title %}Admin Dashboard{% endblock %}
+{% block title %}{{ 'Admin Dashboard'|trans }}{% endblock %}
 
 {% block headerTitle %}
-  Administration Dashboard
+  {{ 'Administration Dashboard'|trans }}
 {% endblock %}
 
 {% block content %}
   {# Entities Section #}
   {% if entities|length > 0 %}
-  <h2 class="{{ css.h4() }}">Entities</h2>
+  <h2 class="{{ css.h4() }}">{{ 'Entities'|trans }}</h2>
   <div class="{{ css.row_spaced() }}">
     {% for entity in entities %}
+      {% set entityLabel = entity.label|trans({}, kachnitel_admin_translation_domain) %}
       <div class="{{ css.col_card() }}">
         <div class="{{ css.card_hover() }}">
           <div class="{{ css.card_body() }}">
             <h3 class="{{ css.card_title() }}">
-              {% if entity.icon %}{{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: entity.icon}) }} {% endif %}{{ entity.label }}
+              {% if entity.icon %}{{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: entity.icon}) }} {% endif %}{{ entity.label|trans({}, kachnitel_admin_translation_domain) }}
             </h3>
 
             {#
@@ -27,7 +29,7 @@
             #}
             <a href="{{ path('app_admin_entity_index', { entitySlug: entity.slug }) }}"
                class="{{ css.btn_outline_primary() }}">
-              Manage {{ entity.label }}s
+              {{ 'Manage %label%'|trans({'%label%': entityLabel}) }}
             </a>
           </div>
         </div>
@@ -38,18 +40,19 @@
 
   {# Data Sources Section (e.g., Audit Logs) #}
   {% if dataSources|default([])|length > 0 %}
-  <h2 class="{{ css.h4() }}">Data Sources</h2>
+  <h2 class="{{ css.h4() }}">{{ 'Data Sources'|trans }}</h2>
   <div class="{{ css.row() }}">
     {% for ds in dataSources %}
+      {% set dsLabel = ds.label|trans({}, kachnitel_admin_translation_domain) %}
       <div class="{{ css.col_card() }}">
         <div class="{{ css.card_info() }}">
           <div class="{{ css.card_body() }}">
             <h3 class="{{ css.card_title() }}">
-              {% if ds.icon %}{{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: ds.icon}) }} {% endif %}{{ ds.label }}
+              {% if ds.icon %}{{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: ds.icon}) }} {% endif %}{{ ds.label|trans({}, kachnitel_admin_translation_domain) }}
             </h3>
             <a href="{{ path('app_admin_datasource_index', { dataSourceId: ds.identifier }) }}"
                class="{{ css.btn_outline_info() }}">
-              View {{ ds.label }}
+              {{ 'View %label%'|trans({'%label%': dsLabel}) }}
             </a>
           </div>
         </div>
@@ -63,7 +66,7 @@
     <div class="{{ css.col_full() }}">
       <div class="{{ css.alert_warning() }}">
         <div>
-          No entities or data sources configured.
+          {{ 'No entities or data sources configured.'|trans }}
         </div>
       </div>
     </div>

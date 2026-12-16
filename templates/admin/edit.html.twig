@@ -10,9 +10,10 @@
  #}
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
-{% block title %}Edit {{ entityLabel|default(entityClass|split('\\')|last) }} · {{ admin_entity_label(entity) }}{% endblock %}
+{% trans_default_domain 'KachnitelAdminBundle' %}
+{% block title %}{{ 'Edit %label%'|trans({'%label%': (entityLabel|default(entityClass|split('\\')|last))|trans({}, kachnitel_admin_translation_domain)}) }} · {{ admin_entity_label(entity) }}{% endblock %}
 
-{% block headerTitle %}Edit {{ entityLabel|default(entityClass|split('\\')|last) }} · {{ admin_entity_label(entity) }}{% endblock %}
+{% block headerTitle %}{{ 'Edit %label%'|trans({'%label%': (entityLabel|default(entityClass|split('\\')|last))|trans({}, kachnitel_admin_translation_domain)}) }} · {{ admin_entity_label(entity) }}{% endblock %}
 
 {% block headerButtons %}
   {% set entityShortClass = entityClass|split('\\')|last %}

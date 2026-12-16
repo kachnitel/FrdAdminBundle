@@ -30,10 +30,10 @@
                 {# Sub-column label rendering based on slot.subLabels mode #}
                 {% if slot.subLabels == 'icon' %}
                     <span class="admin-composite-cell-label admin-composite-cell-label--icon"
-                          title="{{ columnMeta.label }}">&#9432;</span>
+                          title="{{ columnMeta.label|trans({}, kachnitel_admin_translation_domain) }}">&#9432;</span>
                 {% elseif slot.subLabels != 'hidden' %}
                     {# Default: 'show' #}
-                    <span class="admin-composite-cell-label">{{ columnMeta.label }}</span>
+                    <span class="admin-composite-cell-label">{{ columnMeta.label|trans({}, kachnitel_admin_translation_domain) }}</span>
                 {% endif %}
 
                 <span class="admin-composite-cell-value">

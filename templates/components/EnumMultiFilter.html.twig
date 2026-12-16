@@ -1,3 +1,4 @@
+{% trans_default_domain 'KachnitelAdminBundle' %}
 {% import kachnitel_admin_theme as css %}
 {% set popoverId = 'enum-multi-popover-' ~ column ~ '-' ~ random() %}
 {% set choices = this.choices %}
@@ -12,18 +13,18 @@
             {% if selectedValues|length == 1 %}
                 {{ choices[selectedValues[0]]|default(selectedValues[0]) }}
             {% elseif selectedValues|length == choices|length %}
-                All ({{ selectedValues|length }})
+                {{ 'All (%count%)'|trans({'%count%': selectedValues|length}) }}
             {% else %}
-                {{ selectedValues|length }} selected
+                {{ '%count% selected'|trans({'%count%': selectedValues|length}) }}
             {% endif %}
         {% else %}
-            All
+            {{ 'All'|trans }}
         {% endif %}
     </button>
 
     <div popover id="{{ popoverId }}" style="position-area: top; margin: 1em;">
         <div class="{{ css.flex_between() }} {{ css.mb_1() }}">
-            <strong>{{ label|default(column|title) }}</strong>
+            <strong>{{ label|default(column|title)|trans({}, kachnitel_admin_translation_domain) }}</strong>
             <div class="{{ css.flex_center() }} {{ css.gap_sm() }}">
                 {% if selectedValues|length > 0 %}
                     <button
@@ -32,10 +33,10 @@
                         data-action="live#action"
                         data-live-action-param="clear"
                     >
-                        Clear
+                        {{ 'Clear'|trans }}
                     </button>
                 {% endif %}
-                <button type="button" class="{{ css.btn_close() }}" aria-label="Close" popovertarget="{{ popoverId }}"></button>
+                <button type="button" class="{{ css.btn_close() }}" aria-label="{{ 'Close'|trans }}" popovertarget="{{ popoverId }}"></button>
             </div>
         </div>
 

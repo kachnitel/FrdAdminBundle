@@ -50,6 +50,7 @@ final class BatchAction
      * @param string|null $cssClass       Override button CSS classes
      * @param string|null $confirmMessage Confirm dialog text; supports `%count%` placeholder
      * @param int         $priority       Sort order (lower = earlier)
+     * @param string|null $translationDomain Domain for label/confirmMessage; null = the app's `translation_domain`
      */
     public function __construct(
         public readonly string $name,
@@ -63,6 +64,7 @@ final class BatchAction
         public readonly ?string $cssClass = null,
         public readonly ?string $confirmMessage = null,
         public readonly int $priority = self::DEFAULT_PRIORITY,
+        public readonly ?string $translationDomain = null,
     ) {}
 
     /**

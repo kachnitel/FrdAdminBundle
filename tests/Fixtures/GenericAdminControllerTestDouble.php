@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Fixtures;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
@@ -80,6 +81,7 @@ final class GenericAdminControllerTestDouble extends GenericAdminController
             resolver: $resolver,
             objectAuthChecker: $objectAuthChecker ?? new PermissiveObjectAuthorizationChecker(),
             templateResolver: $templateResolver,
+            translator: new AdminTranslator(),
             routePrefix: $routePrefix,
             requiredRole: $requiredRole,
         );

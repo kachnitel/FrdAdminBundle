@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Controller;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Kachnitel\AdminBundle\Controller\GenericAdminController;
@@ -31,6 +32,7 @@ use Twig\Loader\ArrayLoader;
  * GenericAdminControllerFormComponentTest for getFormType()/getFormComponentName().
  */
 #[PHPUnit\CoversClass(GenericAdminController::class)]
+#[PHPUnit\UsesClass(AdminTranslator::class)]
 #[PHPUnit\UsesClass(CollectionScopeParameter::class)]
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminEntityVoter::class)]

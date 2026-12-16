@@ -59,4 +59,45 @@ final class CollectionScopeParameterTest extends TestCase
 
         CollectionScopeParameter::decode($raw);
     }
+
+    #[Test]
+    public function fromQueryDecodesTheCollectionParameter(): void
+    {
+        $this->assertSame(
+            ['ownerShortName' => 'TestEntity', 'ownerId' => '12', 'property' => 'tagEntities'],
+            CollectionScopeParameter::fromQuery(['collection' => 'TestEntity:12:tagEntities', 'page' => '2']),
+        );
+    }
+
+    /** @return iterable<string, array{array<array-key, mixed>}> */
+    public static function absentProvider(): iterable
+    {
+        yield 'no parameters' => [[]];
+        yield 'null' => [['collection' => null]];
+        yield 'empty string' => [['collection' => '']];
+    }
+
+    /** @param array<array-key, mixed> $query */
+    #[Test]
+    #[DataProvider('absentProvider')]
+    public function fromQueryReturnsNullWhenParameterIsAbsentOrEmpty(array $query): void
+    {
+        $this->assertNull(CollectionScopeParameter::fromQuery($query));
+    }
+
+    #[Test]
+    public function fromQueryRejectsNonStringValues(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        CollectionScopeParameter::fromQuery(['collection' => ['TestEntity:12:items']]);
+    }
+
+    #[Test]
+    public function fromQueryRejectsMalformedValues(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        CollectionScopeParameter::fromQuery(['collection' => 'TestEntity:12']);
+    }
 }

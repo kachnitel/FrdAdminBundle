@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Fixtures;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Kachnitel\AdminBundle\Controller\Trait\DeleteEntityTrait;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -31,6 +32,8 @@ final class DeleteEntityTraitHost
     public int $redirectStatus = 302;
 
     public bool $csrfValid = true;
+
+    public function __construct(protected AdminTranslator $translator = new AdminTranslator()) {}
 
     protected function addFlash(string $type, mixed $message): void
     {
