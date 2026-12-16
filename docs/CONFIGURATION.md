@@ -106,6 +106,11 @@ names — including by `EntityList` itself, so
 `<twig:K:Admin:EntityList entityShortClass="Product" />` resolves to the
 right FQCN without passing `entityClass` explicitly.
 
+#### translation_domain
+**Type:** `string` **Default:** `'messages'`
+
+Domain for developer-supplied labels (entity labels, column headers, filter labels). Bundle chrome always uses the `KachnitelAdminBundle` domain. See [Translations](TRANSLATIONS.md).
+
 #### required_role
 **Type:** `string|false` **Default:** `'ROLE_ADMIN'`
 

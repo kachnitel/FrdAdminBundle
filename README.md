@@ -278,6 +278,7 @@ kachnitel_admin:
 | [Filters](docs/FILTERS.md) | Automatic filtering and customization |
 | [Forms](docs/FORMS.md) | Auto-generated and custom create/edit forms |
 | [Template Overrides](docs/TEMPLATE_OVERRIDES.md) | Customize the admin appearance |
+| [Translations](docs/TRANSLATIONS.md) | Locale catalogs, translating labels, adding a language |
 
 #### Customizing Behavior
 
