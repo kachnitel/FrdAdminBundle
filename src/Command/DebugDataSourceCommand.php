@@ -169,10 +169,18 @@ class DebugDataSourceCommand extends Command
             return;
         }
 
+        $io->section('Admin Configuration');
+        $io->definitionList(...$this->adminConfigurationRows($dataSource));
+    }
+
+    /**
+     * @return list<array<string, string>>
+     */
+    private function adminConfigurationRows(DoctrineDataSource $dataSource): array
+    {
         $admin = $dataSource->getAdminAttribute();
 
-        $io->section('Admin Configuration');
-        $io->definitionList(
+        return [
             ['Entity Class' => $dataSource->getEntityClass()],
             ['Resolved Form Type' => $this->resolveFormType($dataSource)],
             ['Object Authorization' => $this->enabledLabel($admin->isEnableObjectAuth())],
@@ -182,8 +190,13 @@ class DebugDataSourceCommand extends Command
             ['Inline Editing' => $this->enabledLabel($admin->isEnableInlineEdit())],
             ['Archive Expression' => $admin->getArchiveExpression() ?? '<global/default>'],
             ['Archive Role' => $admin->getArchiveRole() ?? '<global/default or authenticated>'],
-            ['Archive Disabled' => $admin->isArchiveDisabled() ? 'yes' : 'no'],
-        );
+            ['Archive Disabled' => $this->yesNoLabel($admin->isArchiveDisabled())],
+        ];
+    }
+
+    private function yesNoLabel(bool $value): string
+    {
+        return $value ? 'yes' : 'no';
     }
 
     private function enabledLabel(bool $enabled): string
