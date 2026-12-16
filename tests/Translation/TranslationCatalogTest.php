@@ -116,8 +116,8 @@ final class TranslationCatalogTest extends TestCase
 
         $catalog = [];
         foreach ($xml->getElementsByTagNameNS($ns, 'segment') as $segment) {
-            $catalog[$segment->getElementsByTagNameNS($ns, 'source')->item(0)?->textContent ?? ''] =
-                $segment->getElementsByTagNameNS($ns, 'target')->item(0)?->textContent ?? '';
+            $catalog[$segment->getElementsByTagNameNS($ns, 'source')->item(0)->textContent] =
+                $segment->getElementsByTagNameNS($ns, 'target')->item(0)->textContent;
         }
 
         return $catalog;

@@ -19,6 +19,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[PHPUnit\CoversClass(GenericAdminController::class)]
+#[PHPUnit\UsesClass(AdminTranslator::class)]
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminColumn::class)]
 #[PHPUnit\Group('auto-form')]

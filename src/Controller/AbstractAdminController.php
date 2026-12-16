@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Design\CouplingBetweenObjects;
 use PHPMD\Rule\UnusedFormalParameter;
 
 /**
@@ -26,6 +27,8 @@ use PHPMD\Rule\UnusedFormalParameter;
  * - getFormNamespace(): string (optional, defaults to 'App\Form\')
  * - getFormSuffix(): string (optional, defaults to 'FormType')
  */
+// Base CRUD controller collaborates with ORM, security, routing and translation by design.
+#[SuppressWarnings(CouplingBetweenObjects::class)]
 abstract class AbstractAdminController extends AbstractController
 {
     use DeleteEntityTrait;

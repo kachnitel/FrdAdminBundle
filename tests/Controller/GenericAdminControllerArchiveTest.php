@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Controller;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
@@ -27,6 +28,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * and GenericAdminControllerRoutesTest for index()/new()/delete().
  */
 #[PHPUnit\CoversClass(GenericAdminController::class)]
+#[PHPUnit\UsesClass(AdminTranslator::class)]
 #[PHPUnit\UsesClass(ArchiveConfig::class)]
 #[PHPUnit\Group('controller')]
 #[PHPUnit\Group('archive')]

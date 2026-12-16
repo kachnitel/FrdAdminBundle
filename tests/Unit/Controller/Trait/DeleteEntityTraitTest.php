@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Controller\Trait;
 
+use Kachnitel\AdminBundle\Translation\AdminTranslator;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Controller\Trait\DeleteEntityTrait;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
@@ -17,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 #[PHPUnit\CoversTrait(DeleteEntityTrait::class)]
+#[PHPUnit\UsesClass(AdminTranslator::class)]
 #[PHPUnit\Group('controller')]
 #[PHPUnit\Group('delete')]
 final class DeleteEntityTraitTest extends TestCase
