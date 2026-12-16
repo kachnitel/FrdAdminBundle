@@ -39,5 +39,9 @@ Put `translations/KachnitelAdminBundle.<locale>.xlf` (or `.yaml`) in your app; a
 
 ```bash
 composer phpunit -- --group=translations
-composer lint:xliff
+```
+
+The guard test enforces literal ids, domain directives and `cs` parity. Run `bin/console lint:xliff translations/` from a host app to validate the XLIFF syntax (the bundle has no console of its own).
+
+```bash
 ```

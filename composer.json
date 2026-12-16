@@ -75,7 +75,6 @@
         "test": [
             "@phpstan",
             "@phpcs",
-            "@lint:xliff",
             "@paratest",
             "@phpmd",
             "@vitest"
@@ -91,7 +90,6 @@
             "@php -dxdebug.mode=debug -dxdebug.start_with_request=yes -dxdebug.client_port=${XDEBUG_PORT:-9003} ./vendor/bin/phpunit --colors=always"
         ],
         "coverage": "XDEBUG_MODE=coverage paratest --coverage-text --coverage-html=.coverage",
-        "lint:xliff": "bin/console lint:xliff translations/",
         "phpmd": "vendor/bin/phpmd --format=ansi",
         "phpmd:text": "vendor/bin/phpmd --format=text",
         "phpcs": "vendor/bin/php-cs-fixer fix --dry-run --diff",
