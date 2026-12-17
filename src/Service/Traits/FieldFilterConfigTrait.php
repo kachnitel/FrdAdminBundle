@@ -72,7 +72,7 @@ trait FieldFilterConfigTrait
             'string', 'text' => ColumnFilter::TYPE_TEXT,
             'integer', 'smallint', 'bigint', 'decimal', 'float' => ColumnFilter::TYPE_NUMBER,
             'boolean' => ColumnFilter::TYPE_BOOLEAN,
-            'date', 'datetime', 'datetimetz', 'time' => ColumnFilter::TYPE_DATE,
+            'date', 'date_immutable', 'datetime', 'datetime_immutable', 'datetimetz', 'datetimetz_immutable', 'time', 'time_immutable' => ColumnFilter::TYPE_DATE,
             default => ColumnFilter::TYPE_TEXT,
         };
     }
