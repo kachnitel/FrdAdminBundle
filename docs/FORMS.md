@@ -131,8 +131,8 @@ class User
 > **A disabled field still sends its value to the browser.** To keep a secret such as a
 > password hash out of the page, use `excludeColumns` or `#[ColumnPermission]`, not
 > `editable: false`. The bundle does not detect password columns: unprotected, one renders
-> as a text field showing the stored hash. `excludeColumns` does not affect the show page;
-> `#[ColumnPermission]` does.
+> as a text field showing the stored hash. Both also hide the value on the
+> show page.
 
 `#[AdminColumn(editable: ...)]` is read by `AdminColumnEditabilityResolver` — this
 bundle's implementation of dynamic-form-bundle's

@@ -7,19 +7,26 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\Proxy;
+use Kachnitel\AdminBundle\Attribute\Admin;
+use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\DataSource\DoctrineItemValueResolver;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityDataRuntime;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(AdminEntityDataRuntime::class)]
+#[UsesClass(Admin::class)]
+#[UsesClass(AdminColumn::class)]
+#[UsesClass(AttributeHelper::class)]
 #[UsesClass(DoctrineItemValueResolver::class)]
 #[UsesClass(ObjectHelper::class)]
 #[UsesClass(EntityHelper::class)]
@@ -53,6 +60,7 @@ final class AdminEntityDataRuntimeTest extends TestCase
             em: $this->em,
             resolver: new DoctrineItemValueResolver(),
             columnPermissions: $this->columnPermissions,
+            attributeHelper: new AttributeHelper(),
         );
     }
 
@@ -377,7 +385,54 @@ final class AdminEntityDataRuntimeTest extends TestCase
 
         $this->assertSame(['visible' => 'shown'], $data);
     }
+
+    // ── #[Admin(excludeColumns)] ───────────────────────────────────────────────
+
+    #[Test]
+    #[Group('exclude-columns')]
+    public function getColumnsOmitsExcludedColumnsEvenWhenEditableTrue(): void
+    {
+        $this->metadata->method('getFieldNames')->willReturn(['name', 'secret', 'editableSecret']);
+        $this->metadata->method('getAssociationNames')->willReturn(['hiddenAssociation']);
+        $this->metadata->method('isCollectionValuedAssociation')->willReturn(false);
+
+        $this->assertSame(['name'], $this->runtime->getColumns(RuntimeExcludedColumnEntity::class));
+    }
+
+    #[Test]
+    #[Group('exclude-columns')]
+    public function getDataOmitsExcludedColumns(): void
+    {
+        $this->metadata->method('getFieldNames')->willReturn(['name', 'secret', 'editableSecret']);
+        $this->metadata->method('getAssociationNames')->willReturn(['hiddenAssociation']);
+        $this->metadata->method('hasField')->willReturn(true);
+        $this->metadata->method('getFieldValue')->willReturn('shown');
+
+        $data = $this->runtime->getData(new RuntimeExcludedColumnEntity());
+
+        $this->assertSame(['name' => 'shown'], $data);
+    }
+
+    #[Test]
+    #[Group('exclude-columns')]
+    public function columnsAttributeDoesNotLimitShownProperties(): void
+    {
+        $this->metadata->method('getFieldNames')->willReturn(['name', 'unlisted', 'secret']);
+        $this->metadata->method('getAssociationNames')->willReturn([]);
+
+        $this->assertSame(['name', 'unlisted'], $this->runtime->getColumns(RuntimeListColumnsEntity::class));
+    }
 }
+#[Admin(excludeColumns: ['secret', 'editableSecret', 'hiddenAssociation'])]
+class RuntimeExcludedColumnEntity
+{
+    #[AdminColumn(editable: true)]
+    public string $editableSecret = '';
+}
+
+#[Admin(columns: ['name'], excludeColumns: ['secret'])]
+class RuntimeListColumnsEntity {}
+
 class RuntimeProxyBaseEntity {}
 
 /** @implements Proxy<object> */

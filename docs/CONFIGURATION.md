@@ -304,18 +304,21 @@ Explicitly specify which columns to display. If `null`, columns are auto-detecte
 **Type:** `?array<string>` **Default:** `null`
 
 Columns to leave out when auto-detecting. Excluded properties are also left off the
-auto-generated New/Edit form, so their values are not sent to that page.
+show page and the auto-generated New/Edit form, so their values are not sent to those pages.
 
 ```php
 #[Admin(excludeColumns: ['password', 'salt', 'internalNotes'])]
 ```
 
 **`columns` and `excludeColumns`:**
-- `columns` affects the list view only, never the form.
+- `columns` affects the list view only, never the show page or forms.
 - `columns` takes precedence: when it is set, the list ignores `excludeColumns`, so
   setting both for the list makes little sense.
-- The form does not read `columns`. To keep a property off the form, you need
+- The show page and forms do not read `columns`. To keep a property off them, you need
   `excludeColumns` even if `columns` already omits it.
+
+**Show page:** excluded properties are always hidden, including those marked
+`#[AdminColumn(editable: true)]`.
 
 **Forms:**
 - `#[AdminColumn(editable: true)]` keeps an excluded property on the form, so you can hide
@@ -328,9 +331,6 @@ auto-generated New/Edit form, so their values are not sent to that page.
 > but its current value is still in the page. Use `excludeColumns` (without `editable: true`),
 > or `#[ColumnPermission]` to limit it by role. Without either, a `password` string column is
 > an ordinary text field showing the stored hash.
->
-> The show page lists every property regardless of `columns` and `excludeColumns`. Only
-> `#[ColumnPermission]` hides a value there.
 
 #### filterableColumns
 **Type:** `?array<string>` **Default:** `null` (all visible columns)
@@ -746,7 +746,7 @@ class Product
     label: 'Users',
     icon: '👥',
     columns: ['id', 'email', 'name', 'roles', 'active', 'lastLogin'],
-    excludeColumns: ['password'], // columns does not affect the form
+    excludeColumns: ['password'], // columns does not affect the show page or forms
     permissions: [
         'index' => 'ROLE_USER_ADMIN',
         'show' => 'ROLE_USER_ADMIN',
@@ -777,8 +777,7 @@ class User implements UserInterface
     #[ColumnFilter(type: ColumnFilter::TYPE_DATE)]
     private ?\DateTimeInterface $lastLogin = null;
 
-    // Not filterable. excludeColumns keeps it off the form; only #[ColumnPermission]
-    // also hides it from the show page.
+    // Not filterable. excludeColumns (above) keeps it off the show page and forms.
     #[ORM\Column]
     #[ColumnFilter(enabled: false)]
     private string $password;
@@ -794,7 +793,7 @@ class User implements UserInterface
 - Use `#[Admin]` for all entities you want in the admin
 - Set meaningful `label` and `icon` for better UX
 - Use `permissions` for fine-grained access control
-- Protect sensitive fields with `#[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_ADMIN'])]`; `excludeColumns` alone does not hide them on the show page
+- Exclude sensitive fields with `excludeColumns: [...]` or selectively with `#[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_ADMIN'])]`
 - Set appropriate `itemsPerPage` for entities with many records
 - Use `filterableColumns` to limit filtering to useful fields
 - Enable `enableBatchActions: true` only for entities where bulk operations make sense
@@ -828,7 +827,7 @@ class User implements UserInterface
 - `label: ?string` — Display name
 - `icon: ?string` — Icon string (emoji by default; see [Icons](TEMPLATE_OVERRIDES.md#icons))
 - `columns: ?array<string>` — Visible list columns (auto-detect if null)
-- `excludeColumns: ?array<string>` — Exclude from auto-detect and generated forms
+- `excludeColumns: ?array<string>` — Exclude from auto-detect, show page and generated forms
 - `permissions: ?array<string, string|false>` — Per-action role map; `false` disables an action
 - `enableFilters: bool = true`
 - `enableBatchActions: bool = false`

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Twig\Runtime;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
 use Kachnitel\AdminBundle\DataSource\DoctrineItemValueResolver;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
@@ -22,6 +24,7 @@ class AdminEntityDataRuntime implements RuntimeExtensionInterface
         private EntityManagerInterface $em,
         private DoctrineItemValueResolver $resolver,
         private ColumnPermissionService $columnPermissions,
+        private AttributeHelper $attributeHelper,
         private ?NormalizerInterface $normalizer = null
     ) {}
 
@@ -35,13 +38,13 @@ class AdminEntityDataRuntime implements RuntimeExtensionInterface
     public function getData(object $entity): array
     {
         $class = ObjectHelper::getRealClass($entity);
-        $denied = array_flip($this->deniedColumns($class));
+        $hidden = array_flip($this->hiddenColumns($class));
         $metadata = $this->em->getClassMetadata($class);
         $fields = $metadata->getFieldNames();
 
         $data = [];
         foreach ($fields as $field) {
-            if (isset($denied[$field])) {
+            if (isset($hidden[$field])) {
                 continue;
             }
 
@@ -51,7 +54,7 @@ class AdminEntityDataRuntime implements RuntimeExtensionInterface
 
         $associations = $metadata->getAssociationNames();
         foreach ($associations as $association) {
-            if (isset($denied[$association])) {
+            if (isset($hidden[$association])) {
                 continue;
             }
 
@@ -90,19 +93,22 @@ class AdminEntityDataRuntime implements RuntimeExtensionInterface
             }
         }
 
-        return array_values(array_diff($columns, $this->deniedColumns($entityClass)));
+        return array_values(array_diff($columns, $this->hiddenColumns($entityClass)));
     }
 
     /**
+     * Properties kept off the show page: denied by #[ColumnPermission], or listed in
+     * #[Admin(excludeColumns)]. #[Admin(columns)] only shapes the list view.
+     *
      * @param class-string $class
      * @return list<string>
      */
-    private function deniedColumns(string $class): array
+    private function hiddenColumns(string $class): array
     {
-        return array_values($this->columnPermissions->getDeniedColumnsForAction(
-            $class,
-            AdminEntityVoter::ADMIN_SHOW,
-        ));
+        $admin = $this->attributeHelper->getAttribute($class, Admin::class);
+        $denied = $this->columnPermissions->getDeniedColumnsForAction($class, AdminEntityVoter::ADMIN_SHOW);
+
+        return array_values([...$denied, ...$admin?->getExcludeColumns() ?? []]);
     }
 
     /**

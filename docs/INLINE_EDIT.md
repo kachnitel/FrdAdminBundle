@@ -304,8 +304,8 @@ Fields **not** currently editable inline:
 > **Credential columns:** a plain `string` column such as `User::$password` is inline-editable, and an inline
 > write stores the submitted text as-is (no hashing). Exclude such columns with
 > `#[Admin(excludeColumns: ['password'])]` (and no `editable: true`). `#[AdminColumn(editable: false)]` blocks writes, but the
-> generated edit form still shows the value (see [Live Forms](FORMS.md#excluding-a-field)). To hide it from the show page too, use
-> `#[ColumnPermission]`.
+> generated edit form still shows the value (see [Live Forms](FORMS.md#excluding-a-field)). Excluding it also hides it from the show
+> page.
 
 ---
 

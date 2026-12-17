@@ -27,13 +27,17 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
-### `excludeColumns` now applies to generated forms (0.18 → 0.y)
+### `excludeColumns` now applies to the show page and generated forms (0.18 → 0.y)
 
 Properties listed in `#[Admin(excludeColumns: [...])]` are no longer added to the
 auto-generated New/Edit form. Previously they were only hidden from the list, and their
 values (including password hashes) were still sent to the browser by the form. This also
 applies to rows of that entity edited inside a parent's collection field. Properties marked
 `#[AdminColumn(editable: true)]` stay on the form, and `columns` does not affect it.
+
+They are also no longer shown on the show page, even when marked `editable: true`, and
+`admin_get_entity_data()` / `admin_get_entity_columns()` no longer return them, which
+affects custom templates that use these functions.
 
 **Action:** If you relied on editing an excluded property on the form, mark it
 `#[AdminColumn(editable: true)]`. If an excluded property is required, give it a
