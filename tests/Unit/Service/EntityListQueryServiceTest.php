@@ -702,6 +702,7 @@ final class EntityListQueryServiceTest extends TestCase
     }
 }
 
+/** @extends EntityRepository<object> */
 final class EntityListQueryServiceTestRepository extends EntityRepository
 {
     /** @var list<string> */

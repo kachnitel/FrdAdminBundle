@@ -7,27 +7,38 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 use Kachnitel\AdminBundle\BatchAction\BatchActionRegistry;
 use Kachnitel\AdminBundle\Tests\Fixtures\BasicAdminEntity;
 use Kachnitel\AdminBundle\Twig\Runtime\BatchActionRuntime;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 #[PHPUnit\CoversClass(BatchActionRuntime::class)]
+#[PHPUnit\UsesMethod(BatchAction::class, '__construct')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
 #[PHPUnit\Group('batch-action-runtime')]
 #[PHPUnit\Group('short-class-name')]
 final class BatchActionRuntimeTest extends TestCase
 {
-    /** @var BatchActionRegistry&MockObject */
+    /** @var BatchActionRegistry&Stub */
     private BatchActionRegistry $registry;
 
-    /** @var AuthorizationCheckerInterface&MockObject */
     private AuthorizationCheckerInterface $authChecker;
 
     protected function setUp(): void
     {
-        $this->registry = $this->createMock(BatchActionRegistry::class);
-        $this->authChecker = $this->createMock(AuthorizationCheckerInterface::class);
+        $this->registry = $this->createStub(BatchActionRegistry::class);
+        $this->authChecker = $this->createStub(AuthorizationCheckerInterface::class);
+    }
+
+    /**
+     * @return AuthorizationCheckerInterface&MockObject
+     */
+    private function mockAuthChecker(): AuthorizationCheckerInterface
+    {
+        return $this->authChecker = $this->createMock(AuthorizationCheckerInterface::class);
     }
 
     /**
@@ -55,7 +66,7 @@ final class BatchActionRuntimeTest extends TestCase
     {
         $action = new BatchAction(name: 'archive', label: 'Archive', voterAttribute: 'ADMIN_ARCHIVE');
 
-        $this->authChecker
+        $this->mockAuthChecker()
             ->expects($this->once())
             ->method('isGranted')
             ->with('ADMIN_ARCHIVE', 'BasicAdminEntity')
@@ -71,7 +82,7 @@ final class BatchActionRuntimeTest extends TestCase
     {
         $action = new BatchAction(name: 'archive', label: 'Archive', voterAttribute: 'ADMIN_ARCHIVE');
 
-        $this->authChecker
+        $this->mockAuthChecker()
             ->expects($this->once())
             ->method('isGranted')
             ->with('ADMIN_ARCHIVE', 'BasicAdminEntity')
@@ -87,7 +98,11 @@ final class BatchActionRuntimeTest extends TestCase
     {
         $action = new BatchAction(name: 'archive', label: 'Archive', voterAttribute: 'ADMIN_ARCHIVE');
 
-        $this->authChecker->method('isGranted')->willReturn(false);
+        $this->mockAuthChecker()
+            ->expects($this->once())
+            ->method('isGranted')
+            ->with('ADMIN_ARCHIVE', 'BasicAdminEntity')
+            ->willReturn(false);
 
         $runtime = $this->runtimeWith([$action]);
 
@@ -99,7 +114,7 @@ final class BatchActionRuntimeTest extends TestCase
     {
         $action = new BatchAction(name: 'purge', label: 'Purge', permission: 'ROLE_ADMIN');
 
-        $this->authChecker
+        $this->mockAuthChecker()
             ->expects($this->once())
             ->method('isGranted')
             ->with('ROLE_ADMIN')
@@ -115,7 +130,7 @@ final class BatchActionRuntimeTest extends TestCase
     {
         $action = new BatchAction(name: 'export', label: 'Export');
 
-        $this->authChecker->expects($this->never())->method('isGranted');
+        $this->mockAuthChecker()->expects($this->never())->method('isGranted');
 
         $runtime = $this->runtimeWith([$action]);
 
