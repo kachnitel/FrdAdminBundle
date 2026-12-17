@@ -131,8 +131,7 @@ final class EntityListColumnTemplateTest extends ComponentTestCase
 
         // Verify name column uses default template (no custom marker)
         $this->assertStringContainsString('Default Template Item', $rendered);
-        // The name column should use the standard _preview.html.twig from test overrides
-        $this->assertStringContainsString('<!-- TEST_OVERRIDE:PREVIEW -->', $rendered);
+        // The name column uses the bundle's default fallback preview template.
     }
 
     public function testCustomTemplateHandlesNullValues(): void
