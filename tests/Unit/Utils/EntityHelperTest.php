@@ -350,7 +350,7 @@ final class EntityHelperBareFixture {}
 /** Unsaved entity: getId() is null until Doctrine assigns it. */
 final class EntityHelperUnsavedFixture
 {
-    public function getId(): ?int
+    public function getId(): ?int // @phpstan-ignore return.unusedType
     {
         return null;
     }

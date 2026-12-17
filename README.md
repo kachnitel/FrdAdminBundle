@@ -1,13 +1,13 @@
 # Kachnitel Admin Bundle
 
 <!-- BADGES -->
-![Tests](<https://img.shields.io/badge/tests-1977%20passed-red>)
+![Tests](<https://img.shields.io/badge/tests-1989%20passed-red>)
 ![Coverage](<https://img.shields.io/badge/coverage-94%25-brightgreen>)
-![Assertions](<https://img.shields.io/badge/assertions-4639-blue>)
+![Assertions](<https://img.shields.io/badge/assertions-4653-blue>)
 ![PHPStan](<https://img.shields.io/badge/PHPStan-10-red>)
 ![PHPMD](<https://img.shields.io/badge/PHPMD-clean-brightgreen>)
 ![Code Style](<https://img.shields.io/badge/code%20style-clean-brightgreen>)
-![jscpd](<https://img.shields.io/badge/jscpd-1.1%25-yellow>)
+![jscpd](<https://img.shields.io/badge/jscpd-1.2%25-yellow>)
 ![Vitest](<https://img.shields.io/badge/vitest-37%20passed-brightgreen>)
 ![PHP](<https://img.shields.io/badge/PHP-&gt;=8.4-777BB4?logo=php&logoColor=white>)
 ![Symfony](<https://img.shields.io/badge/Symfony-^7.4|^8.0-000000?logo=symfony&logoColor=white>)
