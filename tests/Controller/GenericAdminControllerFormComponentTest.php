@@ -82,7 +82,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
         $this->assertSame('K:Admin:EntityForm', $component);
     }
 
-    // ── DynamicEntityFormType fallback → still EntityForm component ───────────
+    // ── Priority 3: DynamicEntityFormType / fallback → still EntityForm component ──
 
     public function testFallsBackToEntityFormWhenNoFormTypeAndNoEditableFields(): void
     {

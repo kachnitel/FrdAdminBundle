@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\DataSourceContracts\ColumnMetadata;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Kachnitel\DataSourceContracts\PaginatedResult;
@@ -58,6 +59,15 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
     private array $scopeParameters = [];
 
     /**
+     * Optional repository method returning the base QueryBuilder (alias `e`), set by
+     * EntityList from its `repositoryMethod` prop.
+     *
+     * Consumed and cleared by query() like the conditions above: instances are shared
+     * through DataSourceRegistry, so it must never outlive the query it was set for.
+     */
+    private ?string $repositoryMethod = null;
+
+    /**
      * @param class-string $entityClass Fully-qualified entity class name
      */
     public function __construct(
@@ -98,6 +108,17 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
     public function getEntityClass(): string
     {
         return $this->entityClass;
+    }
+
+    // --- Repository method -----------------------------------------------------
+
+    /**
+     * Set the repository method providing the base QueryBuilder for the next query().
+     * Pass null to use the default `createQueryBuilder('e')`.
+     */
+    public function setRepositoryMethod(?string $method): void
+    {
+        $this->repositoryMethod = $method;
     }
 
     // ── Scope condition ────────────────────────────────────────────────────────
@@ -224,6 +245,9 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
         $this->scopeDqlCondition = null;
         $this->scopeParameters   = [];
 
+        $repositoryMethod       = $this->repositoryMethod;
+        $this->repositoryMethod = null;
+
         $filterMetadata = [];
         foreach ($this->getFilters() as $name => $filter) {
             $filterMetadata[$name] = $filter->toArray();
@@ -231,7 +255,7 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
 
         $result = $this->queryService->getEntities(
             entityClass: $this->entityClass,
-            repositoryMethod: null,
+            repositoryMethod: $repositoryMethod,
             search: $search,
             columnFilters: $filters,
             filterMetadata: $filterMetadata,
@@ -325,12 +349,7 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
 
     public function getShortName(): string
     {
-        if ($this->shortName === null) {
-            $parts            = explode('\\', $this->entityClass);
-            $this->shortName  = end($parts);
-        }
-
-        return $this->shortName;
+        return $this->shortName ??= ObjectHelper::getClassName($this->entityClass);
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────

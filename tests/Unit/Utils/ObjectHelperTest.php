@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 #[PHPUnit\CoversClass(ObjectHelper::class)]
 #[PHPUnit\Group('object-helper')]
+#[PHPUnit\Group('short-class-name')]
 final class ObjectHelperTest extends TestCase
 {
     // ── getClassName ───────────────────────────────────────────────────────────
@@ -21,6 +22,27 @@ final class ObjectHelperTest extends TestCase
         $object = new \stdClass();
         // stdClass has no namespace, so short name is 'stdClass'
         $this->assertSame('stdClass', ObjectHelper::getClassName($object));
+    }
+
+    #[PHPUnit\Test]
+    public function getClassNameAcceptsClassStringWithoutNamespace(): void
+    {
+        $this->assertSame('stdClass', ObjectHelper::getClassName(\stdClass::class));
+    }
+
+    #[PHPUnit\Test]
+    public function getClassNameAcceptsClassStringWithNamespace(): void
+    {
+        $this->assertSame('ObjectHelper', ObjectHelper::getClassName(ObjectHelper::class));
+    }
+
+    #[PHPUnit\Test]
+    public function getClassNameAcceptsClassStringWithLeadingBackslash(): void
+    {
+        /** @var class-string $class */
+        $class = '\\' . ObjectHelper::class;
+
+        $this->assertSame('ObjectHelper', ObjectHelper::getClassName($class));
     }
 
     #[PHPUnit\Test]

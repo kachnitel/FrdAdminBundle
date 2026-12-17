@@ -92,7 +92,7 @@ if (is_file($phpmdBin)) {
     $phpmdRan = true;
     exec(
         'cd ' . escapeshellarg($projectRoot)
-            . " && vendor/bin/phpmd . text ./phpmd.ruleset.xml --exclude 'tests/*,vendor/*,var/*,.phpstan/*,.coverage/*' 2>&1",
+            . " && vendor/bin/phpmd analyze . --format text --ruleset ./phpmd.yml --exclude 'tests/*,vendor/*,var/*,.phpstan/*,.coverage/*' 2>&1",
         $phpmdOutputLines,
         $phpmdExit
     );

@@ -880,12 +880,16 @@ private Collection $lineItems;
 
 For a searchable, paginated list in a dialog, use `#[AdminColumn(collectionDialog: true)]`. See the [Collection Dialog guide](COLLECTION_DIALOG.md) for setup and security details.
 
-**Label Auto-Detection** (when `collectionLabelMethod: null`):
-1. `getLabel()`
-2. `getName()`
-3. `getTitle()`
-4. `__toString()`
-5. `#id` (fallback)
+**Label Auto-Detection** (when `collectionLabelMethod: null`, or when that method is missing/returns empty). The same order is used everywhere an entity label is shown:
+1. `getLabel()` / public `$label`
+2. `getName()` / public `$name`
+3. `getTitle()` / public `$title`
+4. `getValue()` / public `$value`
+5. `__toString()`
+6. `#id` (`getId()` / public `$id`)
+7. Short class name (last resort)
+
+A candidate that is missing, empty, null, not stringable, or throws is skipped.
 
 **Inline Editing:**
 See [Inline Editing Guide](INLINE_EDIT.md) for information about the `editable` parameter and its precedence rules.

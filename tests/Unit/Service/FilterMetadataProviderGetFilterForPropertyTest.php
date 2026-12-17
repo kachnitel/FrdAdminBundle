@@ -106,6 +106,35 @@ final class FilterMetadataProviderGetFilterForPropertyTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    public function testDateDoctrineTypesAreAutoDetected(): void
+    {
+        $types = [
+            'dateField' => 'date',
+            'dateImmutableField' => 'date_immutable',
+            'datetimeField' => 'datetime',
+            'datetimeImmutableField' => 'datetime_immutable',
+            'datetimetzField' => 'datetimetz',
+            'datetimetzImmutableField' => 'datetimetz_immutable',
+            'timeField' => 'time',
+            'timeImmutableField' => 'time_immutable',
+        ];
+        $this->metadata->method('hasField')->willReturn(true);
+        $this->metadata->method('hasAssociation')->willReturn(false);
+        $this->metadata->method('isCollectionValuedAssociation')->willReturn(false);
+        $this->metadata->method('getTypeOfField')->willReturnCallback(
+            fn(string $field): string => $types[$field]
+        );
+
+        foreach ($types as $field => $doctrineType) {
+            $result = $this->provider->getFilterForProperty(FilterPropertyEntity::class, $field);
+
+            $this->assertIsArray($result, "Expected a filter for {$doctrineType}");
+            $this->assertSame(ColumnFilter::TYPE_DATE, $result['type'], "Wrong filter type for {$doctrineType}");
+            $this->assertSame('BETWEEN', $result['operator'], "Wrong operator for {$doctrineType}");
+        }
+    }
+
+    #[PHPUnit\Test]
     public function testReturnsNullForCollectionAssociationWithoutAttribute(): void
     {
         $this->metadata->method('hasField')->willReturn(false);
@@ -132,6 +161,15 @@ class FilterPropertyEntity
 {
     /** Auto-detected (no attribute) */
     public string $bareField = '';
+
+    public string $dateField = '';
+    public string $dateImmutableField = '';
+    public string $datetimeField = '';
+    public string $datetimeImmutableField = '';
+    public string $datetimetzField = '';
+    public string $datetimetzImmutableField = '';
+    public string $timeField = '';
+    public string $timeImmutableField = '';
 
     /**
      * Auto-detected collection (no attribute — opt-in required)

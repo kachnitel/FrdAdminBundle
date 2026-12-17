@@ -67,7 +67,8 @@ class TestKernel extends Kernel
         $container->loadFromExtension('twig', [
             'default_path' => '%kernel.project_dir%/templates',
             'paths' => [
-                // Register test override templates with KachnitelAdmin namespace (higher priority)
+                // Register targeted override fixtures; the generic component and fallback
+                // preview should resolve to the bundle templates in tests.
                 '%kernel.project_dir%/tests/templates/bundles/KachnitelAdminBundle' => 'KachnitelAdmin',
                 // Register test templates for custom column template testing
                 '%kernel.project_dir%/tests/templates' => '',
@@ -172,6 +173,7 @@ class TestKernel extends Kernel
         $routes->import(__DIR__ . '/../../vendor/symfony/ux-live-component/config/routes.php')
             ->prefix('/_components');
 
+        // Keep generic admin routes available to route-dependent bundle templates in tests.
         $routes->import(GenericAdminController::class, 'attribute');
         $routes->import(DataSourceController::class, 'attribute');
     }

@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Twig\Components;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Utils\EntityHelper;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -56,7 +57,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveAction;
  * On success, dispatches the 'admin:inline:entity:saved' browser event with:
  *   - entityClass  : FQCN of the newly created entity
  *   - entityId     : integer primary key
- *   - entityLabel  : human-readable display string (resolved via getLabel/getName/…)
+ *   - entityLabel  : human-readable display string (resolved via EntityHelper::getEntityLabel())
  *
  * The admin-inline-add Stimulus controller receives this event, closes the
  * dialog, and auto-selects the new entity in the parent form's Tom Select widget.
@@ -204,85 +205,7 @@ class InlineEntityForm extends AbstractController implements ObjectAuthorizedFor
         $this->dispatchBrowserEvent('admin:inline:entity:saved', [
             'entityClass' => $this->entityClass,
             'entityId'    => $entityId,
-            'entityLabel' => $this->resolveEntityLabel($entity),
+            'entityLabel' => EntityHelper::getEntityLabel($entity),
         ]);
-    }
-
-    /**
-     * Derive a human-readable label for the newly created entity.
-     *
-     * Mirrors the priority order of the admin_entity_label() Twig function:
-     *   getLabel() → getName() → getTitle() → __toString() → #id
-     *
-     * Split into tryGetterLabel() / tryToStringLabel() / fallbackIdLabel() so
-     * each step stays under PHPMD's CyclomaticComplexity threshold; this
-     * method itself is now just a null-coalescing pipeline through them.
-     */
-    private function resolveEntityLabel(object $entity): string
-    {
-        return $this->tryGetterLabel($entity)
-            ?? $this->tryToStringLabel($entity)
-            ?? $this->fallbackIdLabel($entity);
-    }
-
-    /**
-     * Try getLabel() -> getName() -> getTitle(), in that order, returning the
-     * first non-empty string result. Returns null when none of the methods
-     * exist, none return a non-empty string, or all throw.
-     *
-     * ReflectionMethod::invoke() is used instead of dynamic method calls
-     * ($entity->$method()) to satisfy PHPStan level 8 without a suppression
-     * comment — invoke() returns mixed, which is assignable to any type check.
-     */
-    private function tryGetterLabel(object $entity): ?string
-    {
-        foreach (['getLabel', 'getName', 'getTitle'] as $methodName) {
-            if (!method_exists($entity, $methodName)) {
-                continue;
-            }
-
-            try {
-                $result = (new \ReflectionMethod($entity, $methodName))->invoke($entity);
-            } catch (\Throwable) {
-                continue; // Method not accessible or threw; try next.
-            }
-
-            if (is_string($result) && $result !== '') {
-                return $result;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Try __toString(), returning it when non-empty. Returns null when the
-     * entity has no __toString(), it throws, or it returns an empty string.
-     */
-    private function tryToStringLabel(object $entity): ?string
-    {
-        if (!method_exists($entity, '__toString')) {
-            return null;
-        }
-
-        try {
-            $label = (string) $entity;
-        } catch (\Throwable) {
-            return null; // Ignore __toString() errors.
-        }
-
-        return $label !== '' ? $label : null;
-    }
-
-    /**
-     * Last-resort label: the entity's identifier prefixed with '#', or '#?'
-     * when no identifier value is available.
-     */
-    private function fallbackIdLabel(object $entity): string
-    {
-        $idValues = $this->em->getClassMetadata($entity::class)->getIdentifierValues($entity);
-        $id       = reset($idValues);
-
-        return '#' . (is_int($id) || is_string($id) ? $id : '?');
     }
 }

@@ -16,6 +16,7 @@ use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
 use Kachnitel\AdminBundle\Utils\Text;
+use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -62,7 +63,10 @@ final class GenericAdminControllerRoutesTest extends TestCase
         $this->formRegistry->method('hasType')->willReturn(false);
     }
 
-    private function makeController(?string $requiredRole = 'ROLE_ADMIN'): GenericAdminControllerTestDouble
+    private function makeController(
+        ?string $requiredRole = 'ROLE_ADMIN',
+        ?AdminFormTypeResolver $resolver = null,
+    ): GenericAdminControllerTestDouble
     {
         return new GenericAdminControllerTestDouble(
             em: $this->em,
@@ -70,7 +74,7 @@ final class GenericAdminControllerRoutesTest extends TestCase
             entityNamespace: self::ENTITY_NAMESPACE,
             formNamespace: 'App\\Form\\',
             formSuffix: 'FormType',
-            resolver: $this->createStub(AdminFormTypeResolver::class),
+            resolver: $resolver ?? $this->createStub(AdminFormTypeResolver::class),
             requiredRole: $requiredRole,
             templateResolver: new AdminTemplateResolver(
                 new Environment(new ArrayLoader()),
@@ -155,14 +159,18 @@ final class GenericAdminControllerRoutesTest extends TestCase
     #[PHPUnit\Test]
     public function newRendersNewEntityFormWithBreadcrumbs(): void
     {
-        $controller = $this->makeController();
+        $resolver = $this->createStub(AdminFormTypeResolver::class);
+        $resolver->method('resolve')->willReturn(DynamicEntityFormType::class);
+
+        $controller = $this->makeController(resolver: $resolver);
         $controller->new('deletable-entity');
 
         $this->assertNotNull($controller->lastRender);
-        /** @var array{view: string, parameters: array{formComponentName: string, breadcrumbs: list<array{label: string}>}} $lastRender */
+        /** @var array{view: string, parameters: array{formComponentName: string, formTypeClass: string, breadcrumbs: list<array{label: string}>}} $lastRender */
         $lastRender = $controller->lastRender;
         $this->assertSame('@KachnitelAdmin/admin/new.html.twig', $lastRender['view']);
         $this->assertSame('K:Admin:EntityForm', $lastRender['parameters']['formComponentName']);
+        $this->assertSame(DynamicEntityFormType::class, $lastRender['parameters']['formTypeClass']);
         $this->assertCount(1, $lastRender['parameters']['breadcrumbs']);
         $this->assertSame('DeletableEntity', $lastRender['parameters']['breadcrumbs'][0]['label']);
     }

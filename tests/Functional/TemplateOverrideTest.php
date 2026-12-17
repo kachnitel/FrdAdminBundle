@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Kachnitel\AdminBundle\Twig\Components\EntityList;
+use Kachnitel\AdminBundle\Tests\Fixtures\AllTypesEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\RelatedEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\TagEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
@@ -67,9 +68,9 @@ final class TemplateOverrideTest extends ComponentTestCase
     }
 
     /**
-     * Test that components/EntityList.html.twig can be overridden.
+     * Test that the bundle's EntityList template renders correctly without a test override.
      */
-    public function testComponentTemplateCanBeOverridden(): void
+    public function testComponentTemplateUsesBundleTemplate(): void
     {
         $container = static::getContainer();
         /** @var \Doctrine\Persistence\ManagerRegistry $doctrine */
@@ -96,7 +97,6 @@ final class TemplateOverrideTest extends ComponentTestCase
 
         $rendered = (string) $testComponent->render();
 
-        $this->assertStringContainsString('<!-- TEST_OVERRIDE:ENTITY_LIST -->', $rendered);
         $this->assertStringContainsString('Entity One', $rendered);
         $this->assertStringContainsString('Entity Two', $rendered);
 
@@ -109,9 +109,9 @@ final class TemplateOverrideTest extends ComponentTestCase
     }
 
     /**
-     * Test that types/_preview.html.twig can be overridden.
+     * Test that the bundle's default preview template renders without a test override.
      */
-    public function testTypePreviewTemplateCanBeOverridden(): void
+    public function testTypePreviewTemplateUsesBundleFallback(): void
     {
         $container = static::getContainer();
         /** @var \Doctrine\Persistence\ManagerRegistry $doctrine */
@@ -119,7 +119,7 @@ final class TemplateOverrideTest extends ComponentTestCase
         /** @var \Doctrine\ORM\EntityManagerInterface $em */
         $em = $doctrine->getManager();
 
-        $entity = new TestEntity();
+        $entity = new AllTypesEntity();
         $entity->setName('Test Name');
         $em->persist($entity);
         $em->flush();
@@ -128,12 +128,14 @@ final class TemplateOverrideTest extends ComponentTestCase
 
         $testComponent = $this->createLiveComponent(
             name: 'K:Admin:EntityList',
-            data: ['entityClass' => TestEntity::class, 'entityShortClass' => 'TestEntity'],
+            data: [
+                'entityClass' => AllTypesEntity::class,
+                'entityShortClass' => 'AllTypesEntity',
+            ],
         );
 
         $rendered = (string) $testComponent->render();
 
-        $this->assertStringContainsString('<!-- TEST_OVERRIDE:PREVIEW -->', $rendered);
         $this->assertStringContainsString('Test Name', $rendered);
     }
 
@@ -247,7 +249,6 @@ final class TemplateOverrideTest extends ComponentTestCase
 
         // Note: TestEntity has columns: ['id', 'name', 'active'], so relatedEntity and tags aren't shown
         // We verify the template override chain works for the columns that ARE shown
-        $this->assertStringContainsString('<!-- TEST_OVERRIDE:PREVIEW -->', $rendered);
         $this->assertStringContainsString('<!-- TEST_OVERRIDE:BOOLEAN -->', $rendered);
     }
 

@@ -6,6 +6,8 @@ namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Kachnitel\AdminBundle\Attribute\ColumnFilter;
+use Kachnitel\AdminBundle\Tests\Fixtures\ImmutableDateFilterEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\RelatedEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\TagEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
@@ -31,6 +33,29 @@ final class EntityListLiveComponentTest extends ComponentTestCase
         $component = $testComponent->component();
         $this->assertSame(TestEntity::class, $component->entityClass);
         $this->assertSame('id', $component->sortBy);
+    }
+
+    public function testImmutableDateFieldsRenderDateFiltersWithoutOverrides(): void
+    {
+        $testComponent = $this->createLiveComponent(
+            name: 'K:Admin:EntityList',
+            data: [
+                'entityClass' => ImmutableDateFilterEntity::class,
+                'entityShortClass' => 'ImmutableDateFilterEntity',
+            ],
+        );
+
+        /** @var EntityList $component */
+        $component = $testComponent->component();
+        $filterMetadata = $component->getFilterMetadata();
+
+        foreach (['dateValue', 'datetimeValue', 'datetimetzValue', 'timeValue'] as $field) {
+            $this->assertSame(ColumnFilter::TYPE_DATE, $filterMetadata[$field]['type']);
+            $this->assertSame('BETWEEN', $filterMetadata[$field]['operator']);
+        }
+
+        $rendered = (string) $testComponent->render();
+        $this->assertSame(4, substr_count($rendered, 'type="date"'));
     }
 
     public function testSearchPropUpdatesState(): void

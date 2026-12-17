@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Twig\Runtime;
 
 use Kachnitel\AdminBundle\BatchAction\BatchActionRegistry;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Extension\RuntimeExtensionInterface;
@@ -40,7 +41,7 @@ class BatchActionRuntime implements RuntimeExtensionInterface
     }
 
     /**
-     * @param class-string|string $entityClass
+     * @param class-string $entityClass
      */
     private function isBatchActionVisible(BatchAction $action, string $entityClass): bool
     {
@@ -57,8 +58,7 @@ class BatchActionRuntime implements RuntimeExtensionInterface
 
         // Voter attribute check
         if ($action->voterAttribute !== null) {
-            $parts = explode('\\', ltrim($entityClass, '\\'));
-            $shortClass = end($parts);
+            $shortClass = ObjectHelper::getClassName($entityClass);
             if (!$this->authChecker->isGranted($action->voterAttribute, $shortClass)) {
                 return false;
             }

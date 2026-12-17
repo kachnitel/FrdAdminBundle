@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\Admin;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 
 /**
  * Discovers entities with the #[Admin] attribute.
@@ -17,7 +18,7 @@ use Kachnitel\AdminBundle\Attribute\Admin;
  */
 class EntityDiscoveryService
 {
-    /** @var array<string, Admin>|null Cached map of entity class => Admin attribute */
+    /** @var array<class-string, Admin>|null Cached map of entity class => Admin attribute */
     private ?array $adminEntities = null;
 
     public function __construct(
@@ -27,7 +28,7 @@ class EntityDiscoveryService
     /**
      * Get all entities with the #[Admin] attribute.
      *
-     * @return array<string, Admin> Map of entity class name => Admin attribute
+     * @return array<class-string, Admin> Map of entity class name => Admin attribute
      */
     public function getAdminEntities(): array
     {
@@ -85,7 +86,7 @@ class EntityDiscoveryService
     /**
      * Get list of entity class names that have #[Admin] attribute.
      *
-     * @return array<string> List of fully-qualified class names
+     * @return array<class-string> List of fully-qualified class names
      */
     public function getAdminEntityClasses(): array
     {
@@ -102,8 +103,7 @@ class EntityDiscoveryService
         $shortNames = [];
 
         foreach ($this->getAdminEntityClasses() as $className) {
-            $parts = explode('\\', $className);
-            $shortNames[] = end($parts);
+            $shortNames[] = ObjectHelper::getClassName($className);
         }
 
         return $shortNames;

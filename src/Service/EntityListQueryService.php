@@ -127,11 +127,17 @@ class EntityListQueryService
         /** @var \Doctrine\ORM\EntityRepository<object> $repository */
         $repository = $this->em->getRepository($entityClass);
 
-        if ($repositoryMethod && method_exists($repository, $repositoryMethod)) {
+        if ($repositoryMethod === null || $repositoryMethod === '') {
+            $qb = $repository->createQueryBuilder('e');
+        } elseif (method_exists($repository, $repositoryMethod)) {
             /** @var QueryBuilder $qb */
             $qb = $repository->{$repositoryMethod}();
         } else {
-            $qb = $repository->createQueryBuilder('e');
+            throw new \LogicException(sprintf(
+                'Repository method "%s::%s()" does not exist.',
+                $repository::class,
+                $repositoryMethod,
+            ));
         }
 
         $denied = $this->columnGuard->deniedColumns($entityClass);

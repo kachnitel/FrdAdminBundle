@@ -5,6 +5,7 @@ Display data from any source (APIs, audit logs, external databases) in the admin
 ## Table of Contents
 
 - [Quick Start](#quick-start)
+- [Restricting Rows with `repositoryMethod`](#restricting-rows-with-repositorymethod)
 - [When to Use DataSources](#when-to-use-datasources)
 - [Creating a Custom Data Source](#creating-a-custom-data-source)
 - [Value Objects](#value-objects)
@@ -46,6 +47,36 @@ class ApiProductDataSource implements DataSourceInterface
 ```
 
 Data sources are **auto-discovered** — just implement the interface and register as a service.
+
+## Restricting Rows with `repositoryMethod`
+
+`EntityList` accepts a `repositoryMethod` prop naming a method on the entity's repository. The method returns the **base `QueryBuilder`** (root alias `e`) for the list; the bundle then applies search, column filters, the archive condition, any collection scope and sorting on top of it.
+
+```php
+class ProductRepository extends ServiceEntityRepository
+{
+    public function createVisibleQueryBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.published = true');
+    }
+}
+```
+
+```twig
+<twig:K:Admin:EntityList
+    entityClass="App\Entity\Product"
+    entityShortClass="Product"
+    repositoryMethod="createVisibleQueryBuilder"
+/>
+```
+
+Rules:
+
+- The method takes no arguments and must use the alias `e`.
+- Only Doctrine data sources support it. Passing `repositoryMethod` with a custom `dataSourceId` throws a `LogicException`.
+- A method that does not exist on the repository throws a `LogicException`. It is never ignored, because it restricts which rows are visible and falling back to the full list would expose them.
+- It applies to the list query only. Show, edit and delete actions look entities up by ID and are not restricted by it, so use object-level authorization to protect those.
 
 ## When to Use DataSources
 

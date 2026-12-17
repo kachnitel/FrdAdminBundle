@@ -50,11 +50,20 @@ use PHPMD\Rule\Design\TooManyPublicMethods;
  * owner entity's collection. It is a non-writable LiveProp (signed — not
  * client-modifiable) and is authorized and translated by CollectionScopeResolver on
  * every query. See docs/COLLECTION_DIALOG.md.
+ *
+ * ## PHPMD suppressions (re-audited, issue #22)
+ *
+ * They stay: no service extraction brings any of these under its threshold.
+ * - TooManyPublicMethods / ExcessivePublicCount: public members are almost all
+ *   template-facing or framework-invoked (LiveActions, listeners, hooks).
  */
 #[SuppressWarnings(TooManyPublicMethods::class)]
 #[SuppressWarnings(ExcessivePublicCount::class)]
+/** the component is the composition root for the list's services and data source types. */
 #[SuppressWarnings(CouplingBetweenObjects::class)]
+/** the LiveProps alone fill the limit, before any dependency. */
 #[SuppressWarnings(TooManyFields::class)]
+/** spread across many small methods; extracting the largest ones would not be enough. */
 #[SuppressWarnings(ExcessiveClassComplexity::class)]
 #[AsLiveComponent('K:Admin:EntityList', template: '@KachnitelAdmin/components/EntityList.html.twig')]
 class EntityList
@@ -455,6 +464,16 @@ class EntityList
         }
         if ($dataSource instanceof DoctrineDataSource) {
             $dataSource->setScopeCondition($scope[0] ?? null, $scope[1] ?? []);
+        }
+
+        $repositoryMethod = $this->repositoryMethod !== null && $this->repositoryMethod !== ''
+            ? $this->repositoryMethod
+            : null;
+        if ($repositoryMethod !== null && !$dataSource instanceof DoctrineDataSource) {
+            throw new \LogicException('repositoryMethod requires a Doctrine data source.');
+        }
+        if ($dataSource instanceof DoctrineDataSource) {
+            $dataSource->setRepositoryMethod($repositoryMethod);
         }
 
         $this->cache['queryResult'] = $dataSource->query(

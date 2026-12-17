@@ -29,6 +29,11 @@ final class TypePreviewRenderTest extends ComponentTestCase
 
         $rendered = (string) $testComponent->render();
 
+        $this->assertMatchesRegularExpression(
+            '/<a href="\/admin\/[^"]+\/\d+"[^>]*>\s*\d+\s*<\/a>/',
+            $rendered,
+        );
+
         // String
         $this->assertStringContainsString('Type Test', $rendered);
         // Boolean

@@ -58,7 +58,7 @@ identifier, column filters on it are ignored, and global search doesn't match it
 (nor list it in the search help text). This is decided in one place,
 `EntityListQueryService`, so every list built on it is covered. The entity's title or breadcrumb label may
 still expose a denied property if it is used by `admin_entity_label()` or a
-controller label getter.
+controller label getter. Note the label chain reads `label`, `name`, `title` and `value`.
 
 ### Required columns and creating entities
 

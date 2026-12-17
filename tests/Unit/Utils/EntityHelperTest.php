@@ -13,7 +13,9 @@ use PHPUnit\Framework\TestCase;
  * Covers EntityHelper::getEntityLabel() and, through it, ObjectHelper::stringify().
  *
  * Priority under test:
- *   label (getter, then public prop) -> name -> title -> __toString() -> #getId() -> #id prop -> short class name
+ *   label (getter, then public prop) -> name -> title -> value -> __toString() -> #getId() -> #id prop -> short class name
+ *
+ * An empty / null / non-stringable / throwing candidate is skipped, never returned.
  */
 #[PHPUnit\CoversClass(EntityHelper::class)]
 #[PHPUnit\UsesClass(ObjectHelper::class)]
@@ -149,28 +151,137 @@ final class EntityHelperTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function existingGetterReturningNullYieldsEmptyStringWithoutFallingThrough(): void
+    public function getterReturningNullIsSkipped(): void
     {
-        // Characterization: an existing getter short-circuits even when its value is unusable.
         $entity = new class {
             public function getLabel(): ?string { return null; } // @phpstan-ignore return.unusedType
             public function getName(): string { return 'From name'; }
         };
 
-        $this->assertSame('', EntityHelper::getEntityLabel($entity));
+        $this->assertSame('From name', EntityHelper::getEntityLabel($entity));
     }
 
     #[PHPUnit\Test]
-    public function nonStringableObjectGetterValueYieldsEmptyString(): void
+    public function getterReturningEmptyStringIsSkipped(): void
+    {
+        $entity = new class {
+            public function getLabel(): string { return ''; }
+            public function getName(): string { return 'From name'; }
+        };
+
+        $this->assertSame('From name', EntityHelper::getEntityLabel($entity));
+    }
+
+    #[PHPUnit\Test]
+    public function nonStringableObjectGetterValueIsSkipped(): void
     {
         $entity = new class {
             public function getLabel(): object { return new \stdClass(); }
+            public function getTitle(): string { return 'From title'; }
         };
 
-        $this->assertSame('', EntityHelper::getEntityLabel($entity));
+        $this->assertSame('From title', EntityHelper::getEntityLabel($entity));
+    }
+
+    #[PHPUnit\Test]
+    public function throwingGetterIsSkipped(): void
+    {
+        $entity = new class {
+            public function getLabel(): string { throw new \RuntimeException('boom'); }
+            public function getName(): string { return 'From name'; }
+        };
+
+        $this->assertSame('From name', EntityHelper::getEntityLabel($entity));
+    }
+
+    #[PHPUnit\Test]
+    public function emptyPublicPropertyIsSkipped(): void
+    {
+        $entity = new class {
+            public string $label = '';
+            public string $name = 'Prop name';
+        };
+
+        $this->assertSame('Prop name', EntityHelper::getEntityLabel($entity));
+    }
+
+    // ── value (between title and __toString) ──────────────────────────────────
+
+    #[PHPUnit\Test]
+    public function fallsBackToGetValueWhenNoLabelNameOrTitle(): void
+    {
+        $entity = new class {
+            public function getValue(): string { return 'From value'; }
+            public function __toString(): string { return 'From toString'; }
+            public function getId(): int { return 1; }
+        };
+
+        $this->assertSame('From value', EntityHelper::getEntityLabel($entity));
+    }
+
+    #[PHPUnit\Test]
+    public function usesPublicValuePropertyWhenNoGetter(): void
+    {
+        $entity = new class {
+            public string $value = 'Prop value';
+        };
+
+        $this->assertSame('Prop value', EntityHelper::getEntityLabel($entity));
+    }
+
+    #[PHPUnit\Test]
+    public function titleBeatsValue(): void
+    {
+        $entity = new class {
+            public function getValue(): string { return 'From value'; }
+            public function getTitle(): string { return 'From title'; }
+        };
+
+        $this->assertSame('From title', EntityHelper::getEntityLabel($entity));
+    }
+
+    // ── Custom getter ─────────────────────────────────────────────────────────
+
+    #[PHPUnit\Test]
+    public function customGetterBeatsTheWholeChain(): void
+    {
+        $entity = new class {
+            public function getDisplayName(): string { return 'Custom'; }
+            public function getLabel(): string { return 'From label'; }
+        };
+
+        $this->assertSame('Custom', EntityHelper::getEntityLabel($entity, 'getDisplayName'));
+    }
+
+    #[PHPUnit\Test]
+    public function missingOrEmptyCustomGetterFallsThroughToTheChain(): void
+    {
+        $entity = new class {
+            public function getBlank(): string { return ''; }
+            public function getLabel(): string { return 'From label'; }
+        };
+
+        $this->assertSame('From label', EntityHelper::getEntityLabel($entity, 'getDoesNotExist'));
+        $this->assertSame('From label', EntityHelper::getEntityLabel($entity, 'getBlank'));
     }
 
     // ── __toString() fallback ─────────────────────────────────────────────────
+
+    #[PHPUnit\Test]
+    public function emptyOrThrowingToStringFallsThroughToId(): void
+    {
+        $empty = new class {
+            public function __toString(): string { return ''; }
+            public function getId(): int { return 9; }
+        };
+        $throwing = new class {
+            public function __toString(): string { throw new \RuntimeException('boom'); }
+            public function getId(): int { return 3; }
+        };
+
+        $this->assertSame('#9', EntityHelper::getEntityLabel($empty));
+        $this->assertSame('#3', EntityHelper::getEntityLabel($throwing));
+    }
 
     #[PHPUnit\Test]
     public function fallsBackToToStringWhenNoLabelGettersOrProperties(): void
@@ -196,13 +307,11 @@ final class EntityHelperTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function getIdWithNonScalarValueYieldsBareHash(): void
+    public function nullIdFallsThroughToShortClassName(): void
     {
-        $entity = new class {
-            public function getId(): ?int { return null; } // @phpstan-ignore return.unusedType
-        };
+        $entity = new EntityHelperUnsavedFixture();
 
-        $this->assertSame('#', EntityHelper::getEntityLabel($entity));
+        $this->assertSame('EntityHelperUnsavedFixture', EntityHelper::getEntityLabel($entity));
     }
 
     #[PHPUnit\Test]
@@ -237,3 +346,12 @@ final class EntityHelperTest extends TestCase
 
 /** Named (non-anonymous) fixture so getShortName() is predictable. */
 final class EntityHelperBareFixture {}
+
+/** Unsaved entity: getId() is null until Doctrine assigns it. */
+final class EntityHelperUnsavedFixture
+{
+    public function getId(): ?int // @phpstan-ignore return.unusedType
+    {
+        return null;
+    }
+}
