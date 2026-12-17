@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
+use Kachnitel\AdminBundle\Utils\Text;
 use Symfony\Component\Routing\RouterInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -46,7 +47,7 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
         }
 
         $shortName  = (new \ReflectionClass($entityClass))->getShortName();
-        $entitySlug = $this->toEntitySlug($shortName);
+        $entitySlug = Text::slugify($shortName);
         $entityId   = method_exists($relatedEntity, 'getId') ? $relatedEntity->getId() : null;
 
         return $this->tryShowUrl($entityClass, $shortName, $entitySlug, $entityId, $checkAccess)
@@ -77,7 +78,7 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
         }
 
         return $this->router->generate($route, [
-            'entitySlug'                        => $this->toEntitySlug($targetShortName),
+            'entitySlug'                        => Text::slugify($targetShortName),
             CollectionScopeParameter::QUERY_KEY => CollectionScopeParameter::encode(
                 ObjectHelper::getRealClass($entity),
                 $ownerId,
@@ -172,10 +173,5 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
         }
 
         return $this->router->generate($indexRoute, $parameters);
-    }
-
-    private function toEntitySlug(string $shortName): string
-    {
-        return strtolower((string) preg_replace('/[A-Z]/', '-$0', lcfirst($shortName)));
     }
 }

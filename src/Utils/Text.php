@@ -16,4 +16,14 @@ class Text
 
         return ucfirst(trim(strtolower((string) preg_replace('/(?<!^)[A-Z]/', ' $0', $text))));
     }
+
+    /**
+     * Convert a PascalCase short class name into a kebab-case URL slug.
+     *
+     * Every capital letter starts a new segment, so "APIKey" becomes "a-p-i-key".
+     */
+    public static function slugify(string $shortClassName): string
+    {
+        return strtolower((string) preg_replace('/[A-Z]/', '-$0', lcfirst($shortClassName)));
+    }
 }

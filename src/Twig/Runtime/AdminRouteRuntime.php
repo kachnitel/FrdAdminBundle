@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Twig\Runtime;
 use Kachnitel\AdminBundle\Attribute\AdminRoutes;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
+use Kachnitel\AdminBundle\Utils\Text;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Extension\RuntimeExtensionInterface;
@@ -188,7 +189,7 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
             if ($shortName === false) {
                 return $parameters;
             }
-            $parameters['entitySlug'] = strtolower((string) preg_replace('/[A-Z]/', '-$0', lcfirst($shortName)));
+            $parameters['entitySlug'] = Text::slugify($shortName);
         }
 
         return $parameters;

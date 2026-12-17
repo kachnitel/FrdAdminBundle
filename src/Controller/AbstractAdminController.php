@@ -9,11 +9,13 @@ use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
+use Kachnitel\AdminBundle\Utils\Text;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Design\CouplingBetweenObjects;
 use PHPMD\Rule\UnusedFormalParameter;
 
 /**
@@ -25,6 +27,7 @@ use PHPMD\Rule\UnusedFormalParameter;
  * - getFormNamespace(): string (optional, defaults to 'App\Form\')
  * - getFormSuffix(): string (optional, defaults to 'FormType')
  */
+#[SuppressWarnings(CouplingBetweenObjects::class)]
 abstract class AbstractAdminController extends AbstractController
 {
     use DeleteEntityTrait;
@@ -157,7 +160,7 @@ abstract class AbstractAdminController extends AbstractController
         $this->objectAuthChecker->denyAccessUnlessGranted(AdminEntityVoter::ADMIN_DELETE, $entity);
 
         // Convert class name to entitySlug format (PascalCase -> kebab-case)
-        $entitySlug = strtolower((string) preg_replace('/[A-Z]/', '-$0', lcfirst($class)));
+        $entitySlug = Text::slugify($class);
 
         return $this->doDelete(
             $request,
@@ -219,7 +222,7 @@ abstract class AbstractAdminController extends AbstractController
     protected function getBreadcrumbs(string $class, ?object $entity = null): array
     {
         // Convert class name to entitySlug format (PascalCase -> kebab-case)
-        $entitySlug = strtolower((string) preg_replace('/[A-Z]/', '-$0', lcfirst($class)));
+        $entitySlug = Text::slugify($class);
 
         $breadcrumbs = [[
             'url' => $this->generateUrl($this->getRoutePrefix() . '_index', ['entitySlug' => $entitySlug]),
