@@ -13,7 +13,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Extension\Core\Type\ColorType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
@@ -21,7 +20,7 @@ use Symfony\Component\Form\Extension\Core\Type\UrlType;
 /**
  * Proves that OverrideTypeGuesserPass is wired correctly in the compiled container:
  * DoctrineFormTypeMapper receives the full guesser chain (validator + naming
- * convention), so password/email/tel/url/color field names produce the right
+ * convention), so email/tel/url/color field names produce the right
  * Symfony form types without any developer configuration.
  *
  * Uses a real DoctrineFormTypeMapper from the test container with mocked
@@ -53,36 +52,6 @@ final class TypeGuessingIntegrationTest extends KernelTestCase
     }
 
     // ── Naming-convention guessing (ConventionalFieldTypeGuesser) ─────────────
-
-    // #[Test]
-    // #[DataProvider('passwordFieldNamesProvider')]
-    // public function passwordNamedFieldProducesPasswordType(string $fieldName): void
-    // {
-    //     $config = $this->mapper->getFieldConfig(
-    //         $this->makeStringMetadata($fieldName),
-    //         $fieldName,
-    //     );
-
-    //     $this->assertNotNull($config);
-    //     $this->assertSame(
-    //         PasswordType::class,
-    //         $config['type'],
-    //         "Field name '$fieldName' should produce PasswordType via naming-convention guessing."
-    //     );
-    // }
-
-    // /**
-    //  * @return array<string, array{0: string}>
-    //  */
-    // public static function passwordFieldNamesProvider(): array
-    // {
-    //     return [
-    //         'exact'         => ['password'],
-    //         'plainPassword' => ['plainPassword'],
-    //         'currentPassword' => ['currentPassword'],
-    //         'newPassword'   => ['newPassword'],
-    //     ];
-    // }
 
     #[PHPUnit\Test]
     #[PHPUnit\DataProvider('emailFieldNamesProvider')]
@@ -223,10 +192,6 @@ final class TypeGuessingIntegrationTest extends KernelTestCase
  */
 class TypeGuessingFixtureEntity
 {
-    public ?string $password        = null;
-    public ?string $plainPassword   = null;
-    public ?string $currentPassword = null;
-    public ?string $newPassword     = null;
     public ?string $email           = null;
     public ?string $contactEmail    = null;
     public ?string $billingEmail    = null;
