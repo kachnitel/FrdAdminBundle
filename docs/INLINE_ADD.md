@@ -92,13 +92,17 @@ class Category {}
 
 ## Label Used for Auto-Select
 
-The newly created option's display label is resolved in this order:
+The newly created option's display label uses the same resolver as breadcrumbs, show/edit titles and collection items (`EntityHelper::getEntityLabel()`), in this order:
 
-1. `getLabel()`
-2. `getName()`
-3. `getTitle()`
-4. `__toString()`
-5. `#id` fallback
+1. `getLabel()` / public `$label`
+2. `getName()` / public `$name`
+3. `getTitle()` / public `$title`
+4. `getValue()` / public `$value`
+5. `__toString()`
+6. `#id` (`getId()` / public `$id`)
+7. Short class name (last resort)
+
+A candidate that is missing, empty, null, not stringable, or throws is skipped.
 
 ---
 

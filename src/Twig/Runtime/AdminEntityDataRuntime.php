@@ -151,22 +151,12 @@ class AdminEntityDataRuntime implements RuntimeExtensionInterface
     /**
      * Get a human-readable label for an entity.
      *
-     * Priority:
-     *   1. Custom key/method (if $key is provided and exists)
-     *   2. label / getLabel()
-     *   3. name / getName()
-     *   4. title / getTitle()
-     *   5. __toString() (objects only)
-     *   6. id / getId()
-     *   7. Fallback to ClassName or "Array"
+     * Thin wrapper around EntityHelper::getEntityLabel() so every call site
+     * shares one priority order. $getter, when provided, is tried first.
      */
     public function getEntityLabel(object $entity, ?string $getter = null): string
     {
-        if ($getter !== null && method_exists($entity, $getter)) {
-            return ObjectHelper::stringify($entity->$getter());
-        }
-
-        return EntityHelper::getEntityLabel($entity);
+        return EntityHelper::getEntityLabel($entity, $getter);
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────

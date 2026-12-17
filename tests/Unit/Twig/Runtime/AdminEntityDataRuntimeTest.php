@@ -231,6 +231,62 @@ final class AdminEntityDataRuntimeTest extends TestCase
         $this->assertSame('From label', $this->runtime->getEntityLabel($entity));
     }
 
+    #[Test]
+    public function getEntityLabelFallsBackToGetValueBeforeToString(): void
+    {
+        $entity = new class {
+            public function getValue(): string { return 'From value'; }
+            public function __toString(): string { return 'From toString'; }
+        };
+
+        $this->assertSame('From value', $this->runtime->getEntityLabel($entity));
+    }
+
+    #[Test]
+    public function getEntityLabelFallsThroughWhenCustomGetterIsMissingOrEmpty(): void
+    {
+        $entity = new class {
+            public function getBlank(): string { return ''; }
+            public function getName(): string { return 'From name'; }
+        };
+
+        $this->assertSame('From name', $this->runtime->getEntityLabel($entity, 'getBlank'));
+        $this->assertSame('From name', $this->runtime->getEntityLabel($entity, 'getMissing'));
+    }
+
+    #[Test]
+    public function getEntityLabelMatchesEntityHelperForEveryChainStep(): void
+    {
+        $fixtures = [
+            new class {
+                public function getLabel(): string { return 'L'; }
+                public function getName(): string { return 'N'; }
+                public function getTitle(): string { return 'T'; }
+                public function getValue(): string { return 'V'; }
+                public function __toString(): string { return 'S'; }
+                public function getId(): int { return 1; }
+            },
+            new class {
+                public function getName(): string { return 'N'; }
+                public function getValue(): string { return 'V'; }
+            },
+            new class {
+                public function getValue(): string { return 'V'; }
+                public function getId(): int { return 1; }
+            },
+            new class {
+                public function __toString(): string { return 'S'; }
+                public function getId(): int { return 1; }
+            },
+            new class { public function getId(): int { return 1; } },
+            new \stdClass(),
+        ];
+
+        foreach ($fixtures as $fixture) {
+            $this->assertSame(EntityHelper::getEntityLabel($fixture), $this->runtime->getEntityLabel($fixture));
+        }
+    }
+
     // ── getPropertyType ───────────────────────────────────────────────────────
 
     #[Test]
