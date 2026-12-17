@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Twig\Components;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Form\DynamicFormOptionsFactory;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
-use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormTypeInterface;
@@ -68,13 +68,8 @@ class AdminEntityForm extends AbstractController implements AdminFormComponentIn
     /**
      * Build the Symfony form bound to the entity.
      *
-     * When formTypeClass is DynamicEntityFormType, the required `entity_class` option
-     * is added automatically — the caller does not need to supply it. `is_root: true`
-     * is passed explicitly so that DynamicEntityFormType includes collection associations
-     * (ManyToMany multi-selects and OneToMany LiveCollectionType fields).
-     *
-     * CSRF protection is disabled at the form level — LiveComponent handles
-     * its own request-level CSRF separately.
+     * Options come from DynamicFormOptionsFactory: for DynamicEntityFormType the
+     * required `entity_class` and `is_root: true` are added automatically.
      *
     * @return FormInterface<TData>
      */
@@ -90,24 +85,7 @@ class AdminEntityForm extends AbstractController implements AdminFormComponentIn
         /** @var class-string<FormTypeInterface<object>> $formTypeClass */
         $formTypeClass = $this->formTypeClass;
 
-        $options = ['csrf_protection' => false];
-
-        if ($formTypeClass === DynamicEntityFormType::class) {
-            $options['entity_class'] = $entityClassName;
-            // data_class must be passed explicitly — DynamicEntityFormType cannot derive
-            // it from entity_class via a lazy closure because Symfony validates data_class
-            // against allowedTypes(['null', 'string']) before OptionsResolver fires closures.
-            $options['data_class'] = $entityClassName;
-            // is_root: true ensures collection associations (ManyToMany, OneToMany) are
-            // included at the top level. Child forms created by LiveCollectionType receive
-            // is_root: false via entry_options, preventing infinite recursion in
-            // bidirectional relationships.
-            $options['is_root'] = true;
-            // entity_instance: pass the actual entity so expressions in #[AdminColumn(editable: ...)]
-            // can be evaluated during form building. For existing entities, this is the loaded instance.
-            // For new entities, this is a fresh instance. Enables expression-based editability rules.
-            $options['entity_instance'] = $entity;
-        }
+        $options = DynamicFormOptionsFactory::buildOptions($formTypeClass, $entityClassName, $entity);
 
         /** @var FormInterface<TData> */
         return $this->createForm($formTypeClass, $entity, $options);

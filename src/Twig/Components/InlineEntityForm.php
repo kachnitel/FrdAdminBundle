@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Twig\Components;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Form\DynamicFormOptionsFactory;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
-use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -142,13 +142,7 @@ class InlineEntityForm extends AbstractController implements ObjectAuthorizedFor
         /** @var class-string<FormTypeInterface<object>> $formTypeClass */
         $formTypeClass = $this->formTypeClass;
 
-        $options = ['csrf_protection' => false];
-
-        if ($formTypeClass === DynamicEntityFormType::class) {
-            $options['entity_class'] = $entityClass;
-            $options['data_class']   = $entityClass;
-            $options['is_root']      = true;
-        }
+        $options = DynamicFormOptionsFactory::buildOptions($formTypeClass, $entityClass);
 
         // Derive a unique, stable form name from the entity FQCN so that two
         // forms for the same entity type (page form + inline dialog) never share
