@@ -17,7 +17,7 @@ use Symfony\Component\Form\FormTypeGuesserChain;
  * Verifies that OverrideTypeGuesserPass correctly wires a FormTypeGuesserChain
  * (combining Symfony's validator guesser with ConventionalFieldTypeGuesser) into
  * DoctrineFormTypeMapper's $typeGuesser argument, so that naming-convention type
- * guessing (password → PasswordType, email → EmailType, …) is active for all
+ * guessing (email → EmailType, phone → TelType, …) is active for all
  * admin-bundle users by default — without any extra configuration.
  *
  * Uses a real ContainerBuilder (not a mock) — the standard Symfony approach for
@@ -98,7 +98,7 @@ final class OverrideTypeGuesserPassTest extends TestCase
         $this->assertContains(
             ConventionalFieldTypeGuesser::class,
             $guesserIds,
-            'The chain must include the naming-convention guesser (password/email/tel/…).'
+            'The chain must include the naming-convention guesser (email/tel/url/color).'
         );
     }
 

@@ -69,7 +69,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
 
     // ── Priority 2: registered FormType ───────────────────────────────────────
 
-    public function testFormTypeWinsOverAutoForm(): void
+    public function testRegisteredFormTypeUsesEntityFormComponent(): void
     {
         $this->entityDiscovery->method('resolveEntityClass')
             ->willReturn(CtrlFixtureInlineEdit::class);
@@ -82,37 +82,7 @@ final class GenericAdminControllerFormComponentTest extends TestCase
         $this->assertSame('K:Admin:EntityForm', $component);
     }
 
-    // ── Priority 3: auto-form via enableInlineEdit ────────────────────────────
-
-    // public function testAutoFormUsedWhenNoFormTypeButEnableInlineEditTrue(): void
-    // {
-    //     $this->entityDiscovery->method('resolveEntityClass')
-    //         ->willReturn(CtrlFixtureInlineEdit::class);
-    //     $this->entityDiscovery->method('getAdminAttribute')
-    //         ->willReturn(new Admin(enableInlineEdit: true));
-    //     $this->resolver->method('resolve')->willReturn(false);
-
-    //     $component = $this->callGetFormComponentName('CtrlFixtureInlineEdit');
-
-    //     $this->assertSame('K:Admin:AutoEntityForm', $component);
-    // }
-
-    // ── Priority 3: auto-form via per-column editable:true ───────────────────
-
-    // public function testAutoFormUsedWhenNoFormTypeButEditableColumn(): void
-    // {
-    //     $this->entityDiscovery->method('resolveEntityClass')
-    //         ->willReturn(CtrlFixtureEditableCol::class);
-    //     $this->entityDiscovery->method('getAdminAttribute')
-    //         ->willReturn(new Admin());
-    //     $this->resolver->method('resolve')->willReturn(false);
-
-    //     $component = $this->callGetFormComponentName('CtrlFixtureEditableCol');
-
-        // $this->assertSame('K:Admin:AutoEntityForm', $component);
-    // }
-
-    // ── Priority 4: DynamicEntityFormType / fallback → still EntityForm component ──
+    // ── DynamicEntityFormType fallback → still EntityForm component ───────────
 
     public function testFallsBackToEntityFormWhenNoFormTypeAndNoEditableFields(): void
     {
@@ -128,9 +98,9 @@ final class GenericAdminControllerFormComponentTest extends TestCase
         $this->assertSame('K:Admin:EntityForm', $component);
     }
 
-    // ── editable:false does not trigger auto-form ─────────────────────────────
+    // ── editable:false columns ────────────────────────────────────────────────
 
-    public function testEditableFalseDoesNotTriggerAutoForm(): void
+    public function testEditableFalseColumnStillUsesEntityFormComponent(): void
     {
         $this->entityDiscovery->method('resolveEntityClass')
             ->willReturn(CtrlFixtureEditableFalse::class);
@@ -255,13 +225,6 @@ class CtrlFixtureWithFormComponent {}
 #[Admin(label: 'Inline Edit', enableInlineEdit: true)]
 class CtrlFixtureInlineEdit
 {
-    private string $title = '';
-}
-
-#[Admin(label: 'Editable Col')]
-class CtrlFixtureEditableCol
-{
-    #[AdminColumn(editable: true)]
     private string $title = '';
 }
 
