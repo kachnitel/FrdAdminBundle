@@ -31,8 +31,11 @@ class Admin
      * @param bool $enableInlineEdit Enable per-field inline editing in the list view.
      *   Defaults to false — opt in per entity. Individual columns can be further
      *   controlled with #[AdminColumn(editable: true|false|'expr')].
-     * @param array<string>|null $columns Explicit list of columns to display (null = auto-detect)
-     * @param array<string>|null $excludeColumns Columns to exclude from display
+     * @param array<string>|null $columns Explicit list of columns for the list and show views
+     *   (null = auto-detect). Does not affect forms.
+     * @param array<string>|null $excludeColumns Columns to leave out when auto-detecting (ignored
+     *   by the list when $columns is set). Also left off generated forms, unless the property
+     *   has #[AdminColumn(editable: true)].
      * @param array<string>|null $filterableColumns Columns that can be filtered (null = all visible)
      * @param array<string, string|false>|null $permissions Per-action permission requirements.
      *   A role string requires that role. `false` disables the action for everyone,

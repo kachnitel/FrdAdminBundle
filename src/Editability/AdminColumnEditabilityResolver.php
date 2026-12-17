@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Editability;
 
+use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
@@ -30,13 +31,15 @@ use PHPMD\Rule\UnusedFormalParameter;
  * attribute at all must still appear on the New/Edit form. enableInlineEdit only
  * concerns the list view's pencil-icon editor and has no bearing on the form page.
  * If this resolver ever started consulting it, every entity without
- * enableInlineEdit: true would lose every field from its auto-generated form —
- * this class must never read #[Admin] at all.
+ * enableInlineEdit: true would lose every field from its auto-generated form.
+ * The only thing read from #[Admin] here is excludeColumns; columns affects the list only.
  *
  * ## Visibility vs editability
  *
- * Only #[ColumnPermission] ADMIN_SHOW can remove a field; #[AdminColumn(editable)] never does.
- * It only decides whether a visible field can be changed (see isReadOnly()):
+ * #[Admin(excludeColumns)] and a denied #[ColumnPermission] ADMIN_SHOW remove a field.
+ * #[AdminColumn(editable: true)] keeps an excluded property on the form (but never
+ * overrides the permission); no other editable value removes or restores a field.
+ * For visible fields, editable decides whether they can be changed (see isReadOnly()):
  *
  *   1. No #[AdminColumn] attribute  → editable (permissive default)
  *   2. editable: false              → read-only (rendered disabled)
@@ -91,8 +94,14 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
     #[SuppressWarnings(UnusedFormalParameter::class)]
     public function canShow(string $entityClass, string $property, ?object $entity = null): bool
     {
-        // Visibility is decided by #[ColumnPermission] ADMIN_SHOW alone. #[AdminColumn(editable)]
-        // only decides whether a visible field can be changed, see isReadOnly().
+        // #[AdminColumn(editable)] only decides whether a visible field can be changed,
+        // see isReadOnly().
+        if ($this->isExcluded($entityClass, $property)
+            && $this->getAdminColumn($entityClass, $property)?->editable !== true
+        ) {
+            return false;
+        }
+
         return $this->columnPermissions->canPerformAction($entityClass, $property, AdminEntityVoter::ADMIN_SHOW);
     }
 
@@ -156,6 +165,16 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
         }
 
         return null;
+    }
+
+    /**
+     * @param class-string $entityClass
+     */
+    private function isExcluded(string $entityClass, string $property): bool
+    {
+        $admin = $this->attributeHelper->getAttribute($entityClass, Admin::class);
+
+        return in_array($property, $admin?->getExcludeColumns() ?? [], true);
     }
 
     /**

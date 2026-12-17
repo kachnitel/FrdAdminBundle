@@ -90,6 +90,9 @@ the New and Edit buttons appear for every `#[Admin]` entity without any extra co
 | Regular Doctrine fields (string, int, float, bool, date, datetime, time, enum) | ✅ Yes |
 | `#[AdminColumn(editable: false)]` on the property | Rendered disabled; submitted values are ignored |
 | `#[AdminColumn(editable: 'expression')]` evaluating to false | Rendered disabled; submitted values are ignored |
+| `#[Admin(excludeColumns: [...])]` lists the property | ❌ Removed from the generated form |
+| Listed in `excludeColumns`, with `#[AdminColumn(editable: true)]` | ✅ Yes |
+| `#[Admin(columns: [...])]` | No effect (list only) |
 | `#[ColumnPermission]` denies `ADMIN_SHOW` | ❌ Removed from the generated form |
 | `#[ColumnPermission]` allows `ADMIN_SHOW` but denies `ADMIN_EDIT` | Rendered disabled; submitted values are ignored |
 | The primary identifier field (`id`) | ❌ Always excluded |
@@ -106,9 +109,12 @@ guide, and in this bundle's [inline-add integration notes](DYNAMIC_FORM_COLLECTI
 #### Excluding a field
 
 ```php
-#[Admin(label: 'Users', enableInlineEdit: true)]
+#[Admin(label: 'Users', enableInlineEdit: true, excludeColumns: ['password'])]
 class User
 {
+    #[ORM\Column]
+    private string $password = '';       // never on the form
+
     #[ORM\Column]
     private string $email = '';          // included
 
@@ -121,6 +127,12 @@ class User
     private string $slug = '';           // shown, but disabled
 }
 ```
+
+> **A disabled field still sends its value to the browser.** To keep a secret such as a
+> password hash out of the page, use `excludeColumns` or `#[ColumnPermission]`, not
+> `editable: false`. The bundle does not detect password columns: unprotected, one renders
+> as a text field showing the stored hash. `excludeColumns` does not affect the show page;
+> `#[ColumnPermission]` does.
 
 `#[AdminColumn(editable: ...)]` is read by `AdminColumnEditabilityResolver` — this
 bundle's implementation of dynamic-form-bundle's

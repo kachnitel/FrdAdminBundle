@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Editability;
 
+use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityResolver;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * this class — no form builder, no metadata mocking required.
  */
 #[PHPUnit\CoversClass(AdminColumnEditabilityResolver::class)]
+#[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminColumn::class)]
 #[PHPUnit\UsesClass(AdminColumnEditableEvaluator::class)]
 #[PHPUnit\UsesClass(AttributeHelper::class)]
@@ -273,6 +275,43 @@ final class AdminColumnEditabilityResolverTest extends TestCase
 
         $this->assertFalse($this->resolver->isExplicitOverride(ResolverTestEntity::class, 'status'));
     }
+
+    // ── #[Admin(excludeColumns)] ───────────────────────────────────────────────
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('exclude-columns')]
+    public function canShowRemovesAnExcludedColumn(): void
+    {
+        $this->assertFalse($this->resolver->canShow(ResolverExcludedColumnEntity::class, 'secret'));
+        $this->assertTrue($this->resolver->canShow(ResolverExcludedColumnEntity::class, 'name'));
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('exclude-columns')]
+    public function editableTrueKeepsAnExcludedColumnOnTheForm(): void
+    {
+        $this->assertTrue($this->resolver->canShow(ResolverExcludedColumnEntity::class, 'forced'));
+        $this->assertTrue($this->resolver->isExplicitOverride(ResolverExcludedColumnEntity::class, 'forced'));
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('exclude-columns')]
+    public function expressionDoesNotBringBackAnExcludedColumn(): void
+    {
+        $this->assertFalse($this->resolver->canShow(
+            ResolverExcludedColumnEntity::class,
+            'conditional',
+            new ResolverExcludedColumnEntity(),
+        ));
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('exclude-columns')]
+    public function columnsDoesNotAffectTheForm(): void
+    {
+        $this->assertTrue($this->resolver->canShow(ResolverListColumnsEntity::class, 'unlisted'));
+        $this->assertFalse($this->resolver->canShow(ResolverListColumnsEntity::class, 'secret'));
+    }
 }
 
 // ── Fixture ────────────────────────────────────────────────────────────────────
@@ -297,3 +336,27 @@ class ResolverTestEntity
 }
 
 class ResolverTestCondition {}
+
+#[Admin(excludeColumns: ['secret', 'forced', 'conditional'])]
+class ResolverExcludedColumnEntity
+{
+    public string $name = '';
+
+    public string $secret = '';
+
+    #[AdminColumn(editable: true)]
+    public string $forced = '';
+
+    #[AdminColumn(editable: 'entity.enabled')]
+    public string $conditional = '';
+}
+
+#[Admin(columns: ['name'], excludeColumns: ['secret'])]
+class ResolverListColumnsEntity
+{
+    public string $name = '';
+
+    public string $unlisted = '';
+
+    public string $secret = '';
+}
