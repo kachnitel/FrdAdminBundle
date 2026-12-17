@@ -24,6 +24,7 @@ final class EntityListQueryServiceTest extends TestCase
     private EntityListQueryService $service;
     private MockObject&EntityManagerInterface $em;
     private MockObject&QueryBuilder $qb;
+    private EntityListQueryServiceTestRepository $repository;
 
     /** @var list<array{string, string}> */
     private array $orderByCalls = [];
@@ -35,14 +36,16 @@ final class EntityListQueryServiceTest extends TestCase
     protected function setUp(): void
     {
         $this->em = $this->createMock(EntityManagerInterface::class);
-        $repository = $this->createMock(EntityRepository::class);
         $this->qb = $this->createMock(QueryBuilder::class);
         $expr = new Expr();
-        $classMetadata = $this->createMock(ClassMetadata::class);
+        $classMetadata = $this->getMockBuilder(ClassMetadata::class)
+            ->setConstructorArgs(['App\\Entity\\Product'])
+            ->onlyMethods(['getFieldNames', 'hasField', 'getTypeOfField'])
+            ->getMock();
+        $this->repository = new EntityListQueryServiceTestRepository($this->em, $classMetadata, $this->qb);
 
-        $this->em->method('getRepository')->willReturn($repository);
+        $this->em->method('getRepository')->willReturn($this->repository);
         $this->em->method('getClassMetadata')->willReturn($classMetadata);
-        $repository->method('createQueryBuilder')->willReturn($this->qb);
 
         $this->orderByCalls = [];
         $this->andWhereCalls = [];
@@ -186,9 +189,8 @@ final class EntityListQueryServiceTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function buildQueryWithCustomRepositoryMethodFallsBackToCreateQueryBuilder(): void
+    public function buildQueryWithCustomRepositoryMethodUsesRepositoryQueryBuilder(): void
     {
-        // Mock repository doesn't have 'findActive' method, so it falls back
         $this->service->buildQuery(
             'App\\Entity\\Product',
             'findActive',
@@ -200,6 +202,7 @@ final class EntityListQueryServiceTest extends TestCase
         );
 
         $this->assertSame([['e.id', 'ASC']], $this->orderByCalls);
+        $this->assertSame(['findActive'], $this->repository->repositoryMethodCalls);
     }
 
     #[PHPUnit\Test]
@@ -320,6 +323,7 @@ final class EntityListQueryServiceTest extends TestCase
 
         $this->assertSame([['e.createdAt', 'DESC']], $this->orderByCalls);
         $this->assertNotEmpty($this->andWhereCalls);
+        $this->assertSame(['findPublished'], $this->repository->repositoryMethodCalls);
     }
 
     #[PHPUnit\Test]
@@ -695,5 +699,38 @@ final class EntityListQueryServiceTest extends TestCase
         // Verify LIKE is present but not exact ID match
         $this->assertStringContainsString('LOWER(rel_category.name) LIKE', $dql);
         $this->assertStringNotContainsString('rel_category.id =', $dql);
+    }
+}
+
+final class EntityListQueryServiceTestRepository extends EntityRepository
+{
+    /** @var list<string> */
+    public array $repositoryMethodCalls = [];
+
+    public function __construct(
+        EntityManagerInterface $em,
+        ClassMetadata $class,
+        private readonly QueryBuilder $queryBuilder,
+    ) {
+        parent::__construct($em, $class);
+    }
+
+    public function createQueryBuilder(string $alias, ?string $indexBy = null): QueryBuilder
+    {
+        return $this->queryBuilder;
+    }
+
+    public function findActive(): QueryBuilder
+    {
+        $this->repositoryMethodCalls[] = __FUNCTION__;
+
+        return $this->queryBuilder;
+    }
+
+    public function findPublished(): QueryBuilder
+    {
+        $this->repositoryMethodCalls[] = __FUNCTION__;
+
+        return $this->queryBuilder;
     }
 }

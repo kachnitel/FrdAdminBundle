@@ -222,6 +222,21 @@ two parameters to stay signature-compatible.
 
 ---
 
+### `repositoryMethod` is applied again and fails closed (0.18 -> 0.y)
+
+Since 0.2.0, `EntityList::$repositoryMethod` was silently ignored: lists used the default
+`createQueryBuilder('e')`, so a method meant to restrict rows had no effect. It is applied again.
+
+It also no longer falls back silently:
+
+- A `repositoryMethod` that does not exist on the entity's repository throws a `LogicException`.
+- A `repositoryMethod` on a non-Doctrine data source throws a `LogicException`.
+
+**Action:** If you pass `repositoryMethod`, confirm the method exists and returns a `QueryBuilder` with
+root alias `e`. Lists that were unintentionally showing every row will now show the restricted set.
+
+---
+
 ## No Action Needed
 
 The following are **not** breaking changes, just clarifications:

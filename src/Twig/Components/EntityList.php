@@ -457,6 +457,16 @@ class EntityList
             $dataSource->setScopeCondition($scope[0] ?? null, $scope[1] ?? []);
         }
 
+        $repositoryMethod = $this->repositoryMethod !== null && $this->repositoryMethod !== ''
+            ? $this->repositoryMethod
+            : null;
+        if ($repositoryMethod !== null && !$dataSource instanceof DoctrineDataSource) {
+            throw new \LogicException('repositoryMethod requires a Doctrine data source.');
+        }
+        if ($dataSource instanceof DoctrineDataSource) {
+            $dataSource->setRepositoryMethod($repositoryMethod);
+        }
+
         $this->cache['queryResult'] = $dataSource->query(
             search: $this->search,
             filters: $this->columnFilters,
