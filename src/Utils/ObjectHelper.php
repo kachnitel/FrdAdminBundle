@@ -9,11 +9,13 @@ use Doctrine\Persistence\Proxy;
 class ObjectHelper
 {
     /**
-     * Get the class name of an object without the namespace.
+     * Get the class name of an object or class-string without the namespace.
+     *
+     * @param object|class-string $objectOrClass
      */
-    public static function getClassName(object $object): string
+    public static function getClassName(object|string $objectOrClass): string
     {
-        return (new \ReflectionClass($object))->getShortName();
+        return (new \ReflectionClass($objectOrClass))->getShortName();
     }
 
     /**

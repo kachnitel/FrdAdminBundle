@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\DataSourceContracts\ColumnMetadata;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Kachnitel\DataSourceContracts\PaginatedResult;
@@ -325,12 +326,7 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
 
     public function getShortName(): string
     {
-        if ($this->shortName === null) {
-            $parts            = explode('\\', $this->entityClass);
-            $this->shortName  = end($parts);
-        }
-
-        return $this->shortName;
+        return $this->shortName ??= ObjectHelper::getClassName($this->entityClass);
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────
