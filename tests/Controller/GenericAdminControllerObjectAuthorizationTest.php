@@ -17,6 +17,8 @@ use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
+use Kachnitel\AdminBundle\Utils\Text;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
@@ -44,6 +46,9 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 #[PHPUnit\CoversClass(GenericAdminController::class)]
 #[PHPUnit\UsesClass(ArchiveConfig::class)]
 #[PHPUnit\UsesClass(EntityHelper::class)]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'stringify')]
+#[PHPUnit\UsesMethod(Text::class, 'slugify')]
 #[PHPUnit\Group('controller')]
 #[PHPUnit\Group('object-authorization')]
 final class GenericAdminControllerObjectAuthorizationTest extends TestCase

@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Utils;
 
 use Kachnitel\AdminBundle\Utils\EntityHelper;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Covers EntityHelper::getEntityLabel() and, through it, stringifyEntityValue().
+ * Covers EntityHelper::getEntityLabel() and, through it, ObjectHelper::stringify().
  *
  * Priority under test:
  *   label (getter, then public prop) -> name -> title -> __toString() -> #getId() -> #id prop -> short class name
  */
 #[PHPUnit\CoversClass(EntityHelper::class)]
+#[PHPUnit\UsesClass(ObjectHelper::class)]
 #[PHPUnit\Group('entity-helper')]
 final class EntityHelperTest extends TestCase
 {
@@ -115,7 +117,7 @@ final class EntityHelperTest extends TestCase
         $this->assertSame('Prop name', EntityHelper::getEntityLabel($entity));
     }
 
-    // ── stringifyEntityValue() behaviour via getters ──────────────────────────
+    // ── ObjectHelper::stringify() behaviour via getters ──────────────────────────
 
     #[PHPUnit\Test]
     public function scalarGetterValuesAreCastToString(): void

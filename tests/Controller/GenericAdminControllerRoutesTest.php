@@ -15,6 +15,7 @@ use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
+use Kachnitel\AdminBundle\Utils\Text;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +36,7 @@ use Twig\Loader\ArrayLoader;
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminEntityVoter::class)]
 #[PHPUnit\UsesClass(AdminTemplateResolver::class)]
+#[PHPUnit\UsesMethod(Text::class, 'slugify')]
 #[PHPUnit\Group('controller')]
 final class GenericAdminControllerRoutesTest extends TestCase
 {

@@ -163,15 +163,10 @@ class AdminEntityDataRuntime implements RuntimeExtensionInterface
     public function getEntityLabel(object $entity, ?string $getter = null): string
     {
         if ($getter !== null && method_exists($entity, $getter)) {
-            return $this->stringifyEntityValue($entity->$getter());
+            return ObjectHelper::stringify($entity->$getter());
         }
 
         return EntityHelper::getEntityLabel($entity);
-    }
-
-    private function stringifyEntityValue(mixed $value): string
-    {
-        return is_scalar($value) || $value instanceof \Stringable ? (string) $value : '';
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────

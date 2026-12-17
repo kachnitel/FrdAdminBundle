@@ -42,4 +42,12 @@ class ObjectHelper
 
         return $classOrObject;
     }
+
+    /**
+     * Cast scalars and Stringables to string; anything else becomes ''.
+     */
+    public static function stringify(mixed $value): string
+    {
+        return is_scalar($value) || $value instanceof \Stringable ? (string) $value : '';
+    }
 }

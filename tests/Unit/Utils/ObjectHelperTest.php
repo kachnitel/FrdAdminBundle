@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
 #[PHPUnit\CoversClass(ObjectHelper::class)]
+#[PHPUnit\Group('object-helper')]
 final class ObjectHelperTest extends TestCase
 {
     // ── getClassName ───────────────────────────────────────────────────────────
@@ -107,5 +108,38 @@ final class ObjectHelperTest extends TestCase
         $result = ObjectHelper::getRealClass('TestProxyForObjectHelper');
         /** @phpstan-ignore method.impossibleType */
         $this->assertSame('TestProxyParentForObjectHelper', $result);
+    }
+
+    // ── stringify ──────────────────────────────────────────────────────────────
+
+    #[PHPUnit\Test]
+    #[PHPUnit\DataProvider('stringifyProvider')]
+    public function stringifyCoercesScalarsAndStringablesAndEmptiesTheRest(mixed $value, string $expected): void
+    {
+        $this->assertSame($expected, ObjectHelper::stringify($value));
+    }
+
+    /**
+     * @return iterable<string, array{mixed, string}>
+     */
+    public static function stringifyProvider(): iterable
+    {
+        yield 'string' => ['Widget', 'Widget'];
+        yield 'int' => [42, '42'];
+        yield 'float' => [1.5, '1.5'];
+        yield 'true' => [true, '1'];
+        yield 'false' => [false, ''];
+        yield 'stringable' => [
+            new class implements \Stringable {
+                public function __toString(): string
+                {
+                    return 'from __toString';
+                }
+            },
+            'from __toString',
+        ];
+        yield 'non-stringable object' => [new \stdClass(), ''];
+        yield 'array' => [['a'], ''];
+        yield 'null' => [null, ''];
     }
 }

@@ -26,11 +26,11 @@ class EntityHelper
             $method = 'get' . ucfirst($prop);
 
             if (method_exists($entity, $method)) {
-                return self::stringifyEntityValue($entity->$method());
+                return ObjectHelper::stringify($entity->$method());
             }
 
             if (isset($entity->$prop)) {
-                return self::stringifyEntityValue($entity->$prop);
+                return ObjectHelper::stringify($entity->$prop);
             }
         }
 
@@ -40,18 +40,13 @@ class EntityHelper
 
         // Fallbacks
         if (method_exists($entity, 'getId')) {
-            return '#' . self::stringifyEntityValue($entity->getId());
+            return '#' . ObjectHelper::stringify($entity->getId());
         }
 
         if (isset($entity->id)) {
-            return '#' . self::stringifyEntityValue($entity->id);
+            return '#' . ObjectHelper::stringify($entity->id);
         }
 
         return (new \ReflectionClass($entity))->getShortName();
-    }
-
-    private static function stringifyEntityValue(mixed $value): string
-    {
-        return is_scalar($value) || $value instanceof \Stringable ? (string) $value : '';
     }
 }

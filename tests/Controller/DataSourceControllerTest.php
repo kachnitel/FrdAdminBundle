@@ -11,6 +11,7 @@ use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
+use Kachnitel\AdminBundle\Utils\Text;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\Stub;
@@ -41,6 +42,7 @@ use Twig\Loader\ArrayLoader;
 #[PHPUnit\CoversClass(DataSourceController::class)]
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminTemplateResolver::class)]
+#[PHPUnit\UsesMethod(Text::class, 'slugify')]
 #[PHPUnit\Group('controller')]
 #[PHPUnit\Group('datasource-controller')]
 final class DataSourceControllerTest extends TestCase
