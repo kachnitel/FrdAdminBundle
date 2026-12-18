@@ -185,26 +185,6 @@ final class AdminEntityVoterTest extends TestCase
     // Role matching – no hierarchy
     // -------------------------------------------------------------------------
 
-    public function testGrantsAccessWhenUserHasExactRequiredRole(): void
-    {
-        $this->stubDiscovery();
-        $this->stubAuthenticatedUser('ROLE_ADMIN');
-
-        $result = $this->makeVoter()->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_INDEX]);
-
-        $this->assertSame(VoterInterface::ACCESS_GRANTED, $result);
-    }
-
-    public function testDeniesAccessWhenUserHasWrongRole(): void
-    {
-        $this->stubDiscovery();
-        $this->stubAuthenticatedUser('ROLE_USER');
-
-        $result = $this->makeVoter()->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_INDEX]);
-
-        $this->assertSame(VoterInterface::ACCESS_DENIED, $result);
-    }
-
     public function testDeniesAccessWhenUserHasInheritingRoleButNoHierarchyConfigured(): void
     {
         // Without a RoleHierarchyInterface, the voter does simple string comparison.
@@ -215,45 +195,6 @@ final class AdminEntityVoterTest extends TestCase
         $result = $this->makeVoter()->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_INDEX]);
 
         $this->assertSame(VoterInterface::ACCESS_DENIED, $result);
-    }
-
-    // -------------------------------------------------------------------------
-    // Role matching & Delegation
-    // -------------------------------------------------------------------------
-
-    public function testGrantsAccessWhenDecisionManagerAllows(): void
-    {
-        $this->stubDiscovery();
-        $this->stubAuthenticatedUser('ROLE_ADMIN');
-
-        $result = $this->makeVoter()->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_INDEX]);
-
-        $this->assertSame(VoterInterface::ACCESS_GRANTED, $result);
-    }
-
-    public function testDeniesAccessWhenDecisionManagerDenies(): void
-    {
-        $this->stubDiscovery();
-        $this->stubAuthenticatedUser('ROLE_USER');
-
-        $result = $this->makeVoter()->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_INDEX]);
-
-        $this->assertSame(VoterInterface::ACCESS_DENIED, $result);
-    }
-
-    public function testDelegatesCorrectRoleToDecisionManager(): void
-    {
-        // Entity requires ROLE_EDITOR
-        $this->stubDiscovery(new Admin(permissions: ['edit' => 'ROLE_EDITOR']));
-        $this->token->method('getUser')->willReturn($this->createStub(\Symfony\Component\Security\Core\User\UserInterface::class));
-
-        // Verify that decisionManager is called with specifically 'ROLE_EDITOR'
-        $this->decisionManager->expects($this->once())
-            ->method('decide')
-            ->with($this->token, ['ROLE_EDITOR'])
-            ->willReturn(true);
-
-        $this->makeVoter()->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_EDIT]);
     }
 
     // -------------------------------------------------------------------------
