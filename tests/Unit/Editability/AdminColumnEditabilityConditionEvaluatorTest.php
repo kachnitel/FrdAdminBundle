@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Editability;
 
 use Kachnitel\AdminBundle\Editability\AdminColumnEditabilityConditionEvaluator;
+use Kachnitel\AdminBundle\RowAction\DiConditionEvaluator;
 use Kachnitel\AdminBundle\RowAction\RowActionConditionInterface;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
 #[PHPUnit\CoversClass(AdminColumnEditabilityConditionEvaluator::class)]
+#[PHPUnit\UsesMethod(DiConditionEvaluator::class, 'evaluate')]
 final class AdminColumnEditabilityConditionEvaluatorTest extends TestCase
 {
     #[PHPUnit\Test]
@@ -34,6 +36,14 @@ final class AdminColumnEditabilityConditionEvaluatorTest extends TestCase
             EditabilityConditionFixture::class => static fn (): EditabilityConditionFixture => new EditabilityConditionFixture(false),
         ]);
         $evaluator = new AdminColumnEditabilityConditionEvaluator($locator);
+
+        $this->assertFalse($evaluator->evaluate([EditabilityConditionFixture::class, 'canEdit'], new \stdClass()));
+    }
+
+    #[PHPUnit\Test]
+    public function treatsUnavailableConditionServicesAsNotEditable(): void
+    {
+        $evaluator = new AdminColumnEditabilityConditionEvaluator();
 
         $this->assertFalse($evaluator->evaluate([EditabilityConditionFixture::class, 'canEdit'], new \stdClass()));
     }

@@ -382,7 +382,7 @@ final class RowActionVisibilityCheckerTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function diTupleFailsOpenWhenContainerNotAvailable(): void
+    public function diTupleHidesActionWhenContainerNotAvailable(): void
     {
         $entity = $this->makeEntity();
         /** @var array{class-string, string} $condition */
@@ -393,10 +393,8 @@ final class RowActionVisibilityCheckerTest extends TestCase
             condition: $condition,
         );
 
-        // Checker without container
         $checker = $this->createChecker(withContainer: false);
-        // No container → fail open (show action, don't hide silently)
-        $this->assertTrue($checker->isVisible($action, $entity, 'Product'));
+        $this->assertFalse($checker->isVisible($action, $entity, 'Product'));
     }
 
     #[PHPUnit\Test]
@@ -412,6 +410,33 @@ final class RowActionVisibilityCheckerTest extends TestCase
             name: 'approve',
             label: 'Approve',
             condition: $condition,
+        );
+
+        $checker = $this->createChecker();
+        $this->assertFalse($checker->isVisible($action, $entity, 'Product'));
+    }
+
+    #[PHPUnit\Test]
+    public function diTupleHidesActionWhenServiceThrowsError(): void
+    {
+        $entity = $this->makeEntity();
+
+        $conditionService = new class () {
+            public function canApprove(object $entity): bool
+            {
+                throw new \Error('Condition failed');
+            }
+        };
+
+        $this->conditionLocator->method('has')->willReturn(true);
+        $this->conditionLocator->method('get')->willReturn($conditionService);
+
+        /** @var class-string $serviceClass */
+        $serviceClass = get_class($conditionService);
+        $action = new RowAction(
+            name: 'approve',
+            label: 'Approve',
+            condition: [$serviceClass, 'canApprove'],
         );
 
         $checker = $this->createChecker();

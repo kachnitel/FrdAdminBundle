@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Editability;
 
+use Kachnitel\AdminBundle\RowAction\DiConditionEvaluator;
 use Kachnitel\AdminBundle\RowAction\RowActionConditionInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -34,45 +35,14 @@ class AdminColumnEditabilityConditionEvaluator
      */
     public function evaluate(array $condition, object $entity): bool
     {
-        [$serviceClass, $method] = $condition;
-
-        try {
-            if ($this->conditionLocator === null || !$this->conditionLocator->has($serviceClass)) {
-                throw new \RuntimeException(sprintf(
-                    'Condition service "%s" not found. Does it implement %s?',
-                    $serviceClass,
-                    RowActionConditionInterface::class,
-                ));
-            }
-
-            $service = $this->conditionLocator->get($serviceClass);
-
-            return (bool) $service->{$method}($entity);
-        } catch (\Throwable $e) {
-            if ($this->debug) {
-                throw new \RuntimeException(
-                    sprintf(
-                        'AdminColumn editability DI condition [%s::%s] failed for entity %s: %s',
-                        $serviceClass,
-                        $method,
-                        $entity::class,
-                        $e->getMessage(),
-                    ),
-                    previous: $e,
-                );
-            }
-
-            $this->logger->warning(
-                'AdminColumn editability DI condition failed — column will not be editable.',
-                [
-                    'service'   => $serviceClass,
-                    'method'    => $method,
-                    'entity'    => $entity::class,
-                    'exception' => $e->getMessage(),
-                ],
-            );
-
-            return false;
-        }
+        return DiConditionEvaluator::evaluate(
+            $this->conditionLocator,
+            $this->debug,
+            $this->logger,
+            $condition,
+            $entity,
+            'AdminColumn editability',
+            'column will not be editable',
+        );
     }
 }

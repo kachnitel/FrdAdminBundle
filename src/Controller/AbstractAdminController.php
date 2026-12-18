@@ -87,13 +87,7 @@ abstract class AbstractAdminController extends AbstractController
      */
     protected function doShow(string $class, int $id): Response
     {
-        $this->validateSupportedEntity($class);
-        $repository = $this->getRepository($class);
-        $entity = $repository->find($id);
-
-        if (!$entity) {
-            throw $this->createNotFoundException('No ' . $class . ' found for id ' . $id);
-        }
+        $entity = $this->findEntityOr404($class, $id);
 
         $this->objectAuthChecker->denyAccessUnlessGranted(AdminEntityVoter::ADMIN_SHOW, $entity);
 
@@ -113,12 +107,7 @@ abstract class AbstractAdminController extends AbstractController
      */
     protected function doEdit(string $class, int $id): Response
     {
-        $this->validateSupportedEntity($class);
-
-        $entity = $this->getRepository($class)->find($id);
-        if (!$entity) {
-            throw $this->createNotFoundException('No ' . $class . ' found for id ' . $id);
-        }
+        $entity = $this->findEntityOr404($class, $id);
 
         $this->objectAuthChecker->denyAccessUnlessGranted(AdminEntityVoter::ADMIN_EDIT, $entity);
 
@@ -137,13 +126,7 @@ abstract class AbstractAdminController extends AbstractController
      */
     protected function doDeleteEntity(string $class, int $id, Request $request): Response
     {
-        $this->validateSupportedEntity($class);
-        $repository = $this->getRepository($class);
-        $entity = $repository->find($id);
-
-        if (!$entity) {
-            throw $this->createNotFoundException('No ' . $class . ' found for id ' . $id);
-        }
+        $entity = $this->findEntityOr404($class, $id);
 
         // Validated here, before object-level authorization, so a request
         // with an invalid CSRF token always yields the same
@@ -185,6 +168,18 @@ abstract class AbstractAdminController extends AbstractController
         /** @var \Doctrine\ORM\EntityRepository<object> $repository */
         $repository = $this->em->getRepository($className);
         return $repository;
+    }
+
+    private function findEntityOr404(string $class, int $id): object
+    {
+        $this->validateSupportedEntity($class);
+        $entity = $this->getRepository($class)->find($id);
+
+        if ($entity === null) {
+            throw $this->createNotFoundException('No ' . $class . ' found for id ' . $id);
+        }
+
+        return $entity;
     }
 
     /**
