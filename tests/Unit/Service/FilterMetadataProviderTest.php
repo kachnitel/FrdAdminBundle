@@ -412,7 +412,8 @@ final class FilterMetadataProviderTest extends TestCase
     public function testRelationFilterAutoDetectsSearchFieldsByDisplayPriority(): void
     {
         // For entities not in DEFAULT_SEARCH_FIELDS, should auto-detect
-        // based on display field priority: name → label → title → id
+        // based on the shared label order (EntityHelper::LABEL_PROPERTIES):
+        // label → name → title → value → id
 
         $em = $this->createMock(EntityManagerInterface::class);
         $mainEntityMetadata = $this->createMock(ClassMetadata::class);
@@ -453,6 +454,55 @@ final class FilterMetadataProviderTest extends TestCase
         /** @var list<string> $searchFields */
         $this->assertContains('label', $searchFields);
         $this->assertCount(1, $searchFields);
+    }
+
+    /**
+     * @param list<string> $targetFields
+     * @return list<string>
+     */
+    private function autoDetectedSearchFieldsFor(array $targetFields): array
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $mainEntityMetadata = $this->createMock(ClassMetadata::class);
+        $targetMetadata = $this->createMock(ClassMetadata::class);
+
+        $em->method('getClassMetadata')->willReturnCallback(
+            fn (string $class) => $class === TestEntity::class ? $mainEntityMetadata : $targetMetadata
+        );
+
+        $mainEntityMetadata->method('getFieldNames')->willReturn([]);
+        $mainEntityMetadata->method('getAssociationNames')->willReturn(['relatedEntity']);
+        $mainEntityMetadata->method('isCollectionValuedAssociation')->willReturn(false);
+        $mainEntityMetadata->method('hasAssociation')->willReturnCallback(
+            fn (string $name): bool => $name === 'relatedEntity'
+        );
+        $mainEntityMetadata->method('getAssociationTargetClass')->willReturn(LabelEntity::class);
+        $targetMetadata->method('hasField')->willReturnCallback(
+            fn (string $field): bool => in_array($field, $targetFields, true)
+        );
+
+        $filters = (new FilterMetadataProvider($em))->getFilters(TestEntity::class);
+
+        /** @var list<string> $searchFields */
+        $searchFields = $filters['relatedEntity']['searchFields'];
+
+        return $searchFields;
+    }
+
+    public function testRelationFilterSearchesLabelBeforeName(): void
+    {
+        // Same order EntityHelper::getEntityLabel() displays: you search what you see.
+        $this->assertSame(['label'], $this->autoDetectedSearchFieldsFor(['id', 'name', 'label', 'title']));
+    }
+
+    public function testRelationFilterAutoDetectsValueField(): void
+    {
+        $this->assertSame(['value'], $this->autoDetectedSearchFieldsFor(['id', 'value', 'code']));
+    }
+
+    public function testRelationFilterPrefersTitleOverValue(): void
+    {
+        $this->assertSame(['title'], $this->autoDetectedSearchFieldsFor(['id', 'value', 'title']));
     }
 
     public function testRelationFilterAutoDetectsTitleWhenNoNameOrLabel(): void
