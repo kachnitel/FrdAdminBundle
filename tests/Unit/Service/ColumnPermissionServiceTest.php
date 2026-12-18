@@ -64,12 +64,13 @@ final class ColumnPermissionServiceTest extends TestCase
         $this->assertSame('ROLE_HR_EDIT', $salaryPermissions[AdminEntityVoter::ADMIN_EDIT]);
     }
 
-    public function testCanPerformActionReturnsTrueWhenGranted(): void
+    #[PHPUnit\DataProvider('grantedOrDeniedProvider')]
+    public function testCanPerformActionReflectsAuthorizationChecker(bool $granted): void
     {
         $this->authorizationChecker
             ->expects($this->once())->method('isGranted')
             ->with('ROLE_HR')
-            ->willReturn(true);
+            ->willReturn($granted);
 
         $result = $this->service->canPerformAction(
             TestEntityWithPermissions::class,
@@ -77,23 +78,14 @@ final class ColumnPermissionServiceTest extends TestCase
             AdminEntityVoter::ADMIN_SHOW
         );
 
-        $this->assertTrue($result);
+        $this->assertSame($granted, $result);
     }
 
-    public function testCanPerformActionReturnsFalseWhenDenied(): void
+    /** @return \Iterator<string, array{bool}> */
+    public static function grantedOrDeniedProvider(): \Iterator
     {
-        $this->authorizationChecker
-            ->expects($this->once())->method('isGranted')
-            ->with('ROLE_HR')
-            ->willReturn(false);
-
-        $result = $this->service->canPerformAction(
-            TestEntityWithPermissions::class,
-            'salary',
-            AdminEntityVoter::ADMIN_SHOW
-        );
-
-        $this->assertFalse($result);
+        yield 'granted' => [true];
+        yield 'denied' => [false];
     }
 
     public function testCanPerformActionReturnsTrueForUnrestrictedColumn(): void
@@ -257,32 +249,24 @@ final class ColumnPermissionServiceTest extends TestCase
             ->willReturnCallback(static fn (mixed $role): bool => \in_array($role, $roles, true));
     }
 
-    public function testCanShowAndEditRequiresBothActions(): void
+    /**
+     * @param list<string> $grantedRoles
+     */
+    #[PHPUnit\DataProvider('canShowAndEditProvider')]
+    public function testCanShowAndEdit(array $grantedRoles, string $column, bool $expected): void
     {
-        $this->grantRoles(['ROLE_HR', 'ROLE_HR_EDIT']);
+        $this->grantRoles($grantedRoles);
 
-        $this->assertTrue($this->service->canShowAndEdit(TestEntityWithPermissions::class, 'salary'));
+        $this->assertSame($expected, $this->service->canShowAndEdit(TestEntityWithPermissions::class, $column));
     }
 
-    public function testCanShowAndEditIsFalseWhenOnlyShowIsGranted(): void
+    /** @return \Iterator<string, array{list<string>, string, bool}> */
+    public static function canShowAndEditProvider(): \Iterator
     {
-        $this->grantRoles(['ROLE_HR']);
-
-        $this->assertFalse($this->service->canShowAndEdit(TestEntityWithPermissions::class, 'salary'));
-    }
-
-    public function testCanShowAndEditIsFalseWhenOnlyEditIsGranted(): void
-    {
-        $this->grantRoles(['ROLE_HR_EDIT']);
-
-        $this->assertFalse($this->service->canShowAndEdit(TestEntityWithPermissions::class, 'salary'));
-    }
-
-    public function testCanShowAndEditIsTrueForAnUnrestrictedColumn(): void
-    {
-        $this->grantRoles([]);
-
-        $this->assertTrue($this->service->canShowAndEdit(TestEntityWithPermissions::class, 'name'));
+        yield 'both show and edit granted' => [['ROLE_HR', 'ROLE_HR_EDIT'], 'salary', true];
+        yield 'only show granted' => [['ROLE_HR'], 'salary', false];
+        yield 'only edit granted' => [['ROLE_HR_EDIT'], 'salary', false];
+        yield 'unrestricted column' => [[], 'name', true];
     }
 }
 
