@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Runtime;
 
+use Kachnitel\AdminBundle\RowAction\DiConditionEvaluator;
 use Kachnitel\AdminBundle\RowAction\RowActionConditionInterface;
 use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
@@ -128,49 +129,15 @@ class RowActionVisibilityChecker
      */
     private function evaluateDiCondition(array $condition, object $entity): bool
     {
-        if ($this->conditionLocator === null) {
-            return true;
-        }
-
-        [$serviceClass, $method] = $condition;
-
-        try {
-            if (!$this->conditionLocator->has($serviceClass)) {
-                throw new \RuntimeException(sprintf(
-                    'Condition service "%s" not found. Does it implement %s?',
-                    $serviceClass,
-                    RowActionConditionInterface::class,
-                ));
-            }
-
-            $service = $this->conditionLocator->get($serviceClass);
-            return (bool) $service->{$method}($entity);
-        } catch (\Exception $e) {
-            if ($this->debug) {
-                throw new \RuntimeException(
-                    sprintf(
-                        'Row action DI condition [%s::%s] failed for entity %s: %s',
-                        $serviceClass,
-                        $method,
-                        $entity::class,
-                        $e->getMessage(),
-                    ),
-                    previous: $e,
-                );
-            }
-
-            $this->logger?->warning(
-                'Row action DI condition failed — action will be hidden.',
-                [
-                    'service'   => $serviceClass,
-                    'method'    => $method,
-                    'entity'    => $entity::class,
-                    'exception' => $e->getMessage(),
-                ],
-            );
-
-            return false;
-        }
+        return DiConditionEvaluator::evaluate(
+            $this->conditionLocator,
+            $this->debug,
+            $this->logger,
+            $condition,
+            $entity,
+            'Row action',
+            'action will be hidden',
+        );
     }
 
 }

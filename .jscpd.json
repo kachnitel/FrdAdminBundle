@@ -1,7 +1,7 @@
 {
   "path": ["src"],
   "format": ["php"],
-  "mode": "mild",
+  "mode": "weak",
   "minLines": 8,
   "minTokens": 70,
   "threshold": 5,

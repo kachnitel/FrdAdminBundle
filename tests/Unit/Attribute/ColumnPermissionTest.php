@@ -19,19 +19,13 @@ final class ColumnPermissionTest extends TestCase
         $this->assertSame([], $permission->getPermissions());
     }
 
-    #[PHPUnit\IgnoreDeprecations('ColumnPermission.*deprecated since 0\.6\.0')]
-    public function testLegacyStringPermissionIsNormalizedAndDeprecated(): void
+    public function testLegacyStringPermissionIsRejected(): void
     {
-        $this->expectUserDeprecationMessage(
-            "#[ColumnPermission('ROLE_HR')] is deprecated since 0.6.0. Replace with #[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_HR'])].",
-        );
+        $this->expectException(\TypeError::class);
 
-        $permission = new ColumnPermission('ROLE_HR');
-
-        $this->assertSame(
-            [AdminEntityVoter::ADMIN_SHOW => 'ROLE_HR'],
-            $permission->getPermissions(),
-        );
+        /** @disregard P1006 */
+        /** @phpstan-ignore argument.type,new.resultUnused */
+        new ColumnPermission('ROLE_HR');
     }
 
     public function testSingleActionPermission(): void
