@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\CoversClass(EntityList::class)]
 #[PHPUnit\UsesClass(EntityListConfig::class)]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
+#[PHPUnit\Group('inline-edit')]
 final class EntityListEditTest extends TestCase
 {
     private EntityList $component;
