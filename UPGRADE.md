@@ -220,6 +220,17 @@ Both take two optional trailing parameters, `?string $scopeDqlCondition = null` 
 **Action:** Callers need no change. Subclasses overriding either method must add the
 two parameters to stay signature-compatible.
 
+### `#[ColumnPermission('ROLE_X')]` string form removed (0.18 → 0.y)
+
+The single-string constructor argument, deprecated since 0.6.0, is gone. `ColumnPermission` now accepts an array only; passing a string throws a `TypeError`.
+
+```diff
+- #[ColumnPermission('ROLE_HR')]
++ #[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_HR'])]
+```
+
+**Action:** Replace every `#[ColumnPermission('ROLE_X')]` with `#[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_X'])]`. Find usages with `grep -rn "ColumnPermission('" src/`.
+
 ---
 
 ### `repositoryMethod` is applied again and fails closed (0.18 -> 0.y)
