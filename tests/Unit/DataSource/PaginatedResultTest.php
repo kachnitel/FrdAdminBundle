@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\DataSource;
 
 use Kachnitel\DataSourceContracts\PaginatedResult;
+use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
+#[PHPUnit\Group('paginated-result')]
 final class PaginatedResultTest extends TestCase
 {
     public function testConstructorSetsProperties(): void
@@ -20,116 +22,85 @@ final class PaginatedResultTest extends TestCase
         $this->assertSame(20, $result->itemsPerPage);
     }
 
-    public function testGetTotalPagesWithMultiplePages(): void
+    #[PHPUnit\DataProvider('totalPagesProvider')]
+    public function testGetTotalPages(int $totalItems, int $itemsPerPage, int $expected): void
     {
-        $result = new PaginatedResult([], 100, 1, 20);
+        $result = new PaginatedResult([], $totalItems, 1, $itemsPerPage);
 
-        $this->assertSame(5, $result->getTotalPages());
+        $this->assertSame($expected, $result->getTotalPages());
     }
 
-    public function testGetTotalPagesWithPartialLastPage(): void
+    /** @return \Iterator<string, array{int, int, int}> */
+    public static function totalPagesProvider(): \Iterator
     {
-        $result = new PaginatedResult([], 95, 1, 20);
-
-        $this->assertSame(5, $result->getTotalPages());
+        yield 'multiple pages' => [100, 20, 5];
+        yield 'partial last page' => [95, 20, 5];
+        yield 'exact division' => [60, 20, 3];
+        yield 'zero items' => [0, 20, 0];
+        yield 'single page' => [15, 20, 1];
     }
 
-    public function testGetTotalPagesWithExactDivision(): void
+    #[PHPUnit\DataProvider('hasNextPageProvider')]
+    public function testHasNextPage(int $totalItems, int $currentPage, bool $expected): void
     {
-        $result = new PaginatedResult([], 60, 1, 20);
+        $result = new PaginatedResult([], $totalItems, $currentPage, 20);
 
-        $this->assertSame(3, $result->getTotalPages());
+        $this->assertSame($expected, $result->hasNextPage());
     }
 
-    public function testGetTotalPagesWithZeroItems(): void
+    /** @return \Iterator<string, array{int, int, bool}> */
+    public static function hasNextPageProvider(): \Iterator
     {
-        $result = new PaginatedResult([], 0, 1, 20);
-
-        $this->assertSame(0, $result->getTotalPages());
+        yield 'more pages exist' => [100, 2, true];
+        yield 'last page' => [100, 5, false];
+        yield 'zero items' => [0, 1, false];
     }
 
-    public function testGetTotalPagesWithSinglePage(): void
+    #[PHPUnit\DataProvider('hasPreviousPageProvider')]
+    public function testHasPreviousPage(int $currentPage, bool $expected): void
     {
-        $result = new PaginatedResult([], 15, 1, 20);
+        $result = new PaginatedResult([], 100, $currentPage, 20);
 
-        $this->assertSame(1, $result->getTotalPages());
+        $this->assertSame($expected, $result->hasPreviousPage());
     }
 
-    public function testHasNextPageReturnsTrueWhenMorePagesExist(): void
+    /** @return \Iterator<string, array{int, bool}> */
+    public static function hasPreviousPageProvider(): \Iterator
     {
-        $result = new PaginatedResult([], 100, 2, 20);
-
-        $this->assertTrue($result->hasNextPage());
+        yield 'not on first page' => [2, true];
+        yield 'first page' => [1, false];
     }
 
-    public function testHasNextPageReturnsFalseOnLastPage(): void
+    #[PHPUnit\DataProvider('startItemProvider')]
+    public function testGetStartItem(int $totalItems, int $currentPage, int $expected): void
     {
-        $result = new PaginatedResult([], 100, 5, 20);
+        $result = new PaginatedResult([], $totalItems, $currentPage, 20);
 
-        $this->assertFalse($result->hasNextPage());
+        $this->assertSame($expected, $result->getStartItem());
     }
 
-    public function testHasNextPageReturnsFalseWithZeroItems(): void
+    /** @return \Iterator<string, array{int, int, int}> */
+    public static function startItemProvider(): \Iterator
     {
-        $result = new PaginatedResult([], 0, 1, 20);
-
-        $this->assertFalse($result->hasNextPage());
+        yield 'first page' => [100, 1, 1];
+        yield 'second page' => [100, 2, 21];
+        yield 'zero items' => [0, 1, 0];
     }
 
-    public function testHasPreviousPageReturnsTrueWhenNotOnFirstPage(): void
+    #[PHPUnit\DataProvider('endItemProvider')]
+    public function testGetEndItem(int $totalItems, int $currentPage, int $expected): void
     {
-        $result = new PaginatedResult([], 100, 2, 20);
+        $result = new PaginatedResult([], $totalItems, $currentPage, 20);
 
-        $this->assertTrue($result->hasPreviousPage());
+        $this->assertSame($expected, $result->getEndItem());
     }
 
-    public function testHasPreviousPageReturnsFalseOnFirstPage(): void
+    /** @return \Iterator<string, array{int, int, int}> */
+    public static function endItemProvider(): \Iterator
     {
-        $result = new PaginatedResult([], 100, 1, 20);
-
-        $this->assertFalse($result->hasPreviousPage());
-    }
-
-    public function testGetStartItemOnFirstPage(): void
-    {
-        $result = new PaginatedResult([], 100, 1, 20);
-
-        $this->assertSame(1, $result->getStartItem());
-    }
-
-    public function testGetStartItemOnSecondPage(): void
-    {
-        $result = new PaginatedResult([], 100, 2, 20);
-
-        $this->assertSame(21, $result->getStartItem());
-    }
-
-    public function testGetStartItemWithZeroItems(): void
-    {
-        $result = new PaginatedResult([], 0, 1, 20);
-
-        $this->assertSame(0, $result->getStartItem());
-    }
-
-    public function testGetEndItemOnFirstPage(): void
-    {
-        $result = new PaginatedResult([], 100, 1, 20);
-
-        $this->assertSame(20, $result->getEndItem());
-    }
-
-    public function testGetEndItemOnLastPage(): void
-    {
-        $result = new PaginatedResult([], 95, 5, 20);
-
-        $this->assertSame(95, $result->getEndItem());
-    }
-
-    public function testGetEndItemWithZeroItems(): void
-    {
-        $result = new PaginatedResult([], 0, 1, 20);
-
-        $this->assertSame(0, $result->getEndItem());
+        yield 'first page' => [100, 1, 20];
+        yield 'last page' => [95, 5, 95];
+        yield 'zero items' => [0, 1, 0];
     }
 
     public function testToPaginationInfo(): void
