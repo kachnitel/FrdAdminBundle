@@ -33,8 +33,6 @@ use PHPMD\Rule\Design\ExcessiveClassComplexity;
 )]
 class DebugFiltersCommand extends Command
 {
-    private const DISPLAY_FIELD_PRIORITY = ['name', 'label', 'title'];
-
     public function __construct(
         private EntityManagerInterface $entityManager,
         private FilterMetadataProvider $filterMetadataProvider,
@@ -532,12 +530,12 @@ class DebugFiltersCommand extends Command
      */
     private function showPrioritySearchField(SymfonyStyle $io, array $targetFields): bool
     {
-        foreach (self::DISPLAY_FIELD_PRIORITY as $priorityField) {
+        foreach (FilterMetadataProvider::DISPLAY_FIELD_PRIORITY as $priorityField) {
             if (in_array($priorityField, $targetFields, true)) {
                 $io->text(sprintf(
                     '  <info>✓</info> Found "%s" in priority list [%s] → using it',
                     $priorityField,
-                    implode(', ', self::DISPLAY_FIELD_PRIORITY)
+                    implode(', ', FilterMetadataProvider::DISPLAY_FIELD_PRIORITY)
                 ));
 
                 return true;

@@ -27,7 +27,7 @@ trait AssociationFilterConfigTrait
     /**
      * Fields to check for display value, in priority order.
      */
-    private const DISPLAY_FIELD_PRIORITY = ['name', 'label', 'title'];
+    public const DISPLAY_FIELD_PRIORITY = ['name', 'label', 'title'];
 
     /**
      * Get the entity manager instance.
