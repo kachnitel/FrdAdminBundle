@@ -384,8 +384,11 @@ Both attributes affect field access, but serve different purposes:
 
 | | `#[AdminColumn(editable: ...)]` | `#[ColumnPermission]` |
 |---|---|---|
-| **Purpose** | UX opt-in/out for inline editing | Security ACL for column visibility |
-| **Effect** | Shows or hides the ✎ edit trigger | Shows or hides the entire column |
-| **Evaluated by** | Field component at render time | `EntityList` column building |
-| **Expressions** | Yes — `entity.*`, `is_granted()` | No |
-| **When to use** | Control which fields are editable | Control which columns are visible per role |
+| **Purpose** | Opt a column in or out of editing, optionally depending on the row | Role-based ACL per column and operation (`ADMIN_SHOW`, `ADMIN_EDIT`) |
+| **Effect** | Shows or hides the ✎ edit trigger; a denied save is rejected | `ADMIN_SHOW` denied: column hidden and writes rejected. `ADMIN_SHOW` allowed, `ADMIN_EDIT` denied: value visible, no ✎ trigger, writes rejected |
+| **Evaluated by** | `AdminEditabilityResolver`, at render and again on save | `ColumnPermissionService`, via `EntityList` column building and `AdminEditabilityResolver` |
+| **Expressions** | Yes — `entity.*`, `is_granted()` | No — role names only |
+| **When to use** | Control which fields are editable, including per-row state | Control which roles can see or change a column |
+
+The two combine: a column is inline-editable only when both allow it. See
+[Permissions](#permissions) and [Precedence Rules](#precedence-rules).
