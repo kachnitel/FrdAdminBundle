@@ -16,7 +16,12 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  *
  * Discovers #[ColumnPermission] attributes on entity properties and provides
  * methods to check whether the current user has permission to perform specific
- * actions (ADMIN_SHOW, ADMIN_EDIT, ADMIN_DELETE) on individual columns.
+ * actions on individual columns.
+ *
+ * Only ADMIN_SHOW and ADMIN_EDIT are enforced per column. Other voter constants
+ * (e.g. ADMIN_DELETE) have no column-level meaning — deletion applies to the
+ * whole entity — so a restriction configured for them is never consulted by the
+ * bundle.
  *
  * The service caches permission maps per entity class for performance.
  *
