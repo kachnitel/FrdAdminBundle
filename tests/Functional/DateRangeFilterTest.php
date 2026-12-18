@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Kachnitel\AdminBundle\Twig\Components\DateRangeFilter;
+use PHPUnit\Framework\Attributes as PHPUnit;
 
 final class DateRangeFilterTest extends ComponentTestCase
 {
@@ -300,53 +301,33 @@ final class DateRangeFilterTest extends ComponentTestCase
         $this->assertStringNotContainsString('Until', $rendered);
     }
 
-    public function testButtonDisplaysOnwardsWhenOnlyFromSet(): void
+    /**
+     * @param list<string> $expectedFragments
+     */
+    #[PHPUnit\DataProvider('compactButtonLabelProvider')]
+    public function testCompactButtonLabel(?string $from, ?string $to, array $expectedFragments): void
     {
         $testComponent = $this->createLiveComponent(
             name: 'K:Admin:DateRangeFilter',
             data: [
                 'column' => 'createdAt',
-                'value' => json_encode(['from' => '2024-06-01', 'to' => null]),
+                'value' => json_encode(['from' => $from, 'to' => $to]),
                 'compact' => true,
             ],
         );
 
         $rendered = $testComponent->render()->toString();
-        $this->assertStringContainsString('Jun 01', $rendered);
-        $this->assertStringContainsString('onwards', $rendered);
+        foreach ($expectedFragments as $fragment) {
+            $this->assertStringContainsString($fragment, $rendered);
+        }
     }
 
-    public function testButtonDisplaysUntilWhenOnlyToSet(): void
+    /** @return \Iterator<string, array{?string, ?string, list<string>}> */
+    public static function compactButtonLabelProvider(): \Iterator
     {
-        $testComponent = $this->createLiveComponent(
-            name: 'K:Admin:DateRangeFilter',
-            data: [
-                'column' => 'createdAt',
-                'value' => json_encode(['from' => null, 'to' => '2024-12-31']),
-                'compact' => true,
-            ],
-        );
-
-        $rendered = $testComponent->render()->toString();
-        $this->assertStringContainsString('Until', $rendered);
-        $this->assertStringContainsString('Dec 31', $rendered);
-    }
-
-    public function testButtonDisplaysRangeWhenBothDatesSetAndDifferent(): void
-    {
-        $testComponent = $this->createLiveComponent(
-            name: 'K:Admin:DateRangeFilter',
-            data: [
-                'column' => 'createdAt',
-                'value' => json_encode(['from' => '2024-01-15', 'to' => '2024-12-31']),
-                'compact' => true,
-            ],
-        );
-
-        $rendered = $testComponent->render()->toString();
-        $this->assertStringContainsString('Jan 15', $rendered);
-        $this->assertStringContainsString('Dec 31', $rendered);
-        $this->assertStringContainsString('–', $rendered);
+        yield 'only from set' => ['2024-06-01', null, ['Jun 01', 'onwards']];
+        yield 'only to set' => [null, '2024-12-31', ['Until', 'Dec 31']];
+        yield 'both set and different' => ['2024-01-15', '2024-12-31', ['Jan 15', 'Dec 31', '–']];
     }
 
     public function testValuePropChangeDoesNotTriggerFilterEmit(): void
