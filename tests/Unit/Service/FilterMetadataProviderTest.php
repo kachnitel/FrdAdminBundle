@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
+use Kachnitel\AdminBundle\Tests\Fixtures\BareRelationEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\LabelEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\RelatedEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
@@ -467,24 +468,24 @@ final class FilterMetadataProviderTest extends TestCase
         $targetMetadata = $this->createMock(ClassMetadata::class);
 
         $em->method('getClassMetadata')->willReturnCallback(
-            fn (string $class) => $class === TestEntity::class ? $mainEntityMetadata : $targetMetadata
+            fn (string $class) => $class === BareRelationEntity::class ? $mainEntityMetadata : $targetMetadata
         );
 
         $mainEntityMetadata->method('getFieldNames')->willReturn([]);
-        $mainEntityMetadata->method('getAssociationNames')->willReturn(['relatedEntity']);
+        $mainEntityMetadata->method('getAssociationNames')->willReturn(['target']);
         $mainEntityMetadata->method('isCollectionValuedAssociation')->willReturn(false);
         $mainEntityMetadata->method('hasAssociation')->willReturnCallback(
-            fn (string $name): bool => $name === 'relatedEntity'
+            fn (string $name): bool => $name === 'target'
         );
         $mainEntityMetadata->method('getAssociationTargetClass')->willReturn(LabelEntity::class);
         $targetMetadata->method('hasField')->willReturnCallback(
             fn (string $field): bool => in_array($field, $targetFields, true)
         );
 
-        $filters = (new FilterMetadataProvider($em))->getFilters(TestEntity::class);
+        $filters = (new FilterMetadataProvider($em))->getFilters(BareRelationEntity::class);
 
         /** @var list<string> $searchFields */
-        $searchFields = $filters['relatedEntity']['searchFields'];
+        $searchFields = $filters['target']['searchFields'];
 
         return $searchFields;
     }
