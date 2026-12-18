@@ -108,7 +108,7 @@ final class AdminEntityVoterTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
-    // All five ADMIN_* attributes are evaluated (not just INDEX)
+    // All six ADMIN_* attributes are evaluated (not just INDEX)
     // -------------------------------------------------------------------------
 
     #[PHPUnit\DataProvider( 'allAdminAttributesProvider')]
@@ -139,6 +139,7 @@ final class AdminEntityVoterTest extends TestCase
         yield 'ADMIN_SHOW' => [AdminEntityVoter::ADMIN_SHOW];
         yield 'ADMIN_NEW' => [AdminEntityVoter::ADMIN_NEW];
         yield 'ADMIN_EDIT' => [AdminEntityVoter::ADMIN_EDIT];
+        yield 'ADMIN_ARCHIVE' => [AdminEntityVoter::ADMIN_ARCHIVE];
         yield 'ADMIN_DELETE' => [AdminEntityVoter::ADMIN_DELETE];
     }
 

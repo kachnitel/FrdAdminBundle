@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Components;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Form\DynamicFormOptionsFactory;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Kachnitel\AdminBundle\Twig\Components\AdminEntityForm;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -17,6 +18,7 @@ use Symfony\Component\Form\FormInterface;
  * to createForm() when using DynamicEntityFormType vs a custom FormType.
  */
 #[PHPUnit\CoversClass(AdminEntityForm::class)]
+#[PHPUnit\UsesClass(DynamicFormOptionsFactory::class)]
 #[PHPUnit\Group('auto-form')]
 #[PHPUnit\Group('collections')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]

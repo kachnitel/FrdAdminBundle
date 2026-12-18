@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Components;
 
+use Kachnitel\AdminBundle\Form\DynamicFormOptionsFactory;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Kachnitel\AdminBundle\Twig\Components\InlineEntityForm;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -25,6 +26,7 @@ use Symfony\Component\Form\FormInterface;
  *   - The EntityManager's find() is never called (entityId is intentionally ignored)
  */
 #[PHPUnit\CoversClass(InlineEntityForm::class)]
+#[PHPUnit\UsesClass(DynamicFormOptionsFactory::class)]
 #[PHPUnit\Group('inline-add')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class InlineEntityFormInstantiateFormTest extends TestCase
