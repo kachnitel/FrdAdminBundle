@@ -33,7 +33,7 @@ final class ColumnFilterTest extends TestCase
     #[PHPUnit\DataProvider('filterConfigurationProvider')]
     public function testFilterConfiguration(array $arguments): void
     {
-        $filter = new ColumnFilter(...$arguments);
+        $filter = new ColumnFilter(...$arguments); // @phpstan-ignore argument.type
 
         foreach ($arguments as $property => $value) {
             $this->assertSame($value, $filter->{$property}, sprintf('Unexpected value for "%s"', $property));
