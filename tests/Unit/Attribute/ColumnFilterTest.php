@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Attribute;
 
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
+use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
 final class ColumnFilterTest extends TestCase
@@ -24,74 +25,31 @@ final class ColumnFilterTest extends TestCase
         $this->assertTrue($filter->excludeFromGlobalSearch);
     }
 
-    public function testTextFilterConfiguration(): void
+    /**
+     * Every constructor argument given must be exposed unchanged on the attribute.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    #[PHPUnit\DataProvider('filterConfigurationProvider')]
+    public function testFilterConfiguration(array $arguments): void
     {
-        $filter = new ColumnFilter(
-            type: ColumnFilter::TYPE_TEXT,
-            placeholder: 'Search by name...'
-        );
+        $filter = new ColumnFilter(...$arguments);
 
-        $this->assertSame(ColumnFilter::TYPE_TEXT, $filter->type);
-        $this->assertSame('Search by name...', $filter->placeholder);
-        $this->assertTrue($filter->enabled);
+        foreach ($arguments as $property => $value) {
+            $this->assertSame($value, $filter->{$property}, sprintf('Unexpected value for "%s"', $property));
+        }
     }
 
-    public function testNumberFilterConfiguration(): void
+    /** @return \Iterator<string, array{array<string, mixed>}> */
+    public static function filterConfigurationProvider(): \Iterator
     {
-        $filter = new ColumnFilter(
-            type: ColumnFilter::TYPE_NUMBER,
-            operator: '>='
-        );
-
-        $this->assertSame(ColumnFilter::TYPE_NUMBER, $filter->type);
-        $this->assertSame('>=', $filter->operator);
-    }
-
-    public function testDateFilterConfiguration(): void
-    {
-        $filter = new ColumnFilter(
-            type: ColumnFilter::TYPE_DATE,
-            label: 'Created Date'
-        );
-
-        $this->assertSame(ColumnFilter::TYPE_DATE, $filter->type);
-        $this->assertSame('Created Date', $filter->label);
-    }
-
-    public function testEnumFilterConfiguration(): void
-    {
-        $filter = new ColumnFilter(
-            type: ColumnFilter::TYPE_ENUM,
-            showAllOption: false
-        );
-
-        $this->assertSame(ColumnFilter::TYPE_ENUM, $filter->type);
-        $this->assertFalse($filter->showAllOption);
-    }
-
-    public function testRelationFilterConfiguration(): void
-    {
-        $filter = new ColumnFilter(
-            type: ColumnFilter::TYPE_RELATION,
-            searchFields: ['name', 'email', 'phone']
-        );
-
-        $this->assertSame(ColumnFilter::TYPE_RELATION, $filter->type);
-        $this->assertSame(['name', 'email', 'phone'], $filter->searchFields);
-    }
-
-    public function testDisabledFilter(): void
-    {
-        $filter = new ColumnFilter(enabled: false);
-
-        $this->assertFalse($filter->enabled);
-    }
-
-    public function testPriorityConfiguration(): void
-    {
-        $filter = new ColumnFilter(priority: 1);
-
-        $this->assertSame(1, $filter->priority);
+        yield 'text' => [['type' => ColumnFilter::TYPE_TEXT, 'placeholder' => 'Search by name...']];
+        yield 'number' => [['type' => ColumnFilter::TYPE_NUMBER, 'operator' => '>=']];
+        yield 'date' => [['type' => ColumnFilter::TYPE_DATE, 'label' => 'Created Date']];
+        yield 'enum' => [['type' => ColumnFilter::TYPE_ENUM, 'showAllOption' => false]];
+        yield 'relation' => [['type' => ColumnFilter::TYPE_RELATION, 'searchFields' => ['name', 'email', 'phone']]];
+        yield 'disabled' => [['enabled' => false]];
+        yield 'priority' => [['priority' => 1]];
     }
 
     public function testFullConfiguration(): void
@@ -117,18 +75,19 @@ final class ColumnFilterTest extends TestCase
         $this->assertSame(10, $filter->priority);
     }
 
-    public function testMultiplePropertyDefaultValue(): void
+    #[PHPUnit\DataProvider('multipleProvider')]
+    public function testMultipleProperty(?bool $argument, bool $expected): void
     {
-        $filter = new ColumnFilter();
+        $filter = null === $argument ? new ColumnFilter() : new ColumnFilter(multiple: $argument);
 
-        $this->assertFalse($filter->multiple);
+        $this->assertSame($expected, $filter->multiple);
     }
 
-    public function testMultiplePropertyExplicitTrue(): void
+    /** @return \Iterator<string, array{?bool, bool}> */
+    public static function multipleProvider(): \Iterator
     {
-        $filter = new ColumnFilter(multiple: true);
-
-        $this->assertTrue($filter->multiple);
+        yield 'default is false' => [null, false];
+        yield 'explicit true' => [true, true];
     }
 
     public function testMultipleEnumConfiguration(): void

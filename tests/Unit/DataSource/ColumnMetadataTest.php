@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\DataSource;
 
 use Kachnitel\DataSourceContracts\ColumnMetadata;
+use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
 final class ColumnMetadataTest extends TestCase
@@ -55,25 +56,20 @@ final class ColumnMetadataTest extends TestCase
         $this->assertSame('@App/datetime.html.twig', $column->template);
     }
 
-    public function testCreateGeneratesLabelFromName(): void
+    #[PHPUnit\DataProvider('labelFromNameProvider')]
+    public function testCreateGeneratesLabelFromName(string $name, string $expectedLabel): void
     {
-        $column = ColumnMetadata::create(name: 'createdAt');
+        $column = ColumnMetadata::create(name: $name);
 
-        $this->assertSame('Created at', $column->label);
+        $this->assertSame($expectedLabel, $column->label);
     }
 
-    public function testCreateGeneratesLabelFromCamelCaseName(): void
+    /** @return \Iterator<string, array{string, string}> */
+    public static function labelFromNameProvider(): \Iterator
     {
-        $column = ColumnMetadata::create(name: 'updatedByUser');
-
-        $this->assertSame('Updated by user', $column->label);
-    }
-
-    public function testCreateGeneratesLabelFromSimpleName(): void
-    {
-        $column = ColumnMetadata::create(name: 'name');
-
-        $this->assertSame('Name', $column->label);
+        yield 'camelCase' => ['createdAt', 'Created at'];
+        yield 'multi-word camelCase' => ['updatedByUser', 'Updated by user'];
+        yield 'simple name' => ['name', 'Name'];
     }
 
     public function testCreateWithDefaults(): void
@@ -97,13 +93,19 @@ final class ColumnMetadataTest extends TestCase
         $this->assertFalse($column->sortable);
     }
 
-    public function testDifferentTypes(): void
+    #[PHPUnit\DataProvider('columnTypeProvider')]
+    public function testDifferentTypes(string $type): void
     {
-        $types = ['string', 'integer', 'boolean', 'datetime', 'date', 'json', 'text', 'collection', 'relation'];
+        $column = ColumnMetadata::create(name: 'field', type: $type);
 
-        foreach ($types as $type) {
-            $column = ColumnMetadata::create(name: 'field', type: $type);
-            $this->assertSame($type, $column->type);
+        $this->assertSame($type, $column->type);
+    }
+
+    /** @return \Iterator<string, array{string}> */
+    public static function columnTypeProvider(): \Iterator
+    {
+        foreach (['string', 'integer', 'boolean', 'datetime', 'date', 'json', 'text', 'collection', 'relation'] as $type) {
+            yield $type => [$type];
         }
     }
 
