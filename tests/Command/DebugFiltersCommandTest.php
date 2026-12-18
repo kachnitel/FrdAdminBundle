@@ -287,7 +287,7 @@ final class DebugFiltersCommandTest extends TestCase
                 'targetClass' => DebugFiltersTarget::class,
                 'searchFields' => ['label'],
             ],
-            // no attribute → priority list hit ("name")
+            // no attribute → priority list hit ("label")
             'noAttrRelation' => [
                 'type' => 'relation',
                 'targetClass' => DebugFiltersTarget::class,
@@ -328,8 +328,9 @@ final class DebugFiltersCommandTest extends TestCase
         $display = $tester->getDisplay();
         $this->assertStringContainsString('Explicitly set via #[ColumnFilter(searchFields: ["label"])]', $display);
         $this->assertStringContainsString('No explicit searchFields, checking target entity "DebugFiltersTarget"', $display);
-        $this->assertStringContainsString('Found "name" in priority list', $display);
-        $this->assertStringContainsString('Field "name" not found in target entity', $display);
+        $this->assertStringContainsString('Found "label" in priority list [label, name, title, value]', $display);
+        $this->assertStringContainsString('Field "label" not found in target entity', $display);
+        $this->assertStringContainsString('Field "value" not found in target entity', $display);
         $this->assertStringContainsString('No priority field found → falling back to "id"', $display);
     }
 

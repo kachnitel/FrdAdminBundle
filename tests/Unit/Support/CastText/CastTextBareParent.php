@@ -6,7 +6,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Support\CastText;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/** Has no name/label/title, so relation search auto-detection falls back to "id". */
+/** Has no label/name/title/value, so relation search auto-detection falls back to "id". */
 #[ORM\Entity]
 class CastTextBareParent
 {

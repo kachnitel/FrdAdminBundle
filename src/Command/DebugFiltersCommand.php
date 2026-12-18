@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
+use Kachnitel\AdminBundle\Utils\EntityHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
 use ReflectionClass;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -33,8 +34,6 @@ use PHPMD\Rule\Design\ExcessiveClassComplexity;
 )]
 class DebugFiltersCommand extends Command
 {
-    private const DISPLAY_FIELD_PRIORITY = ['name', 'label', 'title'];
-
     public function __construct(
         private EntityManagerInterface $entityManager,
         private FilterMetadataProvider $filterMetadataProvider,
@@ -283,7 +282,7 @@ class DebugFiltersCommand extends Command
             if ($this->fellBackToId($searchFields, $metadata, $column)) {
                 $details[] = [
                     '<comment>Hint</comment>',
-                    '<comment>Auto-detection fell back to "id" (no name/label/title on the target); '
+                    '<comment>Auto-detection fell back to "id" (none of ' . implode('/', EntityHelper::LABEL_PROPERTIES) . ' on the target); '
                     . 'set #[ColumnFilter(searchFields: [...])] for useful matching</comment>',
                 ];
             }
@@ -532,12 +531,12 @@ class DebugFiltersCommand extends Command
      */
     private function showPrioritySearchField(SymfonyStyle $io, array $targetFields): bool
     {
-        foreach (self::DISPLAY_FIELD_PRIORITY as $priorityField) {
+        foreach (EntityHelper::LABEL_PROPERTIES as $priorityField) {
             if (in_array($priorityField, $targetFields, true)) {
                 $io->text(sprintf(
                     '  <info>✓</info> Found "%s" in priority list [%s] → using it',
                     $priorityField,
-                    implode(', ', self::DISPLAY_FIELD_PRIORITY)
+                    implode(', ', EntityHelper::LABEL_PROPERTIES)
                 ));
 
                 return true;

@@ -218,14 +218,15 @@ class Product
 
 ## Relation Filter Search Fields
 
-For relation filters (ManyToOne, OneToOne), search fields are auto-detected based on a display **priority** list (top to bottom, first match is used):
+For relation filters (ManyToOne, OneToOne), search fields are auto-detected in the same order the entity label is displayed (see [Label Auto-Detection](CONFIGURATION.md)), so you search what you see. The first of these that is a mapped Doctrine field is used:
 
-1. `name` - most common identifier field
-2. `label` - alternative naming field
-3. `title` - another common naming field
-4. `id` - fallback if none of the above exist
+1. `label`
+2. `name`
+3. `title`
+4. `value`
+5. `id` - fallback if none of the above exist
 
-This means a relation like `#[ColumnFilter] private Customer $customer;` will automatically search the `name` field on Customer if it exists, or fall back to `id`.
+This means a relation like `#[ColumnFilter] private Customer $customer;` will automatically search the `label` or `name` field on Customer if it exists, or fall back to `id`. Labels produced by `getLabel()`, `__toString()` or similar methods are not database fields and cannot be searched; set `searchFields` explicitly for those.
 
 **To override auto-detection**, explicitly set `searchFields`:
 
@@ -310,7 +311,7 @@ Fields that are not native text (integers, `json`/`jsonb`, uuids, ...) are cast 
 PostgreSQL rejects `integer LIKE ...` and `json LIKE ...`. JSON columns therefore match by substring of
 their serialized text. Casting only happens for such fields; string fields and other platforms are unaffected.
 
-Relation filters whose target has no `name`/`label`/`title` field fall back to searching `id`. That runs,
+Relation filters whose target has no `label`/`name`/`title`/`value` field fall back to searching `id`. That runs,
 but is rarely useful: set `#[ColumnFilter(searchFields: [...])]` explicitly.
 `bin/console admin:debug:filters <Entity>` prints a hint for every filter that fell back to `id`.
 

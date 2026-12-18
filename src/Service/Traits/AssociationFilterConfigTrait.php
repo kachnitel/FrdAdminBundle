@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Service\Traits;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
+use Kachnitel\AdminBundle\Utils\EntityHelper;
 use ReflectionClass;
 
 /**
@@ -23,11 +24,6 @@ trait AssociationFilterConfigTrait
         'Order' => ['id', 'orderNumber', 'externalId'],
         'Customer' => ['name', 'email', 'phone', 'companyName'],
     ];
-
-    /**
-     * Fields to check for display value, in priority order.
-     */
-    private const DISPLAY_FIELD_PRIORITY = ['name', 'label', 'title'];
 
     /**
      * Get the entity manager instance.
@@ -163,7 +159,8 @@ trait AssociationFilterConfigTrait
     }
 
     /**
-     * Auto-detect searchable fields based on display field priority.
+     * Auto-detect searchable fields in the order the entity label is displayed
+     * (EntityHelper::LABEL_PROPERTIES).
      *
      * Note: auto-detection only returns direct fields — dot-notation paths
      * are never auto-detected and must be specified explicitly in searchFields.
@@ -173,7 +170,7 @@ trait AssociationFilterConfigTrait
      */
     private function getAutoDetectedSearchFields(ClassMetadata $targetMetadata): array
     {
-        foreach (self::DISPLAY_FIELD_PRIORITY as $field) {
+        foreach (EntityHelper::LABEL_PROPERTIES as $field) {
             if ($targetMetadata->hasField($field)) {
                 return [$field];
             }

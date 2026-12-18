@@ -12,8 +12,13 @@ namespace Kachnitel\AdminBundle\Utils;
  */
 class EntityHelper
 {
-    /** Candidates tried in order; each is read via get{Prop}() first, then as a public property. */
-    private const LABEL_PROPERTIES = ['label', 'name', 'title', 'value'];
+    /**
+     * Candidates tried in order; each is read via get{Prop}() first, then as a public property.
+     *
+     * Also the order in which relation filters auto-detect their search field
+     * (first one that is a mapped Doctrine field), so what is searched matches what is shown.
+     */
+    public const LABEL_PROPERTIES = ['label', 'name', 'title', 'value'];
 
     /**
      * Get a human-readable label for an entity.

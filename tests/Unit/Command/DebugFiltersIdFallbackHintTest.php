@@ -23,7 +23,7 @@ final class DebugFiltersIdFallbackHintTest extends TestCase
     {
         $output = $this->executeCommand(false);
 
-        // `bare` has no name/label/title and no explicit searchFields -> hint.
+        // `bare` has none of label/name/title/value and no explicit searchFields -> hint.
         // `explicitBare` sets searchFields: ['id'] itself, `parent` resolves to "name" -> no hint.
         $this->assertSame(1, substr_count($output, self::HINT), $output);
     }
