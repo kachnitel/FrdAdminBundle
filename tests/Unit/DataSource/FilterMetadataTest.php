@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\DataSource;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\DataSourceContracts\FilterEnumOptions;
 use Kachnitel\DataSourceContracts\FilterMetadata;
+use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
 final class FilterMetadataTest extends TestCase
@@ -52,21 +53,53 @@ final class FilterMetadataTest extends TestCase
         $this->assertSame(10, $filter->priority);
     }
 
-    public function testTextFactory(): void
-    {
-        $filter = FilterMetadata::text(
-            name: 'name',
-            label: 'Name',
-            placeholder: 'Search...',
-            priority: 5
-        );
+    /**
+     * @param \Closure(): FilterMetadata $factory
+     */
+    #[PHPUnit\DataProvider('simpleFactoryProvider')]
+    public function testSimpleFactory(
+        \Closure $factory,
+        string $expectedName,
+        string $expectedType,
+        string $expectedLabel,
+        string $expectedOperator,
+        int $expectedPriority,
+    ): void {
+        $filter = $factory();
 
-        $this->assertSame('name', $filter->name);
-        $this->assertSame(ColumnFilter::TYPE_TEXT, $filter->type);
-        $this->assertSame('Name', $filter->label);
+        $this->assertSame($expectedName, $filter->name);
+        $this->assertSame($expectedType, $filter->type);
+        $this->assertSame($expectedLabel, $filter->label);
+        $this->assertSame($expectedOperator, $filter->operator);
+        $this->assertSame($expectedPriority, $filter->priority);
+    }
+
+    /** @return \Iterator<string, array{\Closure, string, string, string, string, int}> */
+    public static function simpleFactoryProvider(): \Iterator
+    {
+        yield 'text' => [
+            static fn (): FilterMetadata => FilterMetadata::text(name: 'name', label: 'Name', placeholder: 'Search...', priority: 5),
+            'name', ColumnFilter::TYPE_TEXT, 'Name', 'LIKE', 5,
+        ];
+        yield 'number' => [
+            static fn (): FilterMetadata => FilterMetadata::number(name: 'quantity', label: 'Quantity', operator: '>=', priority: 10),
+            'quantity', ColumnFilter::TYPE_NUMBER, 'Quantity', '>=', 10,
+        ];
+        yield 'date' => [
+            static fn (): FilterMetadata => FilterMetadata::date(name: 'createdAt', label: 'Created At', operator: '<=', priority: 20),
+            'createdAt', ColumnFilter::TYPE_DATE, 'Created At', '<=', 20,
+        ];
+        yield 'dateRange' => [
+            static fn (): FilterMetadata => FilterMetadata::dateRange(name: 'dateRange', label: 'Date Range', priority: 15),
+            'dateRange', ColumnFilter::TYPE_DATERANGE, 'Date Range', 'BETWEEN', 15,
+        ];
+    }
+
+    public function testTextFactoryPlaceholder(): void
+    {
+        $filter = FilterMetadata::text(name: 'name', placeholder: 'Search...');
+
         $this->assertSame('Search...', $filter->placeholder);
-        $this->assertSame('LIKE', $filter->operator);
-        $this->assertSame(5, $filter->priority);
     }
 
     public function testTextFactoryWithDefaults(): void
@@ -79,67 +112,23 @@ final class FilterMetadataTest extends TestCase
         $this->assertSame(999, $filter->priority);
     }
 
-    public function testNumberFactory(): void
+    /**
+     * @param \Closure(): FilterMetadata $factory
+     */
+    #[PHPUnit\DataProvider('operatorDefaultsProvider')]
+    public function testFactoryDefaultOperatorAndLabel(\Closure $factory, string $expectedOperator, string $expectedLabel): void
     {
-        $filter = FilterMetadata::number(
-            name: 'quantity',
-            label: 'Quantity',
-            operator: '>=',
-            priority: 10
-        );
+        $filter = $factory();
 
-        $this->assertSame('quantity', $filter->name);
-        $this->assertSame(ColumnFilter::TYPE_NUMBER, $filter->type);
-        $this->assertSame('Quantity', $filter->label);
-        $this->assertSame('>=', $filter->operator);
-        $this->assertSame(10, $filter->priority);
+        $this->assertSame($expectedOperator, $filter->operator);
+        $this->assertSame($expectedLabel, $filter->label);
     }
 
-    public function testNumberFactoryDefaults(): void
+    /** @return \Iterator<string, array{\Closure, string, string}> */
+    public static function operatorDefaultsProvider(): \Iterator
     {
-        $filter = FilterMetadata::number(name: 'price');
-
-        $this->assertSame('=', $filter->operator);
-        $this->assertSame('Price', $filter->label);
-    }
-
-    public function testDateFactory(): void
-    {
-        $filter = FilterMetadata::date(
-            name: 'createdAt',
-            label: 'Created At',
-            operator: '<=',
-            priority: 20
-        );
-
-        $this->assertSame('createdAt', $filter->name);
-        $this->assertSame(ColumnFilter::TYPE_DATE, $filter->type);
-        $this->assertSame('Created At', $filter->label);
-        $this->assertSame('<=', $filter->operator);
-        $this->assertSame(20, $filter->priority);
-    }
-
-    public function testDateFactoryDefaults(): void
-    {
-        $filter = FilterMetadata::date(name: 'updatedAt');
-
-        $this->assertSame('BETWEEN', $filter->operator);
-        $this->assertSame('Updated at', $filter->label);
-    }
-
-    public function testDateRangeFactory(): void
-    {
-        $filter = FilterMetadata::dateRange(
-            name: 'dateRange',
-            label: 'Date Range',
-            priority: 15
-        );
-
-        $this->assertSame('dateRange', $filter->name);
-        $this->assertSame(ColumnFilter::TYPE_DATERANGE, $filter->type);
-        $this->assertSame('Date Range', $filter->label);
-        $this->assertSame('BETWEEN', $filter->operator);
-        $this->assertSame(15, $filter->priority);
+        yield 'number' => [static fn (): FilterMetadata => FilterMetadata::number(name: 'price'), '=', 'Price'];
+        yield 'date' => [static fn (): FilterMetadata => FilterMetadata::date(name: 'updatedAt'), 'BETWEEN', 'Updated at'];
     }
 
     public function testEnumFactory(): void
@@ -252,22 +241,22 @@ final class FilterMetadataTest extends TestCase
         $this->assertSame('App\\Enum\\Status', $array['enumClass']);
     }
 
-    public function testToArrayWithShowAllOptionFalse(): void
+    #[PHPUnit\DataProvider('booleanFlagProvider')]
+    public function testToArrayIncludesShowAllOptionOnlyWhenFalse(bool $showAllOption, bool $expectedPresent): void
     {
-        $filter = FilterMetadata::boolean(name: 'active', showAllOption: false);
-        $array = $filter->toArray();
+        $array = FilterMetadata::boolean(name: 'active', showAllOption: $showAllOption)->toArray();
 
-        $this->assertArrayHasKey('showAllOption', $array);
-        $this->assertFalse($array['showAllOption']);
+        $this->assertSame($expectedPresent, array_key_exists('showAllOption', $array));
+        if ($expectedPresent) {
+            $this->assertFalse($array['showAllOption']);
+        }
     }
 
-    public function testToArrayOmitsShowAllOptionWhenTrue(): void
+    /** @return \Iterator<string, array{bool, bool}> */
+    public static function booleanFlagProvider(): \Iterator
     {
-        $filter = FilterMetadata::boolean(name: 'active', showAllOption: true);
-        $array = $filter->toArray();
-
-        // Should not be included when true (default)
-        $this->assertArrayNotHasKey('showAllOption', $array);
+        yield 'false is included' => [false, true];
+        yield 'true (default) is omitted' => [true, false];
     }
 
     public function testToArrayWithSearchFields(): void
@@ -282,20 +271,22 @@ final class FilterMetadataTest extends TestCase
         $this->assertSame(['name', 'email'], $array['searchFields']);
     }
 
-    public function testHumanizeConvertsPropertyNames(): void
+    #[PHPUnit\DataProvider('humanizeProvider')]
+    public function testHumanizeConvertsPropertyNames(string $input, string $expected): void
     {
-        $testCases = [
-            'name' => 'Name',
-            'createdAt' => 'Created at',
-            'updatedByUser' => 'Updated by user',
-            'isActive' => 'Is active',
-            'XMLParser' => 'X m l parser', // Edge case
-        ];
+        $filter = FilterMetadata::text(name: $input);
 
-        foreach ($testCases as $input => $expected) {
-            $filter = FilterMetadata::text(name: $input);
-            $this->assertSame($expected, $filter->toArray()['label'], "Failed for input: $input");
-        }
+        $this->assertSame($expected, $filter->toArray()['label']);
+    }
+
+    /** @return \Iterator<string, array{string, string}> */
+    public static function humanizeProvider(): \Iterator
+    {
+        yield 'single word' => ['name', 'Name'];
+        yield 'camelCase' => ['createdAt', 'Created at'];
+        yield 'multi-word camelCase' => ['updatedByUser', 'Updated by user'];
+        yield 'is-prefix' => ['isActive', 'Is active'];
+        yield 'consecutive capitals (edge case)' => ['XMLParser', 'X m l parser'];
     }
 
     public function testReadonlyClass(): void
@@ -313,66 +304,50 @@ final class FilterMetadataTest extends TestCase
         $this->assertFalse($filter->isMultiple());
     }
 
-    public function testEnumFactoryWithMultiple(): void
+    /**
+     * @param \Closure(bool): FilterMetadata $factory
+     */
+    #[PHPUnit\DataProvider('enumMultipleProvider')]
+    public function testEnumFactoriesMapMultipleToOperator(\Closure $factory, bool $multiple, string $expectedOperator): void
     {
-        $filter = FilterMetadata::enum(
-            name: 'status',
-            options: ['pending', 'approved', 'rejected'],
-            multiple: true
-        );
+        $filter = $factory($multiple);
 
-        $this->assertTrue($filter->isMultiple());
-        $this->assertSame('IN', $filter->operator);
+        $this->assertSame($multiple, $filter->isMultiple());
+        $this->assertSame($expectedOperator, $filter->operator);
     }
 
-    public function testEnumClassFactoryWithMultiple(): void
+    /** @return \Iterator<string, array{\Closure, bool, string}> */
+    public static function enumMultipleProvider(): \Iterator
     {
-        $filter = FilterMetadata::enumClass(
+        $enum = static fn (bool $multiple): FilterMetadata => FilterMetadata::enum(name: 'status', options: ['a', 'b'], multiple: $multiple);
+        $enumClass = static fn (bool $multiple): FilterMetadata => FilterMetadata::enumClass(
             name: 'status',
             enumClass: 'App\\Enum\\Status', // @phpstan-ignore argument.type
-            multiple: true
+            multiple: $multiple
         );
 
-        $this->assertTrue($filter->isMultiple());
-        $this->assertSame('IN', $filter->operator);
+        yield 'enum multiple' => [$enum, true, 'IN'];
+        yield 'enum single' => [$enum, false, '='];
+        yield 'enumClass multiple' => [$enumClass, true, 'IN'];
+        yield 'enumClass single' => [$enumClass, false, '='];
     }
 
-    public function testEnumFactoryWithoutMultipleUsesEquals(): void
+    #[PHPUnit\DataProvider('multipleFlagProvider')]
+    public function testToArrayIncludesMultipleOnlyWhenTrue(bool $multiple, bool $expectedPresent): void
     {
-        $filter = FilterMetadata::enum(
-            name: 'status',
-            options: ['a', 'b'],
-            multiple: false
-        );
+        $array = FilterMetadata::enum(name: 'status', options: ['a', 'b'], multiple: $multiple)->toArray();
 
-        $this->assertFalse($filter->isMultiple());
-        $this->assertSame('=', $filter->operator);
+        $this->assertSame($expectedPresent, array_key_exists('multiple', $array));
+        if ($expectedPresent) {
+            $this->assertTrue($array['multiple']);
+        }
     }
 
-    public function testToArrayIncludesMultipleWhenTrue(): void
+    /** @return \Iterator<string, array{bool, bool}> */
+    public static function multipleFlagProvider(): \Iterator
     {
-        $filter = FilterMetadata::enum(
-            name: 'status',
-            options: ['a', 'b'],
-            multiple: true
-        );
-        $array = $filter->toArray();
-
-        $this->assertArrayHasKey('multiple', $array);
-        $this->assertTrue($array['multiple']);
-    }
-
-    public function testToArrayOmitsMultipleWhenFalse(): void
-    {
-        $filter = FilterMetadata::enum(
-            name: 'status',
-            options: ['a', 'b'],
-            multiple: false
-        );
-        $array = $filter->toArray();
-
-        // multiple should not be included when false (default)
-        $this->assertArrayNotHasKey('multiple', $array);
+        yield 'true is included' => [true, true];
+        yield 'false (default) is omitted' => [false, false];
     }
 
     public function testCollectionFactory(): void
@@ -428,29 +403,25 @@ final class FilterMetadataTest extends TestCase
         $this->assertTrue($filter->excludeFromGlobalSearch);
     }
 
-    public function testToArrayIncludesExcludeFromGlobalSearchWhenTrue(): void
+    #[PHPUnit\DataProvider('excludeFromGlobalSearchFlagProvider')]
+    public function testToArrayIncludesExcludeFromGlobalSearchOnlyWhenTrue(bool $exclude, bool $expectedPresent): void
     {
-        $filter = FilterMetadata::collection(
+        $array = FilterMetadata::collection(
             name: 'tags',
             searchFields: ['name'],
-            excludeFromGlobalSearch: true
-        );
-        $array = $filter->toArray();
+            excludeFromGlobalSearch: $exclude
+        )->toArray();
 
-        $this->assertArrayHasKey('excludeFromGlobalSearch', $array);
-        $this->assertTrue($array['excludeFromGlobalSearch']);
+        $this->assertSame($expectedPresent, array_key_exists('excludeFromGlobalSearch', $array));
+        if ($expectedPresent) {
+            $this->assertTrue($array['excludeFromGlobalSearch']);
+        }
     }
 
-    public function testToArrayOmitsExcludeFromGlobalSearchWhenFalse(): void
+    /** @return \Iterator<string, array{bool, bool}> */
+    public static function excludeFromGlobalSearchFlagProvider(): \Iterator
     {
-        $filter = FilterMetadata::collection(
-            name: 'tags',
-            searchFields: ['name'],
-            excludeFromGlobalSearch: false
-        );
-        $array = $filter->toArray();
-
-        // Should not be included when false (default)
-        $this->assertArrayNotHasKey('excludeFromGlobalSearch', $array);
+        yield 'true is included' => [true, true];
+        yield 'false is omitted' => [false, false];
     }
 }
