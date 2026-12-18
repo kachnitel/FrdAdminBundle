@@ -19,13 +19,13 @@ use Symfony\UX\LiveComponent\Test\TestLiveComponent;
  *   4. Field save/cancel flushes immediately → display mode, row stays open
  *   5. ✕ → editingRowId = null
  *
- * Test groups:
+ * Test groups (set per method; the class carries `inline-edit` for all of them):
+ *   inline-edit           – all inline-edit tests
+ *   inline-edit-state     – editingRowId lifecycle / PHP logic
+ *   inline-edit-template  – HTML output assertions
+ *   inline-edit-isolation – feature doesn't break existing EntityList behaviour
  */
 #[PHPUnit\Group('inline-edit')]
-#[PHPUnit\Group('inline-edit           – all tests here')]
-#[PHPUnit\Group('inline-edit-state     – editingRowId lifecycle / PHP logic')]
-#[PHPUnit\Group('inline-edit-template  – HTML output assertions')]
-#[PHPUnit\Group("inline-edit-isolation – feature doesn't break existing EntityList behaviour")]
 final class EntityListInlineEditTest extends ComponentTestCase
 {
     // ─────────────────────────────────────────────────────────────────────────
