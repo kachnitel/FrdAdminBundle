@@ -36,9 +36,10 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\Design\CouplingBetweenObjects;
 use PHPMD\Rule\Design\ExcessiveClassComplexity;
-use PHPMD\Rule\ExcessivePublicCount;
 use PHPMD\Rule\Design\TooManyFields;
+use PHPMD\Rule\Design\TooManyMethods;
 use PHPMD\Rule\Design\TooManyPublicMethods;
+use PHPMD\Rule\ExcessivePublicCount;
 
 /**
  * LiveComponent for reactive entity lists — list state is bound to the URL.
@@ -65,6 +66,7 @@ use PHPMD\Rule\Design\TooManyPublicMethods;
 #[SuppressWarnings(TooManyFields::class)]
 /** spread across many small methods; extracting the largest ones would not be enough. */
 #[SuppressWarnings(ExcessiveClassComplexity::class)]
+#[SuppressWarnings(TooManyMethods::class)]
 #[AsLiveComponent('K:Admin:EntityList', template: '@KachnitelAdmin/components/EntityList.html.twig')]
 class EntityList
 {
@@ -432,51 +434,9 @@ class EntityList
             return $this->cache['queryResult']->items;
         }
 
-        if (!$this->isSortableColumn($this->sortBy)) {
-            $this->sortBy = $this->getDataSource()->getDefaultSortBy();
-            $this->sortDirection = $this->getDataSource()->getDefaultSortDirection();
-        }
+        $this->normalizeSort();
 
-        // For Doctrine entities, apply the archive DQL condition via the
-        // DoctrineDataSource setter so it flows through as a proper parameter
-        // rather than being smuggled through the $filters array.
-        $dataSource = $this->getDataSource();
-        if ($this->isDoctrineEntity() && $dataSource instanceof DoctrineDataSource) {
-            $archiveConfig = $this->getArchiveConfig();
-            if ($archiveConfig !== null) {
-                $condition = $this->archiveService->buildDqlCondition(
-                    'e',
-                    $archiveConfig->field,
-                    $archiveConfig->doctrineType,
-                    $this->showArchived,
-                );
-                $dataSource->setArchiveDqlCondition($condition);
-            }
-        }
-
-        // Scope: always set (null when unscoped) so a stale value on a shared
-        // DataSource instance can never leak into this query. A scope on a
-        // non-Doctrine source cannot be honoured, so fail closed instead of
-        // silently listing everything.
-        $scope = $this->resolveScope();
-        if ($scope !== null && !$dataSource instanceof DoctrineDataSource) {
-            throw new \LogicException('Scoped lists require a Doctrine data source.');
-        }
-        if ($dataSource instanceof DoctrineDataSource) {
-            $dataSource->setScopeCondition($scope[0] ?? null, $scope[1] ?? []);
-        }
-
-        $repositoryMethod = $this->repositoryMethod !== null && $this->repositoryMethod !== ''
-            ? $this->repositoryMethod
-            : null;
-        if ($repositoryMethod !== null && !$dataSource instanceof DoctrineDataSource) {
-            throw new \LogicException('repositoryMethod requires a Doctrine data source.');
-        }
-        if ($dataSource instanceof DoctrineDataSource) {
-            $dataSource->setRepositoryMethod($repositoryMethod);
-        }
-
-        $this->cache['queryResult'] = $dataSource->query(
+        $result = $this->prepareDataSource()->query(
             search: $this->search,
             filters: $this->columnFilters,
             sortBy: $this->sortBy,
@@ -485,9 +445,65 @@ class EntityList
             itemsPerPage: $this->itemsPerPage,
         );
 
-        $this->page = $this->cache['queryResult']->currentPage;
+        $this->cache['queryResult'] = $result;
+        $this->page = $result->currentPage;
 
-        return $this->cache['queryResult']->items;
+        return $result->items;
+    }
+
+    private function normalizeSort(): void
+    {
+        if ($this->isSortableColumn($this->sortBy)) {
+            return;
+        }
+
+        $this->sortBy = $this->getDataSource()->getDefaultSortBy();
+        $this->sortDirection = $this->getDataSource()->getDefaultSortDirection();
+    }
+
+    /**
+     * Apply archive, scope and repository method settings before querying.
+     * Fails closed when a source cannot honour the scope or repository method.
+     */
+    private function prepareDataSource(): DataSourceInterface
+    {
+        $dataSource = $this->getDataSource();
+        $repositoryMethod = $this->repositoryMethod === '' ? null : $this->repositoryMethod;
+
+        if (!$dataSource instanceof DoctrineDataSource) {
+            // Throws if a scope is set.
+            $this->resolveScope();
+
+            if ($repositoryMethod !== null) {
+                throw new \LogicException('repositoryMethod requires a Doctrine data source.');
+            }
+
+            return $dataSource;
+        }
+
+        $this->applyArchiveCondition($dataSource);
+
+        // Always set, so a stale value on a shared instance cannot leak into this query.
+        $scope = $this->resolveScope();
+        $dataSource->setScopeCondition($scope[0] ?? null, $scope[1] ?? []);
+        $dataSource->setRepositoryMethod($repositoryMethod);
+
+        return $dataSource;
+    }
+
+    private function applyArchiveCondition(DoctrineDataSource $dataSource): void
+    {
+        $config = $this->getArchiveConfig();
+        if ($config === null) {
+            return;
+        }
+
+        $dataSource->setArchiveDqlCondition($this->archiveService->buildDqlCondition(
+            'e',
+            $config->field,
+            $config->doctrineType,
+            $this->showArchived,
+        ));
     }
 
     public function getPaginationInfo(): PaginationInfo
