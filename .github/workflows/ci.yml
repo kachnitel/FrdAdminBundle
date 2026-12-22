@@ -93,11 +93,6 @@ jobs:
           composer config extra.symfony.require "${{ matrix.symfony }}"
           composer config --no-plugins allow-plugins.symfony/flex true
 
-      - name: Remove incompatible dev dependencies for Symfony 8
-        if: matrix.symfony == '8.*'
-        run: |
-          composer remove --dev --no-update marcocesarato/php-conventional-changelog phpmd/phpmd
-
       - name: Install dependencies (${{ matrix.dependency-version }})
         run: |
           composer update --${{ matrix.dependency-version }} --prefer-dist --no-progress --no-interaction
