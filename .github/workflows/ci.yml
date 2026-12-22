@@ -14,12 +14,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           coverage: none
           tools: composer:v2
 
@@ -28,11 +28,11 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache composer dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
+          key: ${{ runner.os }}-composer-php-8.5-${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-php-8.5-
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress
@@ -53,20 +53,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # PHP 8.4 - Symfony 7.4+ with stable dependencies
-          - php: '8.4'
-            symfony: '7.*'
-            dependency-version: 'prefer-stable'
-
-          # PHP 8.4 - Symfony 8.x with stable dependencies
-          - php: '8.4'
-            symfony: '8.*'
-            dependency-version: 'prefer-stable'
+        php: ['8.4', '8.5', '8.6']
+        symfony: ['7.*', '8.*']
+        dependency-version: ['prefer-stable']
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -81,7 +74,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache composer dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-php-${{ matrix.php }}-symfony-${{ matrix.symfony }}-${{ matrix.dependency-version }}-${{ hashFiles('**/composer.json') }}
