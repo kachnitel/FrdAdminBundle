@@ -38,7 +38,7 @@ final class AttributeRowActionProviderTest extends TestCase
     public function doesNotSupportNonExistentClass(): void
     {
         /** @var class-string $missing */
-        $missing = 'App\\Entity\\DoesNotExist'; // @phpstan-ignore varTag.nativeType
+        $missing = 'App\\Entity\\DoesNotExist';
         $this->assertFalse($this->provider->supports($missing));
     }
 
@@ -164,7 +164,7 @@ final class AttributeRowActionProviderTest extends TestCase
     public function returnsEmptyForNonExistentClass(): void
     {
         /** @var class-string $missing */
-        $missing = 'App\\Entity\\Ghost'; // @phpstan-ignore varTag.nativeType
+        $missing = 'App\\Entity\\Ghost';
         $actions = $this->provider->getActions($missing);
 
         $this->assertSame([], $actions);

@@ -128,7 +128,6 @@ final class ObjectHelperTest extends TestCase
         }
 
         $result = ObjectHelper::getRealClass('TestProxyForObjectHelper');
-        /** @phpstan-ignore method.impossibleType */
         $this->assertSame('TestProxyParentForObjectHelper', $result);
     }
 

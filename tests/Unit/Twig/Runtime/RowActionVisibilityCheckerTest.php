@@ -405,7 +405,7 @@ final class RowActionVisibilityCheckerTest extends TestCase
         $this->conditionLocator->method('has')->willReturn(false);
 
         /** @var array{class-string, string} $condition */
-        $condition = ['App\\Service\\MissingService', 'canApprove']; // @phpstan-ignore varTag.nativeType
+        $condition = ['App\\Service\\MissingService', 'canApprove'];
         $action = new RowAction(
             name: 'approve',
             label: 'Approve',
@@ -614,7 +614,7 @@ final class RowActionVisibilityCheckerTest extends TestCase
         $this->conditionLocator->method('has')->willReturn(false);
 
         /** @var array{class-string, string} $condition */
-        $condition = ['App\\Service\\BrokenService', 'check']; // @phpstan-ignore varTag.nativeType
+        $condition = ['App\\Service\\BrokenService', 'check'];
         $action = new RowAction(name: 'broken', label: 'Broken', condition: $condition);
 
         $checker = new RowActionVisibilityChecker(
@@ -639,7 +639,7 @@ final class RowActionVisibilityCheckerTest extends TestCase
         $this->conditionLocator->method('has')->willReturn(false);
 
         /** @var array{class-string, string} $condition */
-        $condition = ['App\\Service\\BrokenService', 'check']; // @phpstan-ignore varTag.nativeType
+        $condition = ['App\\Service\\BrokenService', 'check'];
         $action = new RowAction(name: 'broken', label: 'Broken', condition: $condition);
 
         $checker = new RowActionVisibilityChecker(
@@ -698,7 +698,7 @@ final class RowActionVisibilityCheckerTest extends TestCase
         $this->conditionLocator->method('get')->willThrowException($original);
 
         /** @var array{class-string, string} $condition */
-        $condition = ['App\\Service\\BrokenService', 'check']; // @phpstan-ignore varTag.nativeType
+        $condition = ['App\\Service\\BrokenService', 'check'];
         $action = new RowAction(name: 'broken', label: 'Broken', condition: $condition);
 
         $checker = new RowActionVisibilityChecker(
@@ -738,7 +738,7 @@ final class RowActionVisibilityCheckerTest extends TestCase
             );
 
         /** @var array{class-string, string} $condition */
-        $condition = ['App\\Service\\BrokenService', 'check']; // @phpstan-ignore varTag.nativeType
+        $condition = ['App\\Service\\BrokenService', 'check'];
         $action = new RowAction(name: 'broken', label: 'Broken', condition: $condition);
 
         $checker = new RowActionVisibilityChecker(

@@ -84,7 +84,7 @@ final class DoctrineDataSourceSearchAwareTest extends TestCase
     private function makeDataSource(?string $entityClass = null, ?Admin $admin = null): DoctrineDataSource
     {
         /** @var class-string|null $entityClass */
-        $entityClass ??= 'App\\Entity\\Product'; // @phpstan-ignore varTag.nativeType
+        $entityClass ??= 'App\\Entity\\Product';
         return new DoctrineDataSource(
             entityClass: $entityClass,
             adminAttribute: $admin ?? new Admin(),

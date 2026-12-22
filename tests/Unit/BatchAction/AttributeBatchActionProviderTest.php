@@ -32,7 +32,7 @@ final class AttributeBatchActionProviderTest extends TestCase
     public function doesNotSupportNonExistentClass(): void
     {
         /** @var class-string $missing */
-        $missing = 'App\\Entity\\DoesNotExist'; // @phpstan-ignore varTag.nativeType
+        $missing = 'App\\Entity\\DoesNotExist';
         $this->assertFalse($this->provider->supports($missing));
     }
 
@@ -47,7 +47,7 @@ final class AttributeBatchActionProviderTest extends TestCase
     public function returnsEmptyArrayForNonExistentEntityClass(): void
     {
         /** @var class-string $missing */
-        $missing = 'App\\Entity\\DoesNotExist'; // @phpstan-ignore varTag.nativeType
+        $missing = 'App\\Entity\\DoesNotExist';
 
         $this->assertSame([], $this->provider->getActions($missing));
     }
