@@ -262,6 +262,15 @@ It also no longer falls back silently:
 **Action:** If you pass `repositoryMethod`, confirm the method exists and returns a `QueryBuilder` with
 root alias `e`. Lists that were unintentionally showing every row will now show the restricted set.
 
+### `AdminEntityDataRuntime` requires `AttributeHelper` (0.18 → 0.y)
+
+`AdminEntityDataRuntime::__construct()` now requires an `AttributeHelper` as its
+fourth argument. The optional `NormalizerInterface` is now the fifth argument.
+
+**Action:** Autowired bundle services need no change. Update direct
+instantiations and custom service definitions to provide `AttributeHelper`;
+move any positional normalizer argument to the fifth position.
+
 ---
 
 ## No Action Needed
