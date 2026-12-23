@@ -7,6 +7,139 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
+## [0.19.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.18.1...v0.19.0) (2026-12-23)
+
+### ⚠ BREAKING CHANGES
+
+
+##### Attribute
+
+* Remove deprecated string form of ColumnPermission [#24](https://github.com/kachnitel/FrdAdminBundle/issues/24) ([44ecb9](https://github.com/kachnitel/FrdAdminBundle/commit/44ecb9602ba86126f31fbb50d69791911d4e07bf))
+
+##### Forms
+
+* Keep excludeColumns off generated forms [#[Admin(excludeColumns)]](https://github.com/kachnitel/FrdAdminBundle/issues/[Admin(excludeColumns)]), [#[AdminColumn(editable:](https://github.com/kachnitel/FrdAdminBundle/issues/[AdminColumn(editable:) ([582bc4](https://github.com/kachnitel/FrdAdminBundle/commit/582bc43ec0f5f1d1353541de6040bbf850183f32))
+* Properties in #[Admin(excludeColumns)] are no longer on the generated New/Edit form unless marked #[AdminColumn(editable: true)]. ([582bc4](https://github.com/kachnitel/FrdAdminBundle/commit/582bc43ec0f5f1d1353541de6040bbf850183f32))
+
+##### Show
+
+* Hide excludeColumns on the show page [#[Admin(excludeColumns)].](https://github.com/kachnitel/FrdAdminBundle/issues/[Admin(excludeColumns)].) ([ce7ec7](https://github.com/kachnitel/FrdAdminBundle/commit/ce7ec75350a9867f1ba293eff605714bf14ccd31))
+* The show page and admin_get_entity_data()/admin_get_entity_columns() no longer return properties listed in #[Admin(excludeColumns)]. ([ce7ec7](https://github.com/kachnitel/FrdAdminBundle/commit/ce7ec75350a9867f1ba293eff605714bf14ccd31))
+
+### Features
+
+
+##### Docs
+
+* Add jscpd badge to readme ([e22448](https://github.com/kachnitel/FrdAdminBundle/commit/e2244820107659b47480f59cd92e1b4c5a6135b4))
+
+##### Tests
+
+* Add missing ADMIN_ARCHIVE to AdminEntityVoterTest ([712b60](https://github.com/kachnitel/FrdAdminBundle/commit/712b60cc5a4cf9180966009ab083996da522b77a))
+* Simplify template override testing [#26](https://github.com/kachnitel/FrdAdminBundle/issues/26) ([e3d8f2](https://github.com/kachnitel/FrdAdminBundle/commit/e3d8f295a7e138ddce2ce53b198d97c428ecc271))
+
+### Bug Fixes
+
+* Immutable Doctrine date/time types missing from filter auto-detection [#18](https://github.com/kachnitel/FrdAdminBundle/issues/18) ([2ca31d](https://github.com/kachnitel/FrdAdminBundle/commit/2ca31d45616cbd15f371ff103ce2b623f27d1e27))
+
+##### Datasource
+
+* Pass repositoryMethod through DoctrineDataSource and throw when repositoryMethod does not exist ([6d6ac8](https://github.com/kachnitel/FrdAdminBundle/commit/6d6ac85f5587ad34f3e071c5e088be4e3a52f3f1))
+
+##### Filters
+
+* Auto-detect relation search field in label display order ([4f3fad](https://github.com/kachnitel/FrdAdminBundle/commit/4f3fadde83c661e7b8b2e0b33379b92d925e3fcf))
+
+##### Tests
+
+* Allow Stubby Mocks in EditableEvaluatorTest ([477da6](https://github.com/kachnitel/FrdAdminBundle/commit/477da62061bcbe2da88ed6f6f3b02001e78122a3))
+* Mocks and notices in BatchActionRuntimeTest ([3f79e1](https://github.com/kachnitel/FrdAdminBundle/commit/3f79e14c7cfe944d55c0d3a3f9cec633013a11dc))
+
+### Code Refactoring
+
+* Deduplicate entity label generation [#19](https://github.com/kachnitel/FrdAdminBundle/issues/19) ([87b18c](https://github.com/kachnitel/FrdAdminBundle/commit/87b18c17d8f5a9f77c685924e7c5a6a9b1e4d544))
+* Deduplicate shared code ([99b06d](https://github.com/kachnitel/FrdAdminBundle/commit/99b06db2e769f191390143bcf7b8424138128ce8))
+* EntityList::getEntities class complexity break down ([263027](https://github.com/kachnitel/FrdAdminBundle/commit/263027f510188808bc3631a14e7d29aeb06c9a3d))
+
+##### Command
+
+* Move admin config rows out of displayAdminConfiguration ([907043](https://github.com/kachnitel/FrdAdminBundle/commit/9070436b5e5703f115d1bfef7c34ae64016c2d64))
+* Reuse search field priority in admin:debug:filters ([8a047c](https://github.com/kachnitel/FrdAdminBundle/commit/8a047ca2cea57ace6e9eab2d870392a8b6d47b22))
+
+##### Controller
+
+* Extract archive flow into ArchiveActionTrait ([4eddc6](https://github.com/kachnitel/FrdAdminBundle/commit/4eddc684626be4eb10471f4c65a1f8b0b2b86571))
+
+##### Editability
+
+* Share AdminColumnEditableEvaluator with AdminColumnEditabilityResolver ([04ac52](https://github.com/kachnitel/FrdAdminBundle/commit/04ac52fdcb644beefc902b93d74f0c7e4cc0136b))
+
+##### Forms
+
+* Extract DynamicFormOptionsFactory for entity form components [#21](https://github.com/kachnitel/FrdAdminBundle/issues/21) ([6a3761](https://github.com/kachnitel/FrdAdminBundle/commit/6a37618d8ae321625ed978cbc00f05a5c6f0b4dc))
+
+##### Jscpd
+
+* Deduplicate DI condition evaluation ([c4b98c](https://github.com/kachnitel/FrdAdminBundle/commit/c4b98cf6a5b0b7d52ea510eb2d591abccba0a144))
+
+##### Phpmd
+
+* Resolve complexity, coupling and method-count violations ([f528cb](https://github.com/kachnitel/FrdAdminBundle/commit/f528cb861a3f986c0f99fc0d87a354f170e3aa7b))
+
+##### Utils
+
+* Consolidate entity slug generation into Text::slugify() [#14](https://github.com/kachnitel/FrdAdminBundle/issues/14) ([fe8d56](https://github.com/kachnitel/FrdAdminBundle/commit/fe8d562af12e3bc8cd61eb2139dd0a8b9b12b515))
+* Consolidate scalar coercion into ObjectHelper::stringify() [#15](https://github.com/kachnitel/FrdAdminBundle/issues/15) ([9e5c68](https://github.com/kachnitel/FrdAdminBundle/commit/9e5c684f9e56b33f3234f388fc02236030ad6a8d))
+* Consolidate short class name onto ReflectionClass::getShortName() [#20](https://github.com/kachnitel/FrdAdminBundle/issues/20) ([3ddbe6](https://github.com/kachnitel/FrdAdminBundle/commit/3ddbe66477a1426eab113d732c2ba11dfeca4f42))
+
+### Tests
+
+
+##### Attribute,datasource
+
+* Use data providers in ColumnFilter and ColumnMetadata tests ([bb5fcb](https://github.com/kachnitel/FrdAdminBundle/commit/bb5fcb2c7d7e36ac824f87650e3c3397320ef2f9))
+
+##### Datasource
+
+* Use data providers in FilterMetadataTest ([f064b0](https://github.com/kachnitel/FrdAdminBundle/commit/f064b0b9357c330df9ec65aad7bbf47ea5fe61d0))
+* Use data providers in PaginatedResultTest ([498f98](https://github.com/kachnitel/FrdAdminBundle/commit/498f98ef5fc56311e73c9ba83abf023a4584ac5b))
+
+##### Filter
+
+* Use data provider for DateRangeFilter compact button labels ([bc3628](https://github.com/kachnitel/FrdAdminBundle/commit/bc3628c79807f42f4b97eb4e0867709ee2af69fe))
+
+##### Filters
+
+* Use a bare relation fixture for search field auto-detection ([f3ebd4](https://github.com/kachnitel/FrdAdminBundle/commit/f3ebd42119ec1a35044eece5d94da789e8e08021))
+
+##### Forms
+
+* Remove dead AutoEntityForm and password-guessing scaffolding (closes #25) ([c0e4af](https://github.com/kachnitel/FrdAdminBundle/commit/c0e4af22e07f8e8670472883f573a52865765902))
+
+##### Inline-edit
+
+* Tag EntityListEditTest and tidy group names ([199488](https://github.com/kachnitel/FrdAdminBundle/commit/199488b7965be3e8fb53d8c01cbb04801732cc46))
+
+##### Security
+
+* Drop duplicate AdminEntityVoter tests already covered by providers ([eae2e7](https://github.com/kachnitel/FrdAdminBundle/commit/eae2e7eb605949c7bc9cfb5f63194c45d8e8e549))
+* Use data providers in ColumnPermissionServiceTest ([428b26](https://github.com/kachnitel/FrdAdminBundle/commit/428b26e1df57d81a03fb4b5d44c91d765c7e63f2))
+
+### Documentation
+
+* Add AdminEntityDataRuntime >0.18 constructor change to UPGRADE.md ([7151cd](https://github.com/kachnitel/FrdAdminBundle/commit/7151cd1289877de412fb70ccc1d30959db05f62e))
+
+##### Column-permission
+
+* Drop unenforced ADMIN_DELETE from service docblock ([a2b5db](https://github.com/kachnitel/FrdAdminBundle/commit/a2b5db19bf83a1659824bdfcdcf9fc33ee144d1f))
+
+##### Inline-edit
+
+* Correct AdminColumn vs ColumnPermission comparison ([4285d6](https://github.com/kachnitel/FrdAdminBundle/commit/4285d699a27240ba6d74e166642543dbf865e4f4))
+
+
+---
+
 ## [0.18.1](https://github.com/kachnitel/FrdAdminBundle/compare/v0.18.0...v0.18.1) (2026-12-12)
 
 ### Bug Fixes
