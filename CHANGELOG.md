@@ -7,7 +7,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
-## [0.19.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.18.1...v0.19.0) (2026-12-23)
+## [0.19.1](https://github.com/kachnitel/FrdAdminBundle/compare/v0.19.0...v0.19.1) (2026-12-25)
+
+### Features
+
+* Add optional filter/sort parameters to admin_collection_url ([0d94ad](https://github.com/kachnitel/FrdAdminBundle/commit/0d94ada4839c7f0b7aec289b28e645ffff1940fe))
+
+##### Ci
+
+* Add MariaDB to the database test in CI ([d93951](https://github.com/kachnitel/FrdAdminBundle/commit/d93951371a3409b42a47653498988aa4ebdddccd))
+
+##### Tests
+
+* Add QueryCompatibilityDatabaseTest ([df3717](https://github.com/kachnitel/FrdAdminBundle/commit/df3717c56216354af1626599427baf148670b5fe))
+
+### Bug Fixes
+
+* Fall back to default sort direction on invalid parameter ([5cf4f0](https://github.com/kachnitel/FrdAdminBundle/commit/5cf4f080969a1690729a2af237ce4870a76aa4eb))
+
+##### Dependency
+
+* Update EntityComponentsBundle to fix empty value on inline edit ([6860ca](https://github.com/kachnitel/FrdAdminBundle/commit/6860ca55bf4b5aa6309ef8ec2da937e48b54bfe3))
+
+### Code Refactoring
+
+* Extract shared logic from AdminAction Providers to parent ([3e01f5](https://github.com/kachnitel/FrdAdminBundle/commit/3e01f512851f6b1e7965f51747e22b9f3a14bdb4))
+
+### Tests
+
+
+##### Inline-edit
+
+* Add regression test for relationship edit losing value ([a91ab1](https://github.com/kachnitel/FrdAdminBundle/commit/a91ab145a2b37d87f9cb141ed48ea7ee86213cee))
+* Assert selectedId is dehydrated into live props ([6e4d78](https://github.com/kachnitel/FrdAdminBundle/commit/6e4d78aaebd539209ce523fee12268a16b975691))
+* Reproduce relationship edit loss through EntityList ([9f72b3](https://github.com/kachnitel/FrdAdminBundle/commit/9f72b324df1f69f222bfb1b51ba21cd6cad67b57))
+
+### Documentation
+
+* Improve docs on admin_collection_url ([2ce7e7](https://github.com/kachnitel/FrdAdminBundle/commit/2ce7e79a9144cdb79435eb175dc328786cde5c73))
+
+
+---
+
+## [0.19.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.18.1...v0.19.0) (2026-12-22)
 
 ### ⚠ BREAKING CHANGES
 
