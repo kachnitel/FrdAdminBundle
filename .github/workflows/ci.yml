@@ -104,7 +104,7 @@ jobs:
         run: composer phpunit
 
   database:
-    name: Database compatibility (SQLite, PostgreSQL, MySQL)
+    name: Database compatibility (SQLite, PostgreSQL, MySQL, MariaDB)
     runs-on: ubuntu-latest
 
     services:
@@ -133,10 +133,22 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MYSQL_ROOT_PASSWORD: app
+          MYSQL_DATABASE: app
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -165,4 +177,10 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           TEST_DATABASE_URL: 'mysql://root:app@127.0.0.1:3306/app'
+        run: vendor/bin/phpunit --group database
+
+      - name: Database tests (MariaDB)
+        if: ${{ !cancelled() }}
+        env:
+          TEST_DATABASE_URL: 'mysql://root:app@127.0.0.1:3307/app'
         run: vendor/bin/phpunit --group database
