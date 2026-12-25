@@ -58,22 +58,56 @@ Generates a URL to the admin detail page for a single related entity.
 
 Generates a URL to the target entity's admin list, scoped to the source entity's collection.
 
+To link to “all X belonging to this Y,” pass the Y object first and the name of
+its collection property second. The Doctrine mapping supplies the target entity
+and scope; you don't name a route or filter:
+
+```twig
+{# Show all sales order lines for this product #}
+{% set url = admin_collection_url(product, 'salesOrderLines') %}
+{% if url %}
+    <a href="{{ url }}">Sales</a>
+{% endif %}
+{# /admin/sales-order-line?collection=Product:42:salesOrderLines #}
+```
+
+The collection property must exist on the owner. A `ManyToOne` on the other
+side alone is not enough. If `SalesOrderLine::$product` exists but `Product`
+has no collection, add the inverse side; this requires no migration:
+
+```php
+// Product
+/** @var Collection<int, SalesOrderLine> */
+#[ORM\OneToMany(targetEntity: SalesOrderLine::class, mappedBy: 'product')]
+private Collection $salesOrderLines;
+
+public function __construct()
+{
+    $this->salesOrderLines = new ArrayCollection();
+}
+
+// SalesOrderLine
+#[ORM\ManyToOne(targetEntity: Product::class, inversedBy: 'salesOrderLines')]
+private ?Product $product = null;
+```
+
 **Parameters:**
 - `entity` - The source entity that owns the collection
 - `property` - The property name of the collection (e.g., `'orders'`, `'products'`)
 - `checkAccess` (optional, default: `true`) - Whether to check if current user can access the route
 
 **Returns:** `string|null` - The URL, or `null` if:
-- The target or the source entity class has no `#[Admin]` attribute
+- The property is not a collection-valued association, or the source entity has no id yet
+- The source or target entity class has no `#[Admin]` attribute
 - The user lacks permission to access the target's index route (when `checkAccess` is `true`)
-- The property is not a collection-valued association
-- The source entity has no id yet
 
 **Behavior:**
 
 The URL carries a compact scope in the `collection` query parameter, `Owner:id:property`. The index page turns it into the same exact `IN (subquery)` restriction that the [collection dialog](COLLECTION_DIALOG.md) uses, so the new-tab link and the dialog always list identical rows. This holds for **OneToMany**, bidirectional and unidirectional **ManyToMany** alike; it does not depend on `mappedBy`/`inversedBy` or on any column filter.
 
 The target page shows a "Orders of Customer #42" banner with a ✕ to clear the scope. Authorization is re-checked by `CollectionScopeResolver` on every query (owner is `#[Admin]`, class and column `ADMIN_SHOW`, object-level `ADMIN_SHOW` on the owner), so editing the URL by hand cannot widen access; a malformed or unknown value is a 404.
+
+Use a collection scope instead of `columnFilters` when you need an exact owner match: column filters do text search and may match other entities with similar values, such as products with similar SKUs.
 
 ```twig
 {# Link to orders of this customer #}
