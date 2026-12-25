@@ -90,6 +90,22 @@ final class ColumnPermissionListQueryTest extends ComponentTestCase
     }
 
     #[PHPUnit\Test]
+    public function sortDirectionCannotAddASecondarySortOnDeniedColumn(): void
+    {
+        $expected = $this->names($this->list([
+            'sortBy' => 'publicField',
+            'sortDirection' => 'DESC',
+        ]));
+        $list = $this->list([
+            'sortBy' => 'publicField',
+            'sortDirection' => 'ASC, e.salary ASC',
+        ]);
+
+        $this->assertSame($expected, $this->names($list));
+        $this->assertSame('DESC', $list->sortDirection);
+    }
+
+    #[PHPUnit\Test]
     public function searchHelpLabelsOmitDeniedColumns(): void
     {
         $labels = $this->list([])->getGlobalSearchColumnLabels();

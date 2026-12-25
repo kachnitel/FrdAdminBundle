@@ -453,12 +453,24 @@ class EntityList
 
     private function normalizeSort(): void
     {
+        if (!$this->validateSortDirection($this->sortDirection)) {
+            $defaultDirection = $this->getDataSource()->getDefaultSortDirection();
+            $this->sortDirection = $this->validateSortDirection($defaultDirection)
+                ? $defaultDirection
+                : self::SORT_DESC;
+        }
+
         if ($this->isSortableColumn($this->sortBy)) {
             return;
         }
 
         $this->sortBy = $this->getDataSource()->getDefaultSortBy();
         $this->sortDirection = $this->getDataSource()->getDefaultSortDirection();
+    }
+
+    private function validateSortDirection(string $sortDirection): bool
+    {
+        return in_array($sortDirection, [self::SORT_ASC, self::SORT_DESC], true);
     }
 
     /**
