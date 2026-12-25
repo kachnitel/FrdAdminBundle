@@ -54,7 +54,15 @@ Generates a URL to the admin detail page for a single related entity.
 {% set url = admin_entity_url(orderItem.product, false) %}
 ```
 
-### `admin_collection_url(entity, property, checkAccess = true)`
+### `admin_collection_url()`
+
+```text
+admin_collection_url(
+    entity, property, checkAccess = true, queryParameters = {},
+    columnFilters = null, search = null, sortBy = null,
+    sortDirection = null, page = null, itemsPerPage = null, showArchived = null
+)
+```
 
 Generates a URL to the target entity's admin list, scoped to the source entity's collection.
 
@@ -91,10 +99,33 @@ public function __construct()
 private ?Product $product = null;
 ```
 
+Use named arguments for built-in list controls, including filters and sorting:
+
+```twig
+{% set url = admin_collection_url(
+    product,
+    'salesOrderLines',
+    columnFilters: {status: 'open'},
+    sortBy: 'createdAt',
+    sortDirection: 'DESC'
+) %}
+```
+
+Use `queryParameters` for parameters outside the bundle's built-in list controls.
+Explicit named arguments override matching keys in `queryParameters`.
+
 **Parameters:**
 - `entity` - The source entity that owns the collection
 - `property` - The property name of the collection (e.g., `'orders'`, `'products'`)
 - `checkAccess` (optional, default: `true`) - Whether to check if current user can access the route
+- `queryParameters` (optional, default: `{}`) - Additional list query parameters
+- `columnFilters` (optional, default: `null`) - Map of column names to filter values
+- `search` (optional, default: `null`) - List search term
+- `sortBy` (optional, default: `null`) - Column to sort by
+- `sortDirection` (optional, default: `null`) - Sort direction (`ASC` or `DESC`)
+- `page` (optional, default: `null`) - Page number
+- `itemsPerPage` (optional, default: `null`) - Number of rows per page
+- `showArchived` (optional, default: `null`) - Whether to include archived rows
 
 **Returns:** `string|null` - The URL, or `null` if:
 - The property is not a collection-valued association, or the source entity has no id yet
@@ -106,6 +137,8 @@ private ?Product $product = null;
 The URL carries a compact scope in the `collection` query parameter, `Owner:id:property`. The index page turns it into the same exact `IN (subquery)` restriction that the [collection dialog](COLLECTION_DIALOG.md) uses, so the new-tab link and the dialog always list identical rows. This holds for **OneToMany**, bidirectional and unidirectional **ManyToMany** alike; it does not depend on `mappedBy`/`inversedBy` or on any column filter.
 
 The target page shows a "Orders of Customer #42" banner with a ✕ to clear the scope. Authorization is re-checked by `CollectionScopeResolver` on every query (owner is `#[Admin]`, class and column `ADMIN_SHOW`, object-level `ADMIN_SHOW` on the owner), so editing the URL by hand cannot widen access; a malformed or unknown value is a 404.
+
+The generated `entitySlug` and `collection` parameters take precedence over matching keys in `queryParameters`, so extra parameters cannot replace the target or remove the collection scope.
 
 Use a collection scope instead of `columnFilters` when you need an exact owner match: column filters do text search and may match other entities with similar values, such as products with similar SKUs.
 

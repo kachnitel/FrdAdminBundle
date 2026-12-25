@@ -61,9 +61,29 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
      * Works for OneToMany and both ManyToMany variants. Returns null when the property
      * is not a collection, the owner or target has no #[Admin] attribute, the owner has
      * no id yet, or (with $checkAccess) the target's index is not accessible.
+     *
+     * @param array<string, mixed> $queryParameters Additional list query parameters
+     * @param array<string, mixed>|null $columnFilters List column filters
+     * @param string|null $search List search term
+     * @param string|null $sortBy List sort column
+     * @param string|null $sortDirection List sort direction
+     * @param int|null $page List page number
+     * @param int|null $itemsPerPage Number of rows per page
+     * @param bool|null $showArchived Whether to include archived rows
      */
-    public function getCollectionAdminUrl(object $entity, string $property, bool $checkAccess = true): ?string
-    {
+    public function getCollectionAdminUrl(
+        object $entity,
+        string $property,
+        bool $checkAccess = true,
+        array $queryParameters = [],
+        ?array $columnFilters = null,
+        ?string $search = null,
+        ?string $sortBy = null,
+        ?string $sortDirection = null,
+        ?int $page = null,
+        ?int $itemsPerPage = null,
+        ?bool $showArchived = null,
+    ): ?string {
         $targetClass = $this->resolveCollectionTarget($entity, $property);
         $ownerId     = method_exists($entity, 'getId') ? $entity->getId() : null;
 
@@ -77,14 +97,30 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
             return null;
         }
 
-        return $this->router->generate($route, [
-            'entitySlug'                        => Text::slugify($targetShortName),
-            CollectionScopeParameter::QUERY_KEY => CollectionScopeParameter::encode(
-                ObjectHelper::getRealClass($entity),
-                $ownerId,
-                $property,
-            ),
-        ]);
+        $listParameters = array_filter([
+            'columnFilters' => $columnFilters,
+            'search' => $search,
+            'sortBy' => $sortBy,
+            'sortDirection' => $sortDirection,
+            'page' => $page,
+            'itemsPerPage' => $itemsPerPage,
+            'showArchived' => $showArchived,
+        ], static fn (mixed $value): bool => $value !== null);
+
+        $parameters = array_replace(
+            $queryParameters,
+            $listParameters,
+            [
+                'entitySlug'                        => Text::slugify($targetShortName),
+                CollectionScopeParameter::QUERY_KEY => CollectionScopeParameter::encode(
+                    ObjectHelper::getRealClass($entity),
+                    $ownerId,
+                    $property,
+                ),
+            ],
+        );
+
+        return $this->router->generate($route, $parameters);
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────

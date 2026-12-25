@@ -260,6 +260,90 @@ class AdminEntityUrlRuntimeTest extends TestCase
         $this->assertSame('/admin/tag-entity?collection=x', $runtime->getCollectionAdminUrl($this->ownerWithId(1), 'tagEntities'));
     }
 
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('collection-scope')]
+    public function getCollectionAdminUrlIncludesAdditionalQueryParametersWithoutOverridingScope(): void
+    {
+        $this->stubCollectionMetadata(TagEntity::class);
+        $this->entityDiscovery->method('isAdminEntity')->willReturn(true);
+        $this->adminRouteRuntime->method('getRoute')->willReturn('app_admin_entity_index');
+        $this->adminRouteRuntime->method('isActionAccessible')->willReturn(true);
+
+        $this->router
+            ->expects($this->once())
+            ->method('generate')
+            ->with(
+                'app_admin_entity_index',
+                [
+                    'columnFilters' => ['status' => 'open'],
+                    'entitySlug' => 'tag-entity',
+                    CollectionScopeParameter::QUERY_KEY => 'TestEntity:1:tagEntities',
+                ],
+            )
+            ->willReturn('/admin/tag-entity?collection=x&columnFilters%5Bstatus%5D=open');
+
+        $runtime = $this->createRuntime($this->entityDiscovery, $this->em);
+
+        $this->assertSame(
+            '/admin/tag-entity?collection=x&columnFilters%5Bstatus%5D=open',
+            $runtime->getCollectionAdminUrl(
+                $this->ownerWithId(1),
+                'tagEntities',
+                queryParameters: [
+                    'columnFilters' => ['status' => 'open'],
+                    CollectionScopeParameter::QUERY_KEY => 'Other:99:otherCollection',
+                ],
+            ),
+        );
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('collection-scope')]
+    public function getCollectionAdminUrlAcceptsNamedListParameters(): void
+    {
+        $this->stubCollectionMetadata(TagEntity::class);
+        $this->entityDiscovery->method('isAdminEntity')->willReturn(true);
+        $this->adminRouteRuntime->method('getRoute')->willReturn('app_admin_entity_index');
+        $this->adminRouteRuntime->method('isActionAccessible')->willReturn(true);
+
+        $this->router
+            ->expects($this->once())
+            ->method('generate')
+            ->with(
+                'app_admin_entity_index',
+                [
+                    'columnFilters' => ['status' => 'open'],
+                    'search' => 'north',
+                    'sortBy' => 'createdAt',
+                    'sortDirection' => 'ASC',
+                    'page' => 2,
+                    'itemsPerPage' => 50,
+                    'showArchived' => false,
+                    'entitySlug' => 'tag-entity',
+                    CollectionScopeParameter::QUERY_KEY => 'TestEntity:1:tagEntities',
+                ],
+            )
+            ->willReturn('/admin/tag-entity?collection=x&columnFilters%5Bstatus%5D=open');
+
+        $runtime = $this->createRuntime($this->entityDiscovery, $this->em);
+
+        $this->assertSame(
+            '/admin/tag-entity?collection=x&columnFilters%5Bstatus%5D=open',
+            $runtime->getCollectionAdminUrl(
+                $this->ownerWithId(1),
+                'tagEntities',
+                queryParameters: ['columnFilters' => ['status' => 'closed']],
+                columnFilters: ['status' => 'open'],
+                search: 'north',
+                sortBy: 'createdAt',
+                sortDirection: 'ASC',
+                page: 2,
+                itemsPerPage: 50,
+                showArchived: false,
+            ),
+        );
+    }
+
     /**
      * @param class-string $targetClass
      */
