@@ -19,6 +19,7 @@ class EntityListColumnService
 {
     public function __construct(
         private readonly ColumnPermissionService $columnPermissionService,
+        private readonly ListQueryColumnGuard $columnGuard,
     ) {}
 
     /**
@@ -52,6 +53,8 @@ class EntityListColumnService
         return array_values(array_filter(
             $allColumns,
             fn(string $col): bool => !in_array($col, $denied, true)
+                // A related column is only visible if every segment of its path is
+                && (!str_contains($col, '.') || $this->columnGuard->canViewPath($entityClass, $col))
         ));
     }
 

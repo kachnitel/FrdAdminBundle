@@ -10,6 +10,7 @@ use Kachnitel\DataSourceContracts\FilterMetadata;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListColumnService;
+use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +32,10 @@ final class EntityListColumnServiceTest extends TestCase
         $this->columnPermissionService = $this->createMock(ColumnPermissionService::class);
         $this->dataSource = $this->createMock(DataSourceInterface::class);
 
-        $this->service = new EntityListColumnService($this->columnPermissionService);
+        $this->service = new EntityListColumnService(
+            $this->columnPermissionService,
+            $this->createStub(ListQueryColumnGuard::class),
+        );
     }
 
     // --- getPermittedColumns ---

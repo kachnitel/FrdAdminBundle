@@ -62,7 +62,7 @@ class ListQueryColumnGuard
 
         $permitted = array_values(array_filter(
             $fields,
-            fn (mixed $field): bool => is_string($field) && $this->canSearchPath($targetClass, $field),
+            fn (mixed $field): bool => is_string($field) && $this->canViewPath($targetClass, $field),
         ));
 
         return $permitted === [] ? null : ['searchFields' => $permitted] + $metadata;
@@ -77,12 +77,27 @@ class ListQueryColumnGuard
      */
     public function sortField(string $entityClass, string $sortBy, array $denied): string
     {
-        // Compare the root segment so a dotted path ("salary.x") can't sidestep the check.
-        if (!in_array(explode('.', $sortBy, 2)[0], $denied, true)) {
+        if (!$this->isDenied($entityClass, $sortBy, $denied)) {
             return $sortBy;
         }
 
         return $this->em->getClassMetadata($entityClass)->getIdentifierFieldNames()[0] ?? 'id';
+    }
+
+    /**
+     * Whether a column or path of $entityClass is hidden from the current user.
+     *
+     * @param class-string $entityClass
+     * @param list<string> $denied Result of deniedColumns($entityClass)
+     */
+    public function isDenied(string $entityClass, string $path, array $denied): bool
+    {
+        // The root segment is compared first, so "salary.x" can't sidestep the check.
+        if (in_array(explode('.', $path, 2)[0], $denied, true)) {
+            return true;
+        }
+
+        return str_contains($path, '.') && !$this->canViewPath($entityClass, $path);
     }
 
     /**
@@ -91,7 +106,7 @@ class ListQueryColumnGuard
      *
      * @param class-string $class
      */
-    private function canSearchPath(string $class, string $path): bool
+    public function canViewPath(string $class, string $path): bool
     {
         foreach (explode('.', $path) as $segment) {
             if (!$this->columnPermissions->canPerformAction($class, $segment, AdminEntityVoter::ADMIN_SHOW)) {
