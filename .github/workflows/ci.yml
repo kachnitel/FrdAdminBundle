@@ -102,3 +102,67 @@ jobs:
 
       - name: Run tests
         run: composer phpunit
+
+  database:
+    name: Database compatibility (SQLite, PostgreSQL, MySQL)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: app
+          MYSQL_DATABASE: app
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -papp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, pdo_pgsql, pdo_mysql
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Database tests (SQLite)
+        if: ${{ !cancelled() }}
+        env:
+          TEST_DATABASE_URL: 'sqlite:///:memory:'
+        run: vendor/bin/phpunit --group database
+
+      - name: Database tests (PostgreSQL)
+        if: ${{ !cancelled() }}
+        env:
+          TEST_DATABASE_URL: 'postgresql://app:app@127.0.0.1:5432/app'
+        run: vendor/bin/phpunit --group database
+
+      - name: Database tests (MySQL)
+        if: ${{ !cancelled() }}
+        env:
+          TEST_DATABASE_URL: 'mysql://root:app@127.0.0.1:3306/app'
+        run: vendor/bin/phpunit --group database
