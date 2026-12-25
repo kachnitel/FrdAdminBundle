@@ -9,6 +9,8 @@ use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\Text;
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Design\ExcessiveParameterList;
 use Symfony\Component\Routing\RouterInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -71,6 +73,7 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
      * @param int|null $itemsPerPage Number of rows per page
      * @param bool|null $showArchived Whether to include archived rows
      */
+    #[SuppressWarnings(ExcessiveParameterList::class)]
     public function getCollectionAdminUrl(
         object $entity,
         string $property,
