@@ -40,7 +40,7 @@ The attribute is placed on the entity **class** and can be repeated for multiple
     name: 'activityBadge',
     template: 'admin/columns/activity_badge.html.twig',
     label: 'Activity',
-    sortable: false,
+    sortField: 'lastActivityAt',
 )]
 #[AdminCustomColumn(
     name: 'priceFormatted',
@@ -57,7 +57,10 @@ class Product { }
 | `name`     | `string` | **required** | Unique column identifier |
 | `template` | `string` | **required** | Twig template path for this cell |
 | `label`    | `?string`| `null`       | Column header label (humanised from `name` when null) |
-| `sortable` | `bool`   | `false`      | Whether a sort link is rendered (no DB field = false by default) |
+| `sortField` | `?string` | `null`     | Field or to-one path used to sort, filter and search this column. Omit for neither |
+
+`sortField` takes a Doctrine field (`'lastName'`) or a path (`'order.status'`). A path
+ending in a relation can be filtered but not sorted.
 
 ## Column Ordering
 

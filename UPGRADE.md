@@ -27,6 +27,14 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
+### `AdminCustomColumn::$sortable` replaced by `$sortField` (0.x → 0.y)
+
+A custom column is now sorted, filtered and searched through an explicit field.
+
+**Action:** Replace `sortable: true` with `sortField: '<field>'` and remove
+`sortable: false`. A custom column that overrides a real property and has no
+`sortField` also loses that property's filter; add `sortField` to keep it.
+
 ### `excludeColumns` now applies to the show page and generated forms (0.18 → 0.y)
 
 Properties listed in `#[Admin(excludeColumns: [...])]` are no longer added to the
