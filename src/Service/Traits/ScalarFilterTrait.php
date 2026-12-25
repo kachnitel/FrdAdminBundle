@@ -20,6 +20,13 @@ trait ScalarFilterTrait
     abstract protected function getFilterContext(string $column, array $metadata): array;
 
     /**
+     * DQL expression the filter on $column compares against.
+     *
+     * @param array<string, mixed> $metadata
+     */
+    abstract private function dqlField(string $column, array $metadata): string;
+
+    /**
      * Right-hand side of a case-insensitive LIKE for the bound parameter $paramName.
      */
     abstract protected function likeParameter(string $paramName): string;
@@ -45,11 +52,11 @@ trait ScalarFilterTrait
 
         if ($operator === 'LIKE') {
             $qb->andWhere($qb->expr()->like(
-                $fieldExpression ?? ('LOWER(e.' . $column . ')'),
+                $fieldExpression ?? ('LOWER(' . $this->dqlField($column, $metadata) . ')'),
                 $this->likeParameter($paramName),
             ))->setParameter($paramName, '%' . $stringValue . '%');
         } else {
-            $qb->andWhere('e.' . $column . ' ' . $operator . ' :' . $paramName)
+            $qb->andWhere($this->dqlField($column, $metadata) . ' ' . $operator . ' :' . $paramName)
                 ->setParameter($paramName, $value);
         }
     }
@@ -69,12 +76,12 @@ trait ScalarFilterTrait
                 return;
             }
 
-            $qb->andWhere($qb->expr()->in('e.' . $column, ':' . $paramName))
+            $qb->andWhere($qb->expr()->in($this->dqlField($column, $metadata), ':' . $paramName))
                 ->setParameter($paramName, $values);
             return;
         }
 
-        $qb->andWhere('e.' . $column . ' ' . $operator . ' :' . $paramName)
+        $qb->andWhere($this->dqlField($column, $metadata) . ' ' . $operator . ' :' . $paramName)
             ->setParameter($paramName, $value);
     }
 

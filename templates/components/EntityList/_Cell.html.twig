@@ -21,6 +21,26 @@
         cell: true
     }, ignore_missing = true) }}
 
+{% elseif admin_is_path_column(component.entityClass, slot) %}
+    {# Related column ("order.status"): rendered as the related entity's own cell, never editable #}
+    {% set related = admin_path_cell(entity, component.entityClass, slot) %}
+    {% if related %}
+        {{ include(related.templates, {
+            entity: related.entity,
+            value: value,
+            property: related.property,
+            cell: true,
+            embedded: component.embedded
+        }, ignore_missing = true) }}
+    {% else %}
+        {{ include('@KachnitelAdmin/types/_preview.html.twig', {
+            entity: entity,
+            value: null,
+            property: slot,
+            cell: true
+        }) }}
+    {% endif %}
+
 {% elseif rowEditing %}
     {# Inline edit mode for Doctrine entities.
         The Field LiveComponent renders both the display value and its own

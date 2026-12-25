@@ -30,6 +30,7 @@ use Attribute;
  *     name: 'fullName',
  *     label: 'Full Name',
  *     template: 'admin/columns/user_full_name.html.twig',
+ *     sortField: 'lastName',
  * )]
  * class User { }
  * ```
@@ -43,12 +44,13 @@ class AdminCustomColumn
      * @param string      $name     Unique column identifier — must match name used in Admin::columns
      * @param string      $template Twig template path for rendering the cell
      * @param string|null $label    Column header label (humanised from name when null)
-     * @param bool        $sortable Whether the column header renders a sort link (default false — no DB field)
+     * @param string|null $sortField Doctrine field or to-one path ("order.status") used to sort and
+     *                               filter this column. Omit for neither.
      */
     public function __construct(
         public readonly string $name,
         public readonly string $template,
         public readonly ?string $label = null,
-        public readonly bool $sortable = false,
+        public readonly ?string $sortField = null,
     ) {}
 }

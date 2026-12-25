@@ -134,6 +134,11 @@ class AdminEntityInfoRuntime
     {
         $entityClass = ObjectHelper::getRealClass($entity);
 
+        // Related columns ("order.status") are never edited inline; embedded fields still are
+        if (str_contains($column, '.') && !$this->em->getClassMetadata($entityClass)->hasField($column)) {
+            return null;
+        }
+
         try {
             $metadata = $this->em->getClassMetadata($entityClass);
 

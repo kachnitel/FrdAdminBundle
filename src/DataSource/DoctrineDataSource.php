@@ -6,6 +6,9 @@ namespace Kachnitel\AdminBundle\DataSource;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Kachnitel\AdminBundle\ColumnPath\ColumnPath;
+use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Utils\Text;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
@@ -66,6 +69,8 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
      * through DataSourceRegistry, so it must never outlive the query it was set for.
      */
     private ?string $repositoryMethod = null;
+
+    private ?ColumnPathResolver $pathResolver = null;
 
     /**
      * @param class-string $entityClass Fully-qualified entity class name
@@ -163,11 +168,20 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
         $customColumns = $this->customColumnProvider->getCustomColumns($this->entityClass);
         $columnAttrs   = $this->columnAttributeProvider->getColumnAttributes($this->entityClass);
 
+        $sortFields    = $this->customColumnProvider->getSortFields($this->entityClass);
+
         $this->columnsCache = [];
 
         foreach ($this->getColumnNames($metadata, $customColumns) as $columnName) {
             if (isset($customColumns[$columnName])) {
-                $this->columnsCache[$columnName] = $customColumns[$columnName];
+                $this->columnsCache[$columnName] = isset($sortFields[$columnName])
+                    ? $this->checkSortField($customColumns[$columnName], $sortFields[$columnName])
+                    : $customColumns[$columnName];
+                continue;
+            }
+
+            if ($this->paths()->isPath($this->entityClass, $columnName)) {
+                $this->columnsCache[$columnName] = $this->pathColumn($columnName);
                 continue;
             }
 
@@ -209,6 +223,8 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
             $this->filtersCache[$name] = $this->filterConverter->convert($name, $config);
         }
 
+        $this->addPathAndCustomFilters($filterableColumns);
+
         return $this->filtersCache;
     }
 
@@ -248,9 +264,14 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
         $repositoryMethod       = $this->repositoryMethod;
         $this->repositoryMethod = null;
 
+        $sortFields = $this->customColumnProvider->getSortFields($this->entityClass);
+
         $filterMetadata = [];
         foreach ($this->getFilters() as $name => $filter) {
             $filterMetadata[$name] = $filter->toArray();
+            if (isset($sortFields[$name])) {
+                $filterMetadata[$name]['path'] = $sortFields[$name];
+            }
         }
 
         $result = $this->queryService->getEntities(
@@ -259,7 +280,7 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
             search: $search,
             columnFilters: $filters,
             filterMetadata: $filterMetadata,
-            sortBy: $sortBy,
+            sortBy: $sortFields[$sortBy] ?? $sortBy,
             sortDirection: $sortDirection,
             page: $page,
             itemsPerPage: $itemsPerPage,
@@ -312,11 +333,107 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
             return null;
         }
 
+        if ($this->paths()->isPath($this->entityClass, $field)) {
+            return $this->pathValue($item, $this->paths()->resolve($this->entityClass, $field));
+        }
+
         return $this->itemValueResolver->resolve(
             $item,
             $field,
             $this->em->getClassMetadata($this->entityClass),
         );
+    }
+
+    // ── Related columns ────────────────────────────────────────────────────────
+
+    private function paths(): ColumnPathResolver
+    {
+        return $this->pathResolver ??= new ColumnPathResolver($this->em);
+    }
+
+    private function pathColumn(string $name): ColumnMetadata
+    {
+        $path = $this->paths()->resolve($this->entityClass, $name);
+
+        return new ColumnMetadata(
+            name: $name,
+            label: Text::humanize(str_replace('.', '_', $name)),
+            type: $this->columnTypeMapper->getColumnType($this->em->getClassMetadata($path->leafClass), $path->leaf),
+            sortable: !$path->leafIsAssociation,
+        );
+    }
+
+    /**
+     * Fails early on a bad sortField. A relation can be filtered on but not sorted by.
+     */
+    private function checkSortField(ColumnMetadata $column, string $sortField): ColumnMetadata
+    {
+        if (!$this->paths()->resolve($this->entityClass, $sortField)->leafIsAssociation) {
+            return $column;
+        }
+
+        return new ColumnMetadata(
+            name: $column->name,
+            label: $column->label,
+            type: $column->type,
+            sortable: false,
+            template: $column->template,
+        );
+    }
+
+    private function pathValue(object $item, ColumnPath $path): mixed
+    {
+        foreach ($path->associations as $hop) {
+            $item = $this->itemValueResolver->resolve($item, $hop['property'], $this->em->getClassMetadata($hop['class']));
+            if (!is_object($item)) {
+                return null;
+            }
+        }
+
+        return $this->itemValueResolver->resolve($item, $path->leaf, $this->em->getClassMetadata($path->leafClass));
+    }
+
+    /**
+     * Path columns take the filter of their target property. Custom columns are
+     * filterable only through their sortField.
+     *
+     * @param array<string>|null $filterableColumns
+     */
+    private function addPathAndCustomFilters(?array $filterableColumns): void
+    {
+        $custom     = $this->customColumnProvider->getCustomColumns($this->entityClass);
+        $sortFields = $this->customColumnProvider->getSortFields($this->entityClass);
+
+        foreach (array_keys($custom) as $name) {
+            unset($this->filtersCache[$name]);
+        }
+
+        foreach ($this->adminAttribute->getColumns() ?? array_keys($custom) as $name) {
+            $target = isset($custom[$name]) ? ($sortFields[$name] ?? null) : null;
+            if (!isset($custom[$name]) && $this->paths()->isPath($this->entityClass, $name)) {
+                $target = $name;
+            }
+
+            if ($target === null || ($filterableColumns !== null && !in_array($name, $filterableColumns, true))) {
+                continue;
+            }
+
+            $path = $this->paths()->resolve($this->entityClass, $target);
+            if ($this->em->getClassMetadata($path->leafClass)->isCollectionValuedAssociation($path->leaf)) {
+                continue;
+            }
+
+            /** @var array{type?: string, label?: string|null, enabled?: bool, priority?: int}|null $config */
+            $config = $this->filterMetadataProvider->getFilterForProperty($path->leafClass, $path->leaf);
+            if ($config === null || !($config['enabled'] ?? true)) {
+                continue;
+            }
+
+            $config['label'] = isset($custom[$name]) ? $custom[$name]->label : Text::humanize(str_replace('.', '_', $name));
+            $this->filtersCache[$name] = $this->filterConverter->convert($name, $config);
+        }
+
+        uasort($this->filtersCache, static fn ($a, $b): int => $a->priority <=> $b->priority);
     }
 
     /**

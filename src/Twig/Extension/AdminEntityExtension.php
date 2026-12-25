@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Twig\Extension;
 
 use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityDataRuntime;
+use Kachnitel\AdminBundle\Twig\Runtime\AdminColumnPathRuntime;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityInfoRuntime;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -24,6 +25,8 @@ class AdminEntityExtension extends AbstractExtension
             new TwigFunction('admin_get_association_type', [AdminEntityDataRuntime::class, 'getAssociationType']),
             new TwigFunction('admin_get_property_type', [AdminEntityDataRuntime::class, 'getPropertyType']),
             new TwigFunction('admin_column_templates', [AdminEntityInfoRuntime::class, 'getColumnTemplates']),
+            new TwigFunction('admin_is_path_column', [AdminColumnPathRuntime::class, 'isPathColumn']),
+            new TwigFunction('admin_path_cell', [AdminColumnPathRuntime::class, 'getPathCell']),
             // Convenience: combines admin_is_collection + admin_get_property_type + admin_column_templates
             new TwigFunction('admin_entity_column_templates', [AdminEntityInfoRuntime::class, 'getEntityColumnTemplates']),
             new TwigFunction('admin_field_component_name', [AdminEntityInfoRuntime::class, 'getFieldComponentName']),

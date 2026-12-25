@@ -20,6 +20,13 @@ trait DateFilterTrait
     abstract protected function getFilterContext(string $column, array $metadata): array;
 
     /**
+     * DQL expression the filter on $column compares against.
+     *
+     * @param array<string, mixed> $metadata
+     */
+    abstract private function dqlField(string $column, array $metadata): string;
+
+    /**
      * Applies filtering logic for date/time columns.
      * For single date selection, matches the exact day (from 00:00:00 to 23:59:59).
      *
@@ -36,7 +43,7 @@ trait DateFilterTrait
         $startOfDay = \DateTime::createFromInterface($dateValue)->setTime(0, 0, 0);
         $endOfDay = \DateTime::createFromInterface($dateValue)->setTime(23, 59, 59);
 
-        $qb->andWhere('e.' . $column . ' BETWEEN :' . $paramName . '_start AND :' . $paramName . '_end')
+        $qb->andWhere($this->dqlField($column, $metadata) . ' BETWEEN :' . $paramName . '_start AND :' . $paramName . '_end')
             ->setParameter($paramName . '_start', $startOfDay)
             ->setParameter($paramName . '_end', $endOfDay);
     }
@@ -60,8 +67,8 @@ trait DateFilterTrait
         $from = $range['from'] ?? null;
         $to = $range['to'] ?? null;
 
-        $this->applyDateRangeBoundary($qb, $column, $paramName, $from, false);
-        $this->applyDateRangeBoundary($qb, $column, $paramName, $to, true);
+        $this->applyDateRangeBoundary($qb, $this->dqlField($column, $metadata), $paramName, $from, false);
+        $this->applyDateRangeBoundary($qb, $this->dqlField($column, $metadata), $paramName, $to, true);
     }
 
     private function createDate(mixed $value): \DateTimeInterface
@@ -73,7 +80,7 @@ trait DateFilterTrait
 
     private function applyDateRangeBoundary(
         QueryBuilder $qb,
-        string $column,
+        string $field,
         string $paramName,
         mixed $value,
         bool $isEnd
@@ -88,7 +95,7 @@ trait DateFilterTrait
         $suffix = $isEnd ? 'to' : 'from';
         $date = \DateTime::createFromInterface($date)->setTime(...$time);
 
-        $qb->andWhere('e.' . $column . ' ' . $operator . ' :' . $paramName . '_' . $suffix)
+        $qb->andWhere($field . ' ' . $operator . ' :' . $paramName . '_' . $suffix)
             ->setParameter($paramName . '_' . $suffix, $date);
     }
 }

@@ -146,17 +146,71 @@ class EntityListQueryService
             $this->applyGlobalSearch($qb, $entityClass, $search);
         }
 
-        foreach (array_diff_key($columnFilters, array_flip($denied)) as $column => $value) {
-            if (isset($filterMetadata[$column]) && $value !== null && $value !== '') {
-                $this->applyColumnFilter($qb, $entityClass, $column, $value, $filterMetadata[$column]);
+        foreach ($columnFilters as $column => $value) {
+            if (!isset($filterMetadata[$column]) || $value === null || $value === '') {
+                continue;
             }
+
+            $metadata = $filterMetadata[$column];
+            $path = is_string($metadata['path'] ?? null) ? $metadata['path'] : $column;
+
+            if ($this->columnGuard->isDenied($entityClass, $column, $denied)
+                || $this->columnGuard->isDenied($entityClass, $path, $denied)) {
+                continue;
+            }
+
+            if ($path !== $column || str_contains($path, '.')) {
+                $metadata['path'] = $path;
+                $metadata['dqlField'] = $this->dqlPath($qb, $entityClass, $path);
+                $metadata['relationAlias'] = 'rel_' . str_replace('.', '_', $path);
+            }
+
+            $this->applyColumnFilter($qb, $entityClass, $column, $value, $metadata);
         }
 
         $this->applyRestrictions($qb, $archiveDqlCondition, $scopeDqlCondition, $scopeParameters);
 
-        $qb->orderBy('e.' . $this->columnGuard->sortField($entityClass, $sortBy, $denied), $sortDirection);
+        $sortField = $this->columnGuard->sortField($entityClass, $sortBy, $denied);
+        $qb->orderBy($this->dqlPath($qb, $entityClass, $sortField), $sortDirection);
 
         return $qb;
+    }
+
+    /**
+     * DQL expression for a field or to-one path, adding the LEFT JOINs it needs.
+     * Aliases follow the relation filter's "rel_a_b" convention so joins are shared.
+     *
+     * @param class-string $entityClass
+     */
+    private function dqlPath(QueryBuilder $qb, string $entityClass, string $path): string
+    {
+        $resolver = new ColumnPathResolver($this->em);
+
+        if (!str_contains($path, '.') || !$resolver->isPath($entityClass, $path)) {
+            return 'e.' . $path;
+        }
+
+        $resolved = $resolver->resolve($entityClass, $path);
+        $parent = 'e';
+        $alias = 'rel';
+
+        foreach ($resolved->associations as $hop) {
+            $alias .= '_' . $hop['property'];
+            if (!$this->hasJoin($qb, $alias)) {
+                $qb->leftJoin($parent . '.' . $hop['property'], $alias);
+            }
+            $parent = $alias;
+        }
+
+        return $parent . '.' . $resolved->leaf;
+    }
+
+    /**
+     * @param array<string, mixed> $metadata
+     */
+    private function dqlField(string $column, array $metadata): string
+    {
+        return is_string($metadata['dqlField'] ?? null) ? $metadata['dqlField'] : 'e.' . $column;
     }
 
     /**
@@ -206,6 +260,22 @@ class EntityListQueryService
             }
         }
 
+        // Related columns shown in the list are searched like the entity's own
+        $resolver = new ColumnPathResolver($this->em);
+        foreach ($resolver->configuredPaths($entityClass) as $column => $path) {
+            $resolved = $resolver->resolve($entityClass, $path);
+            if ($resolved->leafIsAssociation
+                || $this->columnGuard->isDenied($entityClass, $column, $denied)
+                || $this->columnGuard->isDenied($entityClass, $path, $denied)) {
+                continue;
+            }
+
+            $type = $this->em->getClassMetadata($resolved->leafClass)->getTypeOfField($resolved->leaf);
+            if (in_array($type, ['string', 'text'], true)) {
+                $fields[] = $path;
+            }
+        }
+
         return $fields;
     }
 
@@ -222,7 +292,8 @@ class EntityListQueryService
 
         $orX = $qb->expr()->orX();
         foreach ($searchableFields as $field) {
-            $orX->add($qb->expr()->like($this->textExpression(null, $field, 'e.' . $field), $this->likeParameter('globalSearch')));
+            $expression = $this->textExpression(null, $field, $this->dqlPath($qb, $entityClass, $field));
+            $orX->add($qb->expr()->like($expression, $this->likeParameter('globalSearch')));
         }
 
         $qb->andWhere($orX)
@@ -251,7 +322,9 @@ class EntityListQueryService
 
         switch ($type) {
             case ColumnFilter::TYPE_TEXT:
-                $this->applyTextFilter($qb, $column, $value, $metadata, $this->textExpression($entityClass, $column, 'e.' . $column));
+                $path = is_string($metadata['path'] ?? null) ? $metadata['path'] : $column;
+                $expression = $this->textExpression($entityClass, $path, $this->dqlField($column, $metadata));
+                $this->applyTextFilter($qb, $column, $value, $metadata, $expression);
                 break;
             case ColumnFilter::TYPE_NUMBER:
             case ColumnFilter::TYPE_BOOLEAN:

@@ -57,10 +57,14 @@ trait AssociationFilterTrait
             $searchFields = ['id'];
         }
 
-        $primaryAlias = 'rel_' . $column;
+        $primaryAlias = is_string($metadata['relationAlias'] ?? null) ? $metadata['relationAlias'] : 'rel_' . $column;
         $targetClass = is_string($metadata['targetClass'] ?? null) ? $metadata['targetClass'] : null;
 
-        $qb->leftJoin('e.' . $column, $primaryAlias);
+        // A sort or an earlier path filter may have joined this relation already
+        if (!$this->hasJoin($qb, $primaryAlias)) {
+            $association = is_string($metadata['dqlField'] ?? null) ? $metadata['dqlField'] : 'e.' . $column;
+            $qb->leftJoin($association, $primaryAlias);
+        }
 
         $orX = $qb->expr()->orX();
 
@@ -137,10 +141,10 @@ trait AssociationFilterTrait
      */
     private function hasJoin(QueryBuilder $qb, string $alias): bool
     {
-        /** @var array<string, array<Join>> $joinParts */
+        /** @var array<string, array<Join>>|null $joinParts */
         $joinParts = $qb->getDQLPart('join');
 
-        foreach ($joinParts as $joins) {
+        foreach ($joinParts ?? [] as $joins) {
             foreach ($joins as $join) {
                 if ($join->getAlias() === $alias) {
                     return true;

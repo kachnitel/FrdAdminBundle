@@ -37,13 +37,32 @@ class DoctrineCustomColumnProvider
 
             $columns[$customColumn->name] = new ColumnMetadata(
                 name: $customColumn->name,
-                label: $customColumn->label ?? Text::humanize($customColumn->name),
+                label: $customColumn->label ?? Text::humanize(str_replace('.', '_', $customColumn->name)),
                 type: 'custom',
-                sortable: $customColumn->sortable,
+                sortable: $customColumn->sortField !== null,
                 template: $customColumn->template,
             );
         }
 
         return $columns;
+    }
+
+    /**
+     * sortField of every custom column that declares one, keyed by column name.
+     *
+     * @param class-string $entityClass
+     * @return array<string, string>
+     */
+    public function getSortFields(string $entityClass): array
+    {
+        $sortFields = [];
+        foreach ((new \ReflectionClass($entityClass))->getAttributes(AdminCustomColumn::class) as $attribute) {
+            $column = $attribute->newInstance();
+            if ($column->sortField !== null) {
+                $sortFields[$column->name] = $column->sortField;
+            }
+        }
+
+        return $sortFields;
     }
 }
