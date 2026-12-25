@@ -23,7 +23,7 @@ final class AdminCustomColumnTest extends TestCase
         $this->assertSame('fullName', $column->name);
         $this->assertSame('admin/columns/full_name.html.twig', $column->template);
         $this->assertNull($column->label);
-        $this->assertFalse($column->sortable);
+        $this->assertNull($column->sortField);
     }
 
     #[PHPUnit\Test]
@@ -33,13 +33,13 @@ final class AdminCustomColumnTest extends TestCase
             name: 'activityBadge',
             template: 'admin/columns/activity_badge.html.twig',
             label: 'Activity',
-            sortable: true,
+            sortField: 'lastActivity',
         );
 
         $this->assertSame('activityBadge', $column->name);
         $this->assertSame('admin/columns/activity_badge.html.twig', $column->template);
         $this->assertSame('Activity', $column->label);
-        $this->assertTrue($column->sortable);
+        $this->assertSame('lastActivity', $column->sortField);
     }
 
     #[PHPUnit\Test]
@@ -61,11 +61,11 @@ final class AdminCustomColumnTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function sortableDefaultsToFalse(): void
+    public function sortFieldDefaultsToNull(): void
     {
         $column = new AdminCustomColumn(name: 'computed', template: 'some/template.html.twig');
 
-        $this->assertFalse($column->sortable);
+        $this->assertNull($column->sortField);
     }
 
     #[PHPUnit\Test]

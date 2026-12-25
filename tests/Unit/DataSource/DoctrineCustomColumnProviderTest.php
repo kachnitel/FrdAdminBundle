@@ -62,7 +62,7 @@ final class DoctrineCustomColumnProviderTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function respectsSortableFlag(): void
+    public function sortFieldMakesColumnSortable(): void
     {
         $result = $this->provider->getCustomColumns(SortableCustomColumnEntity::class);
 
@@ -121,7 +121,7 @@ class LabelledCustomColumnEntity {}
 #[AdminCustomColumn(
     name: 'score',
     template: 'admin/columns/score.html.twig',
-    sortable: true,
+    sortField: 'points',
 )]
 class SortableCustomColumnEntity {}
 
