@@ -6,7 +6,7 @@ namespace Kachnitel\AdminBundle\RowAction;
 
 use Kachnitel\AdminBundle\Attribute\AdminAction;
 use Kachnitel\AdminBundle\Attribute\AdminActionsConfig;
-use Kachnitel\AdminBundle\Service\AdminActionMapper;
+use Kachnitel\AdminBundle\Service\AbstractAttributeActionProvider;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 
 /**
@@ -14,70 +14,23 @@ use Kachnitel\AdminBundle\ValueObject\RowAction;
  *
  * Only reads actions whose `actionType` is ACTION_TYPE_ROW or ACTION_TYPE_BOTH.
  * Batch-only actions (ACTION_TYPE_BATCH) are handled by AttributeBatchActionProvider.
+ *
+ * @extends AbstractAttributeActionProvider<RowAction>
  */
-class AttributeRowActionProvider implements RowActionProviderInterface
+class AttributeRowActionProvider extends AbstractAttributeActionProvider implements RowActionProviderInterface
 {
-    /** @var array<string, array<RowAction>> */
-    private array $actionsCache = [];
-
     /** @var array<string, AdminActionsConfig|null> */
     private array $configCache = [];
 
-    /** @var array<string, AdminAction> */
-    private array $adminActionsCache = [];
-
-    private readonly AdminActionMapper $mapper;
-
-    public function __construct(?AdminActionMapper $mapper = null)
+    protected function accepts(AdminAction $action): bool
     {
-        $this->mapper = $mapper ?? new AdminActionMapper();
+        // Batch-only actions are handled by AttributeBatchActionProvider
+        return $action->actionType !== AdminAction::ACTION_TYPE_BATCH;
     }
 
-    public function supports(string $entityClass): bool
+    protected function map(AdminAction $action): RowAction
     {
-        return class_exists($entityClass);
-    }
-
-    /**
-     * @return array<RowAction>
-     */
-    public function getActions(string $entityClass): array
-    {
-        if (isset($this->actionsCache[$entityClass])) {
-            return $this->actionsCache[$entityClass];
-        }
-
-        $actions = [];
-
-        try {
-            $reflectionClass = new \ReflectionClass($entityClass);
-            $attributes = $reflectionClass->getAttributes(AdminAction::class);
-
-            foreach ($attributes as $attribute) {
-                /** @var AdminAction $adminAction */
-                $adminAction = $attribute->newInstance();
-
-                // Skip batch-only actions — those are handled by AttributeBatchActionProvider
-                if ($adminAction->actionType === AdminAction::ACTION_TYPE_BATCH) {
-                    continue;
-                }
-
-                $rowAction = $this->mapper->toRowAction($adminAction);
-
-                $actions[] = $rowAction;
-                $this->adminActionsCache[$entityClass . '::' . $adminAction->name] = $adminAction;
-            }
-        } catch (\ReflectionException) {
-            // Class not found — return empty
-        }
-
-        $this->actionsCache[$entityClass] = $actions;
-        return $actions;
-    }
-
-    public function getPriority(): int
-    {
-        return 50;
+        return $this->mapper->toRowAction($action);
     }
 
     /**
@@ -116,8 +69,14 @@ class AttributeRowActionProvider implements RowActionProviderInterface
      */
     public function getAdminActionAttribute(string $entityClass, string $actionName): ?AdminAction
     {
-        $this->getActions($entityClass); // ensure cache is populated
-        return $this->adminActionsCache[$entityClass . '::' . $actionName] ?? null;
+        // Reversed: the last declaration wins when a name is repeated
+        foreach (array_reverse($this->getAdminActions($entityClass)) as $adminAction) {
+            if ($adminAction->name === $actionName) {
+                return $adminAction;
+            }
+        }
+
+        return null;
     }
 
     /**

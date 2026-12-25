@@ -28,10 +28,21 @@ final class AttributeRowActionProviderTest extends TestCase
     // -------------------------------------------------------------------------
 
     #[PHPUnit\Test]
-    public function supportsAnyExistingClass(): void
+    public function supportsClassWithMatchingActions(): void
     {
-        $this->assertTrue($this->provider->supports(TestEntity::class));
         $this->assertTrue($this->provider->supports(EntityWithRowActions::class));
+    }
+
+    #[PHPUnit\Test]
+    public function doesNotSupportClassWithoutAdminActions(): void
+    {
+        $this->assertFalse($this->provider->supports(TestEntity::class));
+    }
+
+    #[PHPUnit\Test]
+    public function doesNotSupportClassWithOnlyBatchActions(): void
+    {
+        $this->assertFalse($this->provider->supports(EntityWithOnlyBatchAction::class));
     }
 
     #[PHPUnit\Test]
@@ -237,6 +248,15 @@ final class AttributeRowActionProviderTest extends TestCase
         $this->assertFalse($provider->isOverride(EntityWithRowActions::class, 'approve'));
     }
 
+    #[PHPUnit\Test]
+    public function lastDeclarationWinsForDuplicateActionNames(): void
+    {
+        $attr = $this->provider->getAdminActionAttribute(EntityWithDuplicateActionNames::class, 'export');
+
+        $this->assertInstanceOf(AdminAction::class, $attr);
+        $this->assertSame('Second', $attr->label);
+    }
+
     // -------------------------------------------------------------------------
     // getPriority()
     // -------------------------------------------------------------------------
@@ -247,3 +267,10 @@ final class AttributeRowActionProviderTest extends TestCase
         $this->assertSame(50, $this->provider->getPriority());
     }
 }
+
+#[AdminAction(name: 'export', label: 'First')]
+#[AdminAction(name: 'export', label: 'Second')]
+class EntityWithDuplicateActionNames {}
+
+#[AdminAction(name: 'bulk', label: 'Bulk', actionType: AdminAction::ACTION_TYPE_BATCH)]
+class EntityWithOnlyBatchAction {}

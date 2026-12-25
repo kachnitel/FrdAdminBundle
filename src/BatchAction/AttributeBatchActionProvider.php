@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\BatchAction;
 
 use Kachnitel\AdminBundle\Attribute\AdminAction;
-use Kachnitel\AdminBundle\Service\AdminActionMapper;
+use Kachnitel\AdminBundle\Service\AbstractAttributeActionProvider;
 use Kachnitel\AdminBundle\ValueObject\BatchAction;
 
 /**
@@ -13,66 +13,19 @@ use Kachnitel\AdminBundle\ValueObject\BatchAction;
  *
  * Only reads actions with `actionType` set to `AdminAction::ACTION_TYPE_BATCH`
  * or `AdminAction::ACTION_TYPE_BOTH`.
+ *
+ * @extends AbstractAttributeActionProvider<BatchAction>
  */
-class AttributeBatchActionProvider implements BatchActionProviderInterface
+class AttributeBatchActionProvider extends AbstractAttributeActionProvider implements BatchActionProviderInterface
 {
-    /** @var array<string, array<BatchAction>> */
-    private array $cache = [];
-
-    private readonly AdminActionMapper $mapper;
-
-    public function __construct(?AdminActionMapper $mapper = null)
+    protected function accepts(AdminAction $action): bool
     {
-        $this->mapper = $mapper ?? new AdminActionMapper();
+        return $action->actionType === AdminAction::ACTION_TYPE_BATCH
+            || $action->actionType === AdminAction::ACTION_TYPE_BOTH;
     }
 
-    public function supports(string $entityClass): bool
+    protected function map(AdminAction $action): BatchAction
     {
-        return class_exists($entityClass);
-    }
-
-    /**
-     * @param class-string $entityClass
-     * @return array<BatchAction>
-     */
-    public function getActions(string $entityClass): array
-    {
-        if (isset($this->cache[$entityClass])) {
-            return $this->cache[$entityClass];
-        }
-
-        $actions = [];
-
-        try {
-            $reflectionClass = new \ReflectionClass($entityClass);
-            $attributes = $reflectionClass->getAttributes(AdminAction::class);
-
-            foreach ($attributes as $attribute) {
-                /** @var AdminAction $adminAction */
-                $adminAction = $attribute->newInstance();
-
-                if (!$this->isBatchType($adminAction->actionType)) {
-                    continue;
-                }
-
-                $actions[] = $this->mapper->toBatchAction($adminAction);
-            }
-        } catch (\ReflectionException) {
-            // Class not found — return empty
-        }
-
-        $this->cache[$entityClass] = $actions;
-        return $actions;
-    }
-
-    public function getPriority(): int
-    {
-        return 50;
-    }
-
-    private function isBatchType(?string $actionType): bool
-    {
-        return $actionType === AdminAction::ACTION_TYPE_BATCH
-            || $actionType === AdminAction::ACTION_TYPE_BOTH;
+        return $this->mapper->toBatchAction($action);
     }
 }

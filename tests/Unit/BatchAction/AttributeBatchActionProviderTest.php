@@ -23,9 +23,21 @@ final class AttributeBatchActionProviderTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function supportsAnyExistingClass(): void
+    public function supportsClassWithMatchingActions(): void
     {
-        $this->assertTrue($this->provider->supports(TestEntity::class));
+        $this->assertTrue($this->provider->supports(EntityWithBatchActions::class));
+    }
+
+    #[PHPUnit\Test]
+    public function doesNotSupportClassWithoutAdminActions(): void
+    {
+        $this->assertFalse($this->provider->supports(TestEntity::class));
+    }
+
+    #[PHPUnit\Test]
+    public function doesNotSupportClassWithOnlyRowActions(): void
+    {
+        $this->assertFalse($this->provider->supports(EntityWithRowActions::class));
     }
 
     #[PHPUnit\Test]
