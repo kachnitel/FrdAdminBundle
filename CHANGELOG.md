@@ -7,6 +7,67 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
+## [0.19.2](https://github.com/kachnitel/FrdAdminBundle/compare/v0.19.1...v0.19.2) (2026-12-26)
+
+### ⚠ BREAKING CHANGES
+
+
+##### Columns
+
+* Related columns with sort, filter and search; sortable becomes sortField ([809921](https://github.com/kachnitel/FrdAdminBundle/commit/809921d310bf9275dd5c94c2d8372f3cf1c60bfe))
+
+### Features
+
+* Support Live Components ^3.5 ([9fb27c](https://github.com/kachnitel/FrdAdminBundle/commit/9fb27cccc17d25ac0b36f5e43e3b13ed78c350f6))
+
+##### Columns
+
+* Add to-one column path resolver ([7b422a](https://github.com/kachnitel/FrdAdminBundle/commit/7b422a900430796ed416b744ee72ad0fd9ea0f42))
+
+##### Security
+
+* Check column permissions along paths ([04fc39](https://github.com/kachnitel/FrdAdminBundle/commit/04fc39ccb41511a2cce9724bf11b89dd1e9c8f2a))
+
+### Performance Improvements
+
+
+##### Columns
+
+* Batch-load related entities for each list page ([669fdb](https://github.com/kachnitel/FrdAdminBundle/commit/669fdb915c1a089fdbb33c90841e89964f8d56a7))
+
+### Bug Fixes
+
+
+##### Columns
+
+* Read related values through unloaded proxies ([42e601](https://github.com/kachnitel/FrdAdminBundle/commit/42e60158289ecf938562c99604b1e4015fdbcf6e))
+
+### Code Refactoring
+
+
+##### Columns
+
+* Inject related column services, fix phpstan and phpmd ([e90478](https://github.com/kachnitel/FrdAdminBundle/commit/e9047886bdbd81ba70eaf6801b786b4b929a3da1))
+
+### Tests
+
+
+##### Columns
+
+* Cover permissions, templates, URL state and query count ([794375](https://github.com/kachnitel/FrdAdminBundle/commit/7943755620fa8ecc27073ca6165f0320c1623e84))
+* Cover related columns and sortField ([cf2335](https://github.com/kachnitel/FrdAdminBundle/commit/cf233584c7e96e619c5b4ed68fdd6445a888d3ad))
+
+### Documentation
+
+
+##### Columns
+
+* Describe related columns in filter, template and config guides ([43c977](https://github.com/kachnitel/FrdAdminBundle/commit/43c977d99a4a9c30749b99557ad0a4975f1690aa))
+* Document related columns and sortField ([258ded](https://github.com/kachnitel/FrdAdminBundle/commit/258ded5affa25841958b0caf19de98158594c93a))
+
+
+---
+
 ## [0.19.1](https://github.com/kachnitel/FrdAdminBundle/compare/v0.19.0...v0.19.1) (2026-12-25)
 
 ### Features
