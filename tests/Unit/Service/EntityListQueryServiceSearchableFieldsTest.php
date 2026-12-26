@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[PHPUnit\CoversClass(EntityListQueryService::class)]
 #[PHPUnit\UsesClass(ListQueryColumnGuard::class)]
+#[PHPUnit\UsesClass(ColumnPathQuery::class)]
+#[PHPUnit\UsesClass(ColumnPathResolver::class)]
 #[PHPUnit\Group('global-search')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class EntityListQueryServiceSearchableFieldsTest extends TestCase

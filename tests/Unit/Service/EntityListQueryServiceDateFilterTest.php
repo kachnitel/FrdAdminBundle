@@ -25,6 +25,8 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\CoversTrait(DateFilterTrait::class)]
 #[PHPUnit\UsesClass(EntityListQueryService::class)]
 #[PHPUnit\UsesClass(ListQueryColumnGuard::class)]
+#[PHPUnit\UsesClass(ColumnPathQuery::class)]
+#[PHPUnit\UsesClass(ColumnPathResolver::class)]
 #[PHPUnit\Group('entity-list')]
 #[PHPUnit\Group('query')]
 #[PHPUnit\Group('date-filter')]

@@ -24,6 +24,11 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\CoversMethod(EntityListQueryService::class, 'getEntities')]
 #[PHPUnit\UsesClass(EntityListQueryService::class)]
 #[PHPUnit\UsesClass(ListQueryColumnGuard::class)]
+#[PHPUnit\UsesMethod(ColumnPathQuery::class, '__construct')]
+#[PHPUnit\UsesMethod(ColumnPathQuery::class, 'field')]
+#[PHPUnit\UsesMethod(ColumnPathQuery::class, 'filterTarget')]
+#[PHPUnit\UsesMethod(ColumnPathQuery::class, 'isNonTextField')]
+#[PHPUnit\UsesMethod(ColumnPathResolver::class, '__construct')]
 #[PHPUnit\Group('archive')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class EntityListQueryServiceArchiveTest extends TestCase
