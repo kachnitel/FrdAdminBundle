@@ -46,6 +46,17 @@ final class RelatedColumnTest extends ComponentTestCase
     }
 
     #[PHPUnit\Test]
+    public function readsValueThroughAnUnloadedRelation(): void
+    {
+        $id = $this->shipped->getId();
+        $this->em->clear();
+        $item = $this->em->find(PathLineItem::class, $id);
+        self::assertInstanceOf(PathLineItem::class, $item);
+
+        self::assertSame('shipped', $this->dataSource()->getItemValue($item, 'order.status'));
+    }
+
+    #[PHPUnit\Test]
     public function sortsByRelatedFieldAndKeepsRowsWithoutRelation(): void
     {
         $ids = $this->ids('', [], 'order.status');

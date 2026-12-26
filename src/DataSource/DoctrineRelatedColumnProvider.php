@@ -83,6 +83,8 @@ class DoctrineRelatedColumnProvider
             if (!is_object($item)) {
                 return null;
             }
+            // Metadata reads raw property values, which are empty on an unloaded proxy
+            $this->em->initializeObject($item);
         }
 
         return $this->itemValueResolver->resolve($item, $path->leaf, $this->em->getClassMetadata($path->leafClass));
