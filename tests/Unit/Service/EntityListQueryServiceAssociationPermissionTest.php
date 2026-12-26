@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
+use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -69,7 +71,7 @@ final class EntityListQueryServiceAssociationPermissionTest extends TestCase
             },
         );
 
-        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $permissions));
+        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathResolver($em)));
     }
 
     /**

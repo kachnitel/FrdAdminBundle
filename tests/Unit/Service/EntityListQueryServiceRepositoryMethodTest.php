@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
+use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -64,7 +66,7 @@ final class EntityListQueryServiceRepositoryMethodTest extends TestCase
         $permissions = $this->createStub(ColumnPermissionService::class);
         $permissions->method('canPerformAction')->willReturn(true);
 
-        return new EntityListQueryService($em, new ListQueryColumnGuard($em, $permissions));
+        return new EntityListQueryService($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathResolver($em)));
     }
 
     /**

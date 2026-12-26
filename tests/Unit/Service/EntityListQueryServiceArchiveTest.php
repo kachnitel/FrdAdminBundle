@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
+use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -67,7 +69,7 @@ final class EntityListQueryServiceArchiveTest extends TestCase
         $classMetadata->method('hasField')->willReturn(true);
         $classMetadata->method('getTypeOfField')->willReturn('string');
 
-        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)));
+        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathResolver($em)));
     }
 
     #[PHPUnit\Test]

@@ -32,6 +32,13 @@ trait AssociationFilterTrait
      */
     abstract protected function likeParameter(string $paramName): string;
 
+    abstract protected function leftJoinOnce(QueryBuilder $qb, string $join, string $alias): void;
+
+    /**
+     * @param array<string, mixed> $metadata
+     */
+    abstract private function dqlField(string $column, array $metadata): string;
+
     /**
      * Applies filtering logic for related entities, searching across configured fields using LIKE.
      *
@@ -61,10 +68,7 @@ trait AssociationFilterTrait
         $targetClass = is_string($metadata['targetClass'] ?? null) ? $metadata['targetClass'] : null;
 
         // A sort or an earlier path filter may have joined this relation already
-        if (!$this->hasJoin($qb, $primaryAlias)) {
-            $association = is_string($metadata['dqlField'] ?? null) ? $metadata['dqlField'] : 'e.' . $column;
-            $qb->leftJoin($association, $primaryAlias);
-        }
+        $this->leftJoinOnce($qb, $this->dqlField($column, $metadata), $primaryAlias);
 
         $orX = $qb->expr()->orX();
 
@@ -120,9 +124,7 @@ trait AssociationFilterTrait
 
             // Only add the JOIN if it has not been registered yet (avoids duplicate JOINs
             // when multiple search fields share the same intermediate association)
-            if (!$this->hasJoin($qb, $nestedAlias)) {
-                $qb->leftJoin($currentAlias . '.' . $assocSegment, $nestedAlias);
-            }
+            $this->leftJoinOnce($qb, $currentAlias . '.' . $assocSegment, $nestedAlias);
 
             $currentAlias = $nestedAlias;
         }
@@ -131,28 +133,6 @@ trait AssociationFilterTrait
             $this->textExpression($targetClass, $dotPath, $currentAlias . '.' . $leafField),
             $this->likeParameter($paramName),
         ));
-    }
-
-    /**
-     * Check whether a LEFT JOIN to the given alias is already registered on the QueryBuilder.
-     *
-     * Prevents duplicate JOIN declarations when multiple dot-notation fields share the same
-     * intermediate association (e.g. 'deep.label' and 'deep.code' both join through 'deep').
-     */
-    private function hasJoin(QueryBuilder $qb, string $alias): bool
-    {
-        /** @var array<string, array<Join>>|null $joinParts */
-        $joinParts = $qb->getDQLPart('join');
-
-        foreach ($joinParts ?? [] as $joins) {
-            foreach ($joins as $join) {
-                if ($join->getAlias() === $alias) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /**

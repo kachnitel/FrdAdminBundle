@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
+use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
@@ -37,7 +39,7 @@ final class EntityListQueryServiceSearchableFieldsTest extends TestCase
 
         $em->method('getClassMetadata')->willReturn($this->classMetadata);
 
-        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)));
+        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathResolver($em)));
     }
 
     #[PHPUnit\Test]

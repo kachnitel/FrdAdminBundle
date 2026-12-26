@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
+use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -78,7 +80,7 @@ final class EntityListQueryServiceTest extends TestCase
             default => 'string',
         });
 
-        $this->service = new EntityListQueryService($this->em, new ListQueryColumnGuard($this->em, $this->permissiveColumnPermissions()));
+        $this->service = new EntityListQueryService($this->em, new ListQueryColumnGuard($this->em, $this->permissiveColumnPermissions()), new ColumnPathQuery($this->em, new ListQueryColumnGuard($this->em, $this->permissiveColumnPermissions()), new ColumnPathResolver($this->em)));
     }
 
     private function permissiveColumnPermissions(): ColumnPermissionService
@@ -587,7 +589,7 @@ final class EntityListQueryServiceTest extends TestCase
         $em->method('getRepository')->willReturn($repository);
         $repository->method('createQueryBuilder')->willReturn($realQb);
 
-        $service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()));
+        $service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()), new ColumnPathResolver($em)));
 
         $filters = ['attributes' => 'searchterm'];
         $filterMetadata = [
@@ -633,7 +635,7 @@ final class EntityListQueryServiceTest extends TestCase
         $em->method('getRepository')->willReturn($repository);
         $repository->method('createQueryBuilder')->willReturn($realQb);
 
-        $service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()));
+        $service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()), new ColumnPathResolver($em)));
 
         $filters = ['category' => '42'];
         $filterMetadata = [
@@ -674,7 +676,7 @@ final class EntityListQueryServiceTest extends TestCase
         $em->method('getRepository')->willReturn($repository);
         $repository->method('createQueryBuilder')->willReturn($realQb);
 
-        $service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()));
+        $service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->permissiveColumnPermissions()), new ColumnPathResolver($em)));
 
         $filters = ['category' => 'Electronics'];
         $filterMetadata = [

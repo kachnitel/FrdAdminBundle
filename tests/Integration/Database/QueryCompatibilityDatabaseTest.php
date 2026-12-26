@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Integration\Database;
 
+use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
@@ -43,6 +45,10 @@ final class QueryCompatibilityDatabaseTest extends TestCase
                 $this->em,
                 new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
             ),
+            new ColumnPathQuery($this->em, new ListQueryColumnGuard(
+                $this->em,
+                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
+            ), new ColumnPathResolver($this->em)),
         );
     }
 

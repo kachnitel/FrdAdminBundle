@@ -28,6 +28,7 @@ class DoctrineDataSourceFactory
         private readonly DoctrineColumnTypeMapper $columnTypeMapper,
         private readonly DoctrineFilterConverter $filterConverter,
         private readonly DoctrineItemValueResolver $itemValueResolver,
+        private readonly DoctrineRelatedColumnProvider $relatedColumns,
     ) {}
 
     /**
@@ -101,6 +102,7 @@ class DoctrineDataSourceFactory
             columnTypeMapper: $this->columnTypeMapper,
             filterConverter: $this->filterConverter,
             itemValueResolver: $this->itemValueResolver,
+            relatedColumns: $this->relatedColumns,
         );
     }
 }

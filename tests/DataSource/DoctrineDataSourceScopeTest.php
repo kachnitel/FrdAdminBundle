@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\DataSource;
 
+use Kachnitel\AdminBundle\DataSource\DoctrineRelatedColumnProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\DataSource\DoctrineColumnAttributeProvider;
@@ -104,6 +105,7 @@ final class DoctrineDataSourceScopeTest extends TestCase
             columnTypeMapper: $this->createStub(DoctrineColumnTypeMapper::class),
             filterConverter: $this->createStub(DoctrineFilterConverter::class),
             itemValueResolver: $this->createStub(DoctrineItemValueResolver::class),
+            relatedColumns: $this->createStub(DoctrineRelatedColumnProvider::class),
         );
     }
 }

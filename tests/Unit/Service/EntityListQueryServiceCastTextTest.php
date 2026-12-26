@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
+use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
@@ -39,6 +41,10 @@ final class EntityListQueryServiceCastTextTest extends TestCase
                 $this->em,
                 new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
             ),
+            new ColumnPathQuery($this->em, new ListQueryColumnGuard(
+                $this->em,
+                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
+            ), new ColumnPathResolver($this->em)),
         );
     }
 

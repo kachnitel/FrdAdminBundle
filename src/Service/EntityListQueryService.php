@@ -33,6 +33,7 @@ class EntityListQueryService
     public function __construct(
         private EntityManagerInterface $em,
         private ListQueryColumnGuard $columnGuard,
+        private ColumnPathQuery $pathQuery,
     ) {}
 
     /**
@@ -146,63 +147,39 @@ class EntityListQueryService
             $this->applyGlobalSearch($qb, $entityClass, $search);
         }
 
-        foreach ($columnFilters as $column => $value) {
-            if (!isset($filterMetadata[$column]) || $value === null || $value === '') {
-                continue;
-            }
-
-            $metadata = $filterMetadata[$column];
-            $path = is_string($metadata['path'] ?? null) ? $metadata['path'] : $column;
-
-            if ($this->columnGuard->isDenied($entityClass, $column, $denied)
-                || $this->columnGuard->isDenied($entityClass, $path, $denied)) {
-                continue;
-            }
-
-            if ($path !== $column || str_contains($path, '.')) {
-                $metadata['path'] = $path;
-                $metadata['dqlField'] = $this->dqlPath($qb, $entityClass, $path);
-                $metadata['relationAlias'] = 'rel_' . str_replace('.', '_', $path);
-            }
-
-            $this->applyColumnFilter($qb, $entityClass, $column, $value, $metadata);
-        }
+        $this->applyColumnFilters($qb, $entityClass, $columnFilters, $filterMetadata, $denied);
 
         $this->applyRestrictions($qb, $archiveDqlCondition, $scopeDqlCondition, $scopeParameters);
 
         $sortField = $this->columnGuard->sortField($entityClass, $sortBy, $denied);
-        $qb->orderBy($this->dqlPath($qb, $entityClass, $sortField), $sortDirection);
+        $qb->orderBy($this->pathQuery->field($qb, $entityClass, $sortField), $sortDirection);
 
         return $qb;
     }
 
     /**
-     * DQL expression for a field or to-one path, adding the LEFT JOINs it needs.
-     * Aliases follow the relation filter's "rel_a_b" convention so joins are shared.
-     *
      * @param class-string $entityClass
+     * @param array<string, mixed> $columnFilters
+     * @param array<string, array<string, mixed>> $filterMetadata
+     * @param list<string> $denied
      */
-    private function dqlPath(QueryBuilder $qb, string $entityClass, string $path): string
-    {
-        $resolver = new ColumnPathResolver($this->em);
-
-        if (!str_contains($path, '.') || !$resolver->isPath($entityClass, $path)) {
-            return 'e.' . $path;
-        }
-
-        $resolved = $resolver->resolve($entityClass, $path);
-        $parent = 'e';
-        $alias = 'rel';
-
-        foreach ($resolved->associations as $hop) {
-            $alias .= '_' . $hop['property'];
-            if (!$this->hasJoin($qb, $alias)) {
-                $qb->leftJoin($parent . '.' . $hop['property'], $alias);
+    private function applyColumnFilters(
+        QueryBuilder $qb,
+        string $entityClass,
+        array $columnFilters,
+        array $filterMetadata,
+        array $denied,
+    ): void {
+        foreach ($columnFilters as $column => $value) {
+            if (!isset($filterMetadata[$column]) || $value === null || $value === '') {
+                continue;
             }
-            $parent = $alias;
-        }
 
-        return $parent . '.' . $resolved->leaf;
+            $metadata = $this->pathQuery->filterTarget($qb, $entityClass, $column, $filterMetadata[$column], $denied);
+            if ($metadata !== null) {
+                $this->applyColumnFilter($qb, $entityClass, $column, $value, $metadata);
+            }
+        }
     }
 
     /**
@@ -211,6 +188,11 @@ class EntityListQueryService
     private function dqlField(string $column, array $metadata): string
     {
         return is_string($metadata['dqlField'] ?? null) ? $metadata['dqlField'] : 'e.' . $column;
+    }
+
+    protected function leftJoinOnce(QueryBuilder $qb, string $join, string $alias): void
+    {
+        $this->pathQuery->leftJoinOnce($qb, $join, $alias);
     }
 
     /**
@@ -261,22 +243,7 @@ class EntityListQueryService
         }
 
         // Related columns shown in the list are searched like the entity's own
-        $resolver = new ColumnPathResolver($this->em);
-        foreach ($resolver->configuredPaths($entityClass) as $column => $path) {
-            $resolved = $resolver->resolve($entityClass, $path);
-            if ($resolved->leafIsAssociation
-                || $this->columnGuard->isDenied($entityClass, $column, $denied)
-                || $this->columnGuard->isDenied($entityClass, $path, $denied)) {
-                continue;
-            }
-
-            $type = $this->em->getClassMetadata($resolved->leafClass)->getTypeOfField($resolved->leaf);
-            if (in_array($type, ['string', 'text'], true)) {
-                $fields[] = $path;
-            }
-        }
-
-        return $fields;
+        return [...$fields, ...$this->pathQuery->searchablePaths($entityClass, $denied)];
     }
 
     /**
@@ -292,7 +259,7 @@ class EntityListQueryService
 
         $orX = $qb->expr()->orX();
         foreach ($searchableFields as $field) {
-            $expression = $this->textExpression(null, $field, $this->dqlPath($qb, $entityClass, $field));
+            $expression = $this->textExpression(null, $field, $this->pathQuery->field($qb, $entityClass, $field));
             $orX->add($qb->expr()->like($expression, $this->likeParameter('globalSearch')));
         }
 
@@ -368,7 +335,7 @@ class EntityListQueryService
     {
         if ($class !== null) {
             /** @var class-string $class */
-            if ($this->needsTextCast($class, $path)) {
+            if ($this->pathQuery->isNonTextField($class, $path, self::TEXT_TYPES)) {
                 $this->em->getConfiguration()->addCustomStringFunction(CastTextFunction::NAME, CastTextFunction::class);
                 $dqlExpr = CastTextFunction::NAME . '(' . $dqlExpr . ')';
             }
@@ -384,25 +351,5 @@ class EntityListQueryService
     protected function likeParameter(string $paramName): string
     {
         return 'LOWER(:' . $paramName . ')';
-    }
-
-    /**
-     * @param class-string $class
-     */
-    private function needsTextCast(string $class, string $path): bool
-    {
-        $meta = $this->em->getClassMetadata($class);
-        $parts = explode('.', $path);
-        $leaf = array_pop($parts);
-
-        foreach ($parts as $segment) {
-            if (!$meta->hasAssociation($segment)) {
-                return false;
-            }
-            $meta = $this->em->getClassMetadata($meta->getAssociationTargetClass($segment));
-        }
-
-        return $meta->hasField($leaf)
-            && !in_array($meta->getTypeOfField($leaf), self::TEXT_TYPES, true);
     }
 }
