@@ -300,6 +300,9 @@ Explicitly specify which columns to display. If `null`, columns are auto-detecte
 
 **Order matters:** Columns appear in the order specified.
 
+A dotted name such as `'order.status'` shows a property of a related entity, which can be
+sorted, filtered and searched. See [Related columns](RELATED_COLUMNS.md).
+
 #### excludeColumns
 **Type:** `?array<string>` **Default:** `null`
 

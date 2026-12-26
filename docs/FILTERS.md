@@ -118,6 +118,14 @@ FilterMetadata::collection(
 );
 ```
 
+## Related Columns
+
+A column such as `'order.status'` in `#[Admin(columns: [...])]` gets the filter of
+`Order::$status`, including its `#[ColumnFilter]` settings. Name it by the whole path
+in `filterableColumns` and in URLs (`columnFilters[order.status]=paid`). This differs
+from `searchFields` below, which searches inside one relation filter.
+See [Related columns](RELATED_COLUMNS.md).
+
 ## Nested Search Fields (Dot Notation)
 
 Both relation and collection filters support **dot-notation paths** in `searchFields`, allowing you to search through chained associations rather than just direct fields on the related entity.

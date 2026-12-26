@@ -240,6 +240,13 @@ The **source-specific path** differs based on configuration:
 
 **Note:** If a column has a custom `template` property set in its `ColumnMetadata`, that template takes highest priority and bypasses the hierarchy entirely.
 
+### Related columns
+
+A column such as `order.status` first looks for a template named after the whole path
+on the listed entity (`types/App/Entity/LineItem/order.status.html.twig`), then falls
+back to whatever renders `status` on `Order`. The full order is in
+[Related columns](RELATED_COLUMNS.md#cell-templates).
+
 ## Page Template Overrides
 
 Replace the whole index / show / edit / new page for one entity, or the index / show page of one data source.

@@ -288,6 +288,7 @@ kachnitel_admin:
 | [Batch Actions](docs/BATCH_ACTIONS.md) | Multi-select and bulk operations |
 | [Archive](docs/ARCHIVE.md) | Soft-delete / archive filtering with show/hide toggle |
 | [Custom Columns](docs/CUSTOM_COLUMNS.md) | Virtual, template-driven columns not backed by a Doctrine field |
+| [Related Columns](docs/RELATED_COLUMNS.md) | Show, sort and filter a related entity's property (`order.status`) |
 
 #### Advanced
 

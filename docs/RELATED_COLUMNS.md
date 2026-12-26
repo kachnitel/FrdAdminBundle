@@ -19,6 +19,12 @@ comes from the target property, including its `#[ColumnFilter]` settings, and
 - Related columns are never editable inline.
 - A path ending in a relation (`order.customer`) can be filtered, not sorted.
 
+## Loading
+
+The relations a page reads are loaded in one extra query, whatever the page size.
+It runs separately from the list query, so a custom `repositoryMethod` is unaffected.
+Entities with a composite identifier are lazy-loaded instead.
+
 ## Cell templates
 
 The first template that exists wins:
