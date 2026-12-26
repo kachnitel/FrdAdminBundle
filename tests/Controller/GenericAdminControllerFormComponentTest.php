@@ -215,6 +215,15 @@ final class GenericAdminControllerFormComponentTest extends TestCase
 
         return $result;
     }
+
+    #[PHPUnit\Test]
+    public function formNamingComesFromTheConfiguredValues(): void
+    {
+        $controller = $this->makeController();
+
+        self::assertSame('App\\Form\\', (new \ReflectionMethod($controller, 'getFormNamespace'))->invoke($controller));
+        self::assertSame('FormType', (new \ReflectionMethod($controller, 'getFormSuffix'))->invoke($controller));
+    }
 }
 
 // ── Fixtures ───────────────────────────────────────────────────────────────────

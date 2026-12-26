@@ -494,4 +494,36 @@ final class AdminRouteRuntimeTest extends TestCase
 
         return is_scalar($value) || $value instanceof \Stringable ? (string) $value : $default;
     }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\TestWith(['class'])]
+    #[PHPUnit\TestWith(['entitySlug'])]
+    public function routeParameterIsNotFilledForAnUnknownClass(string $parameter): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('custom_route', new Route('/custom/{' . $parameter . '}'));
+        $this->router->method('getRouteCollection')->willReturn($routes);
+        $this->router->expects($this->once())->method('generate')
+            ->with('custom_route', [])
+            ->willReturn('/custom');
+
+        $this->assertSame('/custom', $this->generate('App\\Entity\\Missing', 'custom_route'));
+    }
+
+    #[PHPUnit\Test]
+    public function routeParametersAreNotFilledForAnUnknownRoute(): void
+    {
+        $this->router->method('getRouteCollection')->willReturn(new RouteCollection());
+        $this->router->expects($this->once())->method('generate')->with('nowhere', [])->willReturn('/nowhere');
+
+        $this->assertSame('/nowhere', $this->generate(TestEntity::class, 'nowhere'));
+    }
+
+    /** Resolve $route through an #[AdminRoutes] entry for the given class. */
+    private function generate(string $class, string $route): string
+    {
+        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['custom' => $route]));
+
+        return $this->runtime->getPath($class, 'custom');
+    }
 }

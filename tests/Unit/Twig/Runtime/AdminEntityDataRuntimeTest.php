@@ -22,6 +22,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 #[CoversClass(AdminEntityDataRuntime::class)]
 #[UsesClass(Admin::class)]
@@ -61,6 +62,90 @@ final class AdminEntityDataRuntimeTest extends TestCase
             resolver: new DoctrineItemValueResolver(),
             columnPermissions: $this->columnPermissions,
             attributeHelper: new AttributeHelper(),
+        );
+    }
+
+    // ── getData: associations and normalization ───────────────────────────────
+
+    #[Test]
+    public function getDataReturnsRelatedObjectsAndCollectionsUntouched(): void
+    {
+        $owner = new \stdClass();
+        $tags = new \ArrayObject();
+        $values = ['owner' => $owner, 'tags' => $tags, 'missing' => null];
+        $this->metadata->method('getFieldNames')->willReturn([]);
+        $this->metadata->method('getAssociationNames')->willReturn(array_keys($values));
+        $this->metadata->method('hasAssociation')->willReturn(true);
+        $this->metadata->method('isCollectionValuedAssociation')
+            ->willReturnCallback(static fn (string $name): bool => $name === 'tags');
+        $this->metadata->method('getFieldValue')
+            ->willReturnCallback(static fn (object $entity, string $name): ?object => $values[$name]);
+
+        $normalizer = $this->createMock(NormalizerInterface::class);
+        // Only the empty relation is not an object
+        $normalizer->expects($this->once())->method('normalize')->with(null)->willReturn(null);
+
+        $this->assertSame($values, $this->runtimeWith($normalizer)->getData(new \stdClass()));
+    }
+
+    #[Test]
+    public function getDataNormalizesScalarFieldValues(): void
+    {
+        $this->givenSingleField('tags', ['a']);
+        $normalizer = $this->createMock(NormalizerInterface::class);
+        $normalizer->expects($this->once())->method('normalize')->with(['a'], 'array')->willReturn('normalized');
+
+        $this->assertSame(['tags' => 'normalized'], $this->runtimeWith($normalizer)->getData(new \stdClass()));
+    }
+
+    #[Test]
+    public function getDataKeepsTheRawValueWhenNormalizationFails(): void
+    {
+        $this->givenSingleField('name', 'raw');
+        $normalizer = $this->createStub(NormalizerInterface::class);
+        $normalizer->method('normalize')->willThrowException(new \RuntimeException('cannot normalize'));
+
+        $this->assertSame(['name' => 'raw'], $this->runtimeWith($normalizer)->getData(new \stdClass()));
+    }
+
+    #[Test]
+    public function circularReferencesAreReplacedByTheObjectId(): void
+    {
+        $this->givenSingleField('name', 'raw');
+        $normalizer = $this->createStub(NormalizerInterface::class);
+        $normalizer->method('normalize')->willReturnCallback(
+            static function (mixed $value, ?string $format, array $context): array {
+                $handler = $context['circular_reference_handler'];
+                self::assertIsCallable($handler);
+
+                return [
+                    $handler(new class {
+                        public function getId(): int { return 7; }
+                    }),
+                    $handler(new \stdClass()),
+                ];
+            },
+        );
+
+        $this->assertSame(['name' => [7, null]], $this->runtimeWith($normalizer)->getData(new \stdClass()));
+    }
+
+    private function givenSingleField(string $name, mixed $value): void
+    {
+        $this->metadata->method('getFieldNames')->willReturn([$name]);
+        $this->metadata->method('getAssociationNames')->willReturn([]);
+        $this->metadata->method('hasField')->willReturn(true);
+        $this->metadata->method('getFieldValue')->willReturn($value);
+    }
+
+    private function runtimeWith(NormalizerInterface $normalizer): AdminEntityDataRuntime
+    {
+        return new AdminEntityDataRuntime(
+            em: $this->em,
+            resolver: new DoctrineItemValueResolver(),
+            columnPermissions: $this->columnPermissions,
+            attributeHelper: new AttributeHelper(),
+            normalizer: $normalizer,
         );
     }
 

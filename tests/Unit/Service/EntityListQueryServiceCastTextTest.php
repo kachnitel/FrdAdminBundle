@@ -17,6 +17,12 @@ use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\EntityManagerFactory;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\ORM\Query\AST\Node;
+use Doctrine\ORM\Query\SqlWalker;
+use Kachnitel\AdminBundle\Doctrine\Query\CastTextFunction;
 
 /**
  * LIKE on a non-text column fails on PostgreSQL ("operator does not exist: integer ~~ unknown").
@@ -155,5 +161,23 @@ final class EntityListQueryServiceCastTextTest extends TestCase
             'searchFields' => $searchFields,
             'operator' => 'LIKE',
         ];
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\TestWith([MySQLPlatform::class, 'CAST(t0.id AS CHAR)'])]
+    #[PHPUnit\TestWith([PostgreSQLPlatform::class, 'CAST(t0.id AS TEXT)'])]
+    public function castTypeFollowsTheDatabasePlatform(string $platform, string $sql): void
+    {
+        $expression = $this->createStub(Node::class);
+        $expression->method('dispatch')->willReturn('t0.id');
+        $connection = $this->createStub(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new $platform());
+        $walker = $this->createStub(SqlWalker::class);
+        $walker->method('getConnection')->willReturn($connection);
+
+        $function = new CastTextFunction(CastTextFunction::NAME);
+        (new \ReflectionProperty($function, 'expression'))->setValue($function, $expression);
+
+        self::assertSame($sql, $function->getSql($walker));
     }
 }

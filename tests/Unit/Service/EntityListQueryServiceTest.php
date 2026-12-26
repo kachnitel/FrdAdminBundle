@@ -17,6 +17,7 @@ use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Kachnitel\AdminBundle\ColumnPath\ColumnPath;
 
 #[PHPUnit\Group('entity-list')]
 #[PHPUnit\Group('query')]
@@ -701,6 +702,37 @@ final class EntityListQueryServiceTest extends TestCase
         // Verify LIKE is present but not exact ID match
         $this->assertStringContainsString('LOWER(rel_category.name) LIKE', $dql);
         $this->assertStringNotContainsString('rel_category.id =', $dql);
+    }
+
+    #[PHPUnit\Test]
+    public function preloadLeavesCompositeIdentifiersLazy(): void
+    {
+        $metadata = $this->createStub(ClassMetadata::class);
+        $metadata->method('getIdentifierFieldNames')->willReturn(['orderId', 'line']);
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('getClassMetadata')->willReturn($metadata);
+        $em->expects($this->never())->method('createQueryBuilder');
+        $resolver = $this->createStub(ColumnPathResolver::class);
+        $resolver->method('configuredPaths')->willReturn(['order.status' => 'order.status']);
+        $resolver->method('resolve')->willReturn(new ColumnPath(
+            'order.status', [['class' => \stdClass::class, 'property' => 'order']], \stdClass::class, 'status', false,
+        ));
+        $guard = new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class));
+
+        (new ColumnPathQuery($em, $guard, $resolver))->preload(\stdClass::class, [new \stdClass()]);
+    }
+
+    #[PHPUnit\Test]
+    public function pathThroughSomethingThatIsNotARelationIsNotTreatedAsNonText(): void
+    {
+        $metadata = $this->createStub(ClassMetadata::class);
+        $metadata->method('hasAssociation')->willReturn(false);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getClassMetadata')->willReturn($metadata);
+        $guard = new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class));
+        $pathQuery = new ColumnPathQuery($em, $guard, new ColumnPathResolver($em));
+
+        self::assertFalse($pathQuery->isNonTextField(\stdClass::class, 'address.zip', ['string']));
     }
 }
 

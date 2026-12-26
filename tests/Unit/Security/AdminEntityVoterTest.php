@@ -323,4 +323,16 @@ final class AdminEntityVoterTest extends TestCase
 
         $this->assertSame(VoterInterface::ACCESS_DENIED, $result);
     }
+
+    public function testChecksTokenRolesWithoutADecisionManager(): void
+    {
+        $this->stubDiscovery();
+        $this->stubAuthenticatedUser('ROLE_ADMIN');
+        $voter = new AdminEntityVoter($this->entityDiscovery, 'ROLE_ADMIN');
+
+        $this->assertSame(
+            VoterInterface::ACCESS_GRANTED,
+            $voter->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_INDEX]),
+        );
+    }
 }

@@ -12,6 +12,7 @@ use Kachnitel\AdminBundle\Tests\Fixtures\ItemEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\MiddleEntity;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  * Verifies that dot-notation searchFields produce the correct LEFT JOINs in DQL
@@ -436,5 +437,74 @@ final class NestedRelationFilterDqlTest extends KernelTestCase
 
         // Third-level JOIN must still be present
         $this->assertStringContainsString('LEFT JOIN sub_items_tag.testEntity sub_items_tag_testEntity', $dql);
+    }
+
+    // ── Edge cases of relation, collection and multi-select filters ───────────
+
+    public function testRelationFilterWithNoSearchFieldsSearchesTheId(): void
+    {
+        $dql = $this->buildFilter('middle', 'needle', [
+            'type' => 'relation', 'searchFields' => [], 'targetClass' => MiddleEntity::class,
+        ])->getDQL();
+
+        $this->assertStringContainsString('rel_middle.id', $dql);
+    }
+
+    public function testCollectionFilterWithoutATargetClassIsIgnored(): void
+    {
+        $qb = $this->buildFilter('items', 'needle', ['type' => 'collection', 'searchFields' => ['name']]);
+
+        $this->assertStringNotContainsString('EXISTS', $qb->getDQL());
+        $this->assertCount(0, $qb->getParameters());
+    }
+
+    public function testCollectionFilterAlsoMatchesANumericValueById(): void
+    {
+        $qb = $this->buildFilter('items', '12', [
+            'type' => 'collection', 'searchFields' => ['name'], 'targetClass' => ItemEntity::class,
+        ], EntityWithCollectionFilter::class);
+
+        $this->assertStringContainsString('sub_items.id = :filter_items_id', $qb->getDQL());
+        $this->assertSame(12, $qb->getParameter('filter_items_id')?->getValue());
+    }
+
+    public function testMultiSelectArrayKeepsScalarsAndDropsNestedValues(): void
+    {
+        $qb = $this->buildFilter('id', [3, '4', true, ['nested']], ['type' => 'enum', 'operator' => 'IN']);
+
+        $this->assertSame([3, '4', '1'], $qb->getParameter('filter_id')?->getValue());
+    }
+
+    public function testMultiSelectValueThatIsNeitherArrayNorStringIsIgnored(): void
+    {
+        $qb = $this->buildFilter('id', 5, ['type' => 'enum', 'operator' => 'IN']);
+
+        $this->assertCount(0, $qb->getParameters());
+    }
+
+    /**
+     * @param array<string, mixed> $metadata
+     * @param class-string         $entityClass
+     */
+    private function buildFilter(
+        string $column,
+        mixed $value,
+        array $metadata,
+        string $entityClass = EntityWithNestedFilter::class,
+    ): QueryBuilder {
+        self::bootKernel();
+
+        /** @var EntityListQueryService $queryService */
+        $queryService = self::getContainer()->get(EntityListQueryService::class);
+
+        return $queryService->buildQuery(
+            entityClass: $entityClass,
+            repositoryMethod: null,
+            search: '',
+            columnFilters: [$column => $value],
+            filterMetadata: [$column => $metadata],
+            sortBy: 'id',
+            sortDirection: 'ASC',
+        );
     }
 }

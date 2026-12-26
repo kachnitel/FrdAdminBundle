@@ -21,6 +21,7 @@ use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Kachnitel\DataSourceContracts\FilterMetadata;
 
 #[PHPUnit\Group('custom-columns')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
@@ -65,20 +66,24 @@ final class DoctrineDataSourceCustomColumnTest extends TestCase
         $this->filterMetadataProvider->method('getFilters')->willReturn([]);
     }
 
-    private function createDataSource(?Admin $admin = null): DoctrineDataSource
+    private function createDataSource(
+        ?Admin $admin = null,
+        ?DoctrineRelatedColumnProvider $relatedColumns = null,
+        ?EntityListQueryService $queryService = null,
+    ): DoctrineDataSource
     {
         return new DoctrineDataSource(
             entityClass: TestEntity::class,
             adminAttribute: $admin ?? new Admin(),
             em: $this->em,
-            queryService: $this->createStub(EntityListQueryService::class),
+            queryService: $queryService ?? $this->createStub(EntityListQueryService::class),
             filterMetadataProvider: $this->filterMetadataProvider,
             customColumnProvider: $this->customColumnProvider,
             columnAttributeProvider: $this->columnAttrProvider,
             columnTypeMapper: $this->columnTypeMapper,
             filterConverter: new DoctrineFilterConverter(),
             itemValueResolver: new DoctrineItemValueResolver(),
-            relatedColumns: $this->createStub(DoctrineRelatedColumnProvider::class),
+            relatedColumns: $relatedColumns ?? $this->createStub(DoctrineRelatedColumnProvider::class),
         );
     }
 
@@ -163,5 +168,76 @@ final class DoctrineDataSourceCustomColumnTest extends TestCase
         $value = $dataSource->getItemValue($entity, 'name');
 
         $this->assertSame('Bob', $value);
+    }
+
+    #[PHPUnit\Test]
+    public function customColumnWithASortFieldIsCheckedAgainstIt(): void
+    {
+        $declared = new ColumnMetadata('owner', 'Owner', 'custom', true, 'owner.html.twig');
+        $checked = new ColumnMetadata('owner', 'Owner', 'custom', false, 'owner.html.twig');
+        $this->metadata->method('getFieldNames')->willReturn([]);
+        $this->metadata->method('getAssociationNames')->willReturn([]);
+        $this->customColumnProvider->method('getCustomColumns')->willReturn(['owner' => $declared]);
+        $this->customColumnProvider->method('getSortFields')->willReturn(['owner' => 'order.owner']);
+        $relatedColumns = $this->createMock(DoctrineRelatedColumnProvider::class);
+        $relatedColumns->expects($this->once())->method('checkSortField')
+            ->with(TestEntity::class, $declared, 'order.owner')
+            ->willReturn($checked);
+
+        $columns = $this->createDataSource(relatedColumns: $relatedColumns)->getColumns();
+
+        $this->assertSame($checked, $columns['owner']);
+    }
+
+    #[PHPUnit\Test]
+    public function queryFiltersAndSortsACustomColumnThroughItsSortField(): void
+    {
+        $this->metadata->method('getFieldNames')->willReturn([]);
+        $this->metadata->method('getAssociationNames')->willReturn([]);
+        $this->customColumnProvider->method('getCustomColumns')->willReturn([]);
+        $this->customColumnProvider->method('getSortFields')->willReturn(['owner' => 'order.owner']);
+        $relatedColumns = $this->createStub(DoctrineRelatedColumnProvider::class);
+        $relatedColumns->method('getFilters')->willReturn(['owner' => FilterMetadata::text('owner')]);
+        $queryService = $this->createMock(EntityListQueryService::class);
+        $queryService->expects($this->once())->method('getEntities')->willReturnCallback(
+            function (mixed ...$arguments): array {
+                // Positional order of EntityListQueryService::getEntities()
+                $filterMetadata = $arguments[4];
+                self::assertIsArray($filterMetadata);
+                self::assertIsArray($filterMetadata['owner']);
+                self::assertSame('order.owner', $filterMetadata['owner']['path'] ?? null);
+                self::assertSame('order.owner', $arguments[5]);
+
+                return ['entities' => [], 'total' => 0, 'page' => 1];
+            },
+        );
+
+        $this->createDataSource(relatedColumns: $relatedColumns, queryService: $queryService)
+            ->query('', [], 'owner', 'ASC', 1, 20);
+    }
+
+    #[PHPUnit\Test]
+    public function excludedColumnsAreLeftOutOfAutoDetection(): void
+    {
+        $this->metadata->method('getFieldNames')->willReturn(['id', 'secret']);
+        $this->metadata->method('getAssociationNames')->willReturn([]);
+        $this->metadata->method('hasField')->willReturn(true);
+        $this->metadata->method('getTypeOfField')->willReturn('string');
+        $this->customColumnProvider->method('getCustomColumns')->willReturn([]);
+
+        $columns = $this->createDataSource(new Admin(excludeColumns: ['secret']))->getColumns();
+
+        $this->assertSame(['id'], array_keys($columns));
+    }
+
+    #[PHPUnit\Test]
+    public function itemIdMustBeAnIntegerOrString(): void
+    {
+        $this->metadata->method('getSingleIdentifierFieldName')->willReturn('id');
+        $this->metadata->method('getFieldValue')->willReturn(null);
+
+        $this->expectException(\UnexpectedValueException::class);
+
+        $this->createDataSource()->getItemId(new TestEntity());
     }
 }

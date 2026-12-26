@@ -267,4 +267,41 @@ final class ActionAccessibilityCheckerTest extends TestCase
             $checker->isActionAccessible('Product', 'new', routeExists: true)
         );
     }
+
+    #[PHPUnit\Test]
+    public function actionWithoutAVoterAttributeIsNotRestricted(): void
+    {
+        $this->authChecker->expects($this->never())->method('isGranted');
+
+        $this->assertTrue($this->checker->isActionAccessible('Product', 'export', routeExists: true));
+    }
+
+    #[PHPUnit\Test]
+    public function formActionIsHiddenWhenThereIsNoFormTypeResolver(): void
+    {
+        $this->authChecker->method('isGranted')->willReturn(true);
+        $checker = new ActionAccessibilityChecker(
+            authChecker: $this->authChecker,
+            entityDiscovery: $this->entityDiscovery,
+            formRegistry: $this->formRegistry,
+        );
+
+        $this->assertFalse($checker->isActionAccessible('Product', 'new', routeExists: true));
+    }
+
+    #[PHPUnit\Test]
+    public function formActionIsHiddenWhenTheFormTypeCannotBeResolved(): void
+    {
+        $this->authChecker->method('isGranted')->willReturn(true);
+        $resolver = $this->createStub(AdminFormTypeResolver::class);
+        $resolver->method('isAvailable')->willThrowException(new \RuntimeException('broken'));
+        $checker = new ActionAccessibilityChecker(
+            authChecker: $this->authChecker,
+            entityDiscovery: $this->entityDiscovery,
+            formRegistry: $this->formRegistry,
+            formTypeResolver: $resolver,
+        );
+
+        $this->assertFalse($checker->isActionAccessible('Product', 'edit', routeExists: true));
+    }
 }

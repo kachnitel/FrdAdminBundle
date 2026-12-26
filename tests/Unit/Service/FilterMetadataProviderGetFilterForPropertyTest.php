@@ -13,6 +13,7 @@ use Kachnitel\AdminBundle\Utils\Text;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Kachnitel\AdminBundle\Tests\Fixtures\TestStatus;
 
 #[PHPUnit\CoversMethod(FilterMetadataProvider::class, 'getFilterForProperty')]
 #[PHPUnit\UsesClass(Text::class)]
@@ -149,6 +150,68 @@ final class FilterMetadataProviderGetFilterForPropertyTest extends TestCase
         // Collection associations are opt-in — no attribute means not filterable
         $this->assertNull($result);
     }
+
+    #[PHPUnit\Test]
+    public function testReturnsNullForAPropertyDoctrineDoesNotMap(): void
+    {
+        $this->metadata->method('hasField')->willReturn(false);
+        $this->metadata->method('hasAssociation')->willReturn(false);
+
+        $this->assertNull($this->provider->getFilterForProperty(FilterPropertyEntity::class, 'bareField'));
+    }
+
+    #[PHPUnit\Test]
+    public function testAttributeOverridesOperatorAndPriority(): void
+    {
+        $this->metadata->method('hasField')->willReturn(true);
+        $this->metadata->method('getTypeOfField')->willReturn('string');
+
+        $result = $this->provider->getFilterForProperty(FilterPropertyEntity::class, 'overriddenField');
+
+        $this->assertIsArray($result);
+        $this->assertSame('=', $result['operator']);
+        $this->assertSame(5, $result['priority']);
+    }
+
+    #[PHPUnit\Test]
+    public function testExplicitEnumTypeTakesTheEnumClassFromThePropertyType(): void
+    {
+        $this->metadata->method('hasField')->willReturn(true);
+        $this->metadata->method('getTypeOfField')->willReturn('string');
+
+        $result = $this->provider->getFilterForProperty(FilterPropertyEntity::class, 'enumField');
+
+        $this->assertIsArray($result);
+        $this->assertSame(TestStatus::class, $result['enumClass']);
+    }
+
+    #[PHPUnit\Test]
+    public function testExplicitRelationTypeKeepsTheTargetClass(): void
+    {
+        $this->metadata->method('hasField')->willReturn(true);
+        $this->metadata->method('hasAssociation')->willReturn(true);
+        $this->metadata->method('getTypeOfField')->willReturn('string');
+        $this->metadata->method('getAssociationTargetClass')->willReturn(FilterPropertyEntity::class);
+
+        $result = $this->provider->getFilterForProperty(FilterPropertyEntity::class, 'relationField');
+
+        $this->assertIsArray($result);
+        $this->assertSame(ColumnFilter::TYPE_RELATION, $result['type']);
+        $this->assertSame(FilterPropertyEntity::class, $result['targetClass']);
+    }
+
+    #[PHPUnit\Test]
+    public function testSearchFieldThroughAMissingRelationIsDropped(): void
+    {
+        $this->metadata->method('hasField')->willReturnCallback(static fn (string $field): bool => $field !== 'searchedRelation');
+        $this->metadata->method('hasAssociation')->willReturnCallback(static fn (string $field): bool => $field === 'searchedRelation');
+        $this->metadata->method('getAssociationTargetClass')->willReturn(FilterPropertyEntity::class);
+
+        $result = $this->provider->getFilterForProperty(FilterPropertyEntity::class, 'searchedRelation');
+
+        $this->assertIsArray($result);
+        $this->assertSame(['namedField'], $result['searchFields']);
+    }
 }
 
 // ── Inline fixtures ────────────────────────────────────────────────────────────
@@ -185,4 +248,16 @@ class FilterPropertyEntity
     /** Explicitly disabled */
     #[ColumnFilter(enabled: false)]
     public string $disabledField = '';
+
+    #[ColumnFilter(operator: '=', priority: 5)]
+    public string $overriddenField = '';
+
+    #[ColumnFilter(type: ColumnFilter::TYPE_ENUM)]
+    public ?TestStatus $enumField = null;
+
+    #[ColumnFilter(type: ColumnFilter::TYPE_RELATION)]
+    public ?self $relationField = null;
+
+    #[ColumnFilter(type: ColumnFilter::TYPE_RELATION, searchFields: ['namedField', 'missing.label'])]
+    public ?self $searchedRelation = null;
 }

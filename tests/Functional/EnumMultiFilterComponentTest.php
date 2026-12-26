@@ -249,4 +249,32 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
         // The "inactive" checkbox should NOT be checked
         $this->assertDoesNotMatchRegularExpression('/value="inactive"[^>]*checked/', $rendered);
     }
+
+    #[PHPUnit\Test]
+    public function choicesAreEmptyForAClassThatIsNotABackedEnum(): void
+    {
+        $component = new EnumMultiFilter();
+        $component->enumClass = \stdClass::class;
+
+        self::assertSame([], $component->getChoices());
+    }
+
+    #[PHPUnit\Test]
+    public function choiceLabelsPreferDisplayValue(): void
+    {
+        $component = new EnumMultiFilter();
+        $component->enumClass = DisplayableStatus::class;
+
+        self::assertSame(['o' => 'Open for orders'], $component->getChoices());
+    }
+}
+
+enum DisplayableStatus: string
+{
+    case Open = 'o';
+
+    public function displayValue(): string
+    {
+        return 'Open for orders';
+    }
 }
