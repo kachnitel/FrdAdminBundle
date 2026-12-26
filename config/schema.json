@@ -7640,10 +7640,7 @@
                                     ]
                                 }
                             ]
-                        },
-                        "default": [
-                            "__deprecated__use_old_naming_behavior"
-                        ]
+                        }
                     },
                     "anonymous_template_directory": {
                         "$ref": "#/$defs/types/scalar",
@@ -7677,12 +7674,6 @@
                             "collect_components": true
                         },
                         "description": "Enables the profiler for Twig Component"
-                    },
-                    "controllers_json": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": null,
-                        "deprecated": true,
-                        "description": "Deprecated since symfony/ux-twig-component 2.18: The \"twig_component.controllers_json\" config option is deprecated, and will be removed in 3.0."
                     }
                 },
                 "additionalProperties": false
