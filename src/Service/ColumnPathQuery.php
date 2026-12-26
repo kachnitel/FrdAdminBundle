@@ -61,6 +61,67 @@ class ColumnPathQuery
     }
 
     /**
+     * Loads every relation the list's columns read for a page of entities in one extra
+     * query. Kept separate from the list query so a custom repositoryMethod is unaffected.
+     *
+     * @param class-string $entityClass
+     * @param array<object> $entities
+     */
+    public function preload(string $entityClass, array $entities): void
+    {
+        $joins = $this->relationJoins($entityClass);
+        if ($joins === [] || $entities === []) {
+            return;
+        }
+
+        $metadata = $this->em->getClassMetadata($entityClass);
+        if (count($metadata->getIdentifierFieldNames()) !== 1) {
+            return; // composite identifiers stay lazy-loaded
+        }
+
+        $idField = $metadata->getSingleIdentifierFieldName();
+        $qb = $this->em->createQueryBuilder()->select('e')->from($entityClass, 'e');
+
+        foreach ($joins as $alias => $join) {
+            $qb->leftJoin($join, $alias)->addSelect($alias);
+        }
+
+        foreach (array_values($entities) as $i => $entity) {
+            $qb->orWhere(sprintf('e.%s = :id%d', $idField, $i))
+                ->setParameter('id' . $i, $metadata->getFieldValue($entity, $idField), $metadata->getTypeOfField($idField));
+        }
+
+        $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @param class-string $entityClass
+     * @return array<string, string> Join expression keyed by alias, parents first
+     */
+    private function relationJoins(string $entityClass): array
+    {
+        $joins = [];
+
+        foreach ($this->resolver->configuredPaths($entityClass) as $path) {
+            $resolved = $this->resolver->resolve($entityClass, $path);
+            $relations = array_column($resolved->associations, 'property');
+            if ($resolved->leafIsAssociation) {
+                $relations[] = $resolved->leaf; // its label is rendered too
+            }
+
+            $parent = 'e';
+            $alias = 'rel';
+            foreach ($relations as $relation) {
+                $alias .= '_' . $relation;
+                $joins[$alias] = $parent . '.' . $relation;
+                $parent = $alias;
+            }
+        }
+
+        return $joins;
+    }
+
+    /**
      * Completes a column's filter metadata with what it compares against: `path`,
      * `dqlField` and `relationAlias`. Returns null when the user may not filter on it.
      *

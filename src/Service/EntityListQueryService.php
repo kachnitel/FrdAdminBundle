@@ -95,6 +95,7 @@ class EntityListQueryService
 
         /** @var array<object> $entities */
         $entities = iterator_to_array($paginator->getIterator());
+        $this->pathQuery->preload($entityClass, $entities);
 
         return [
             'entities' => $entities,
