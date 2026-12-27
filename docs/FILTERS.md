@@ -91,11 +91,6 @@ private Collection $tags;
 #[ORM\ManyToMany(targetEntity: OrderAttribute::class)]
 #[ColumnFilter(searchFields: ['display', 'attr'])]
 private Collection $attributes;
-
-// Include in global search (not recommended for large collections)
-#[ORM\ManyToMany(targetEntity: Tag::class)]
-#[ColumnFilter(excludeFromGlobalSearch: false)]
-private Collection $tags;
 ```
 
 Collection filters use an **EXISTS subquery** for optimal performance:
@@ -105,7 +100,7 @@ Collection filters use an **EXISTS subquery** for optimal performance:
 
 **Performance Considerations:**
 - Recommended for small-to-medium collections (up to ~1000 items per entity)
-- By default, collection filters are excluded from global search (`excludeFromGlobalSearch: true`)
+- Global search does not include collections. `excludeFromGlobalSearch` is accepted but currently has no effect
 - Add database indexes on `searchFields` columns for better performance
 
 **Programmatic configuration:**
@@ -222,7 +217,7 @@ class Product
     priority: 10,                    // Display order
     multiple: false,                 // For enums: allow multi-select (uses IN operator)
     showAllOption: true,             // For enums: show "All" option
-    excludeFromGlobalSearch: true    // For collections: exclude from global search (default: true)
+    excludeFromGlobalSearch: true    // Currently has no effect
 )]
 ```
 

@@ -184,6 +184,18 @@ final class DoctrineDataSourceSearchAwareTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    public function labelsAColumnSearchedThroughItsSortField(): void
+    {
+        $this->stubDoctrineFields(['id' => 'integer']);
+        $this->queryService->method('getSearchableFieldNames')->willReturn(['item.name']);
+        $this->customColumnProvider->method('getSortFields')->willReturn(['product' => 'item.name']);
+
+        $labels = $this->makeDataSource(admin: new Admin(columns: ['id', 'product']))->getGlobalSearchColumnLabels();
+
+        $this->assertSame(['Product'], $labels);
+    }
+
+    #[PHPUnit\Test]
     public function skipsSearchableFieldsNotInVisibleColumns(): void
     {
         $this->stubDoctrineFields(['id' => 'integer', 'name' => 'string', 'internalCode' => 'string']);

@@ -362,16 +362,20 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
             return [];
         }
 
-        $columns = $this->getColumns();
-        $labels  = [];
+        $columns    = $this->getColumns();
+        $sortFields = $this->customColumnProvider->getSortFields($this->entityClass);
+        $labels     = [];
 
         foreach ($searchableFields as $field) {
-            if (isset($columns[$field])) {
-                $labels[] = $columns[$field]->label;
+            foreach ($columns as $name => $column) {
+                // A custom column is searched through its sortField, not its own name
+                if ($name === $field || ($sortFields[$name] ?? null) === $field) {
+                    $labels[$name] = $column->label;
+                }
             }
         }
 
-        return $labels;
+        return array_values($labels);
     }
 
     public function getAdminAttribute(): Admin
