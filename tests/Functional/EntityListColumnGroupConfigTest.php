@@ -76,8 +76,8 @@ final class EntityListColumnGroupConfigTest extends ComponentTestCase
         $this->assertStringNotContainsString('data-live-column-param="city"', $html);
         $this->assertStringNotContainsString('data-live-column-param="country"', $html);
         // HEADER_TEXT: no <details> for address_block (the collapsible is only for name_block)
-        // We can verify by checking the full page has exactly one <details> element
-        $this->assertSame(1, substr_count($html, '<details'));
+        // We can verify by checking the page has exactly one collapsible group header
+        $this->assertSame(1, substr_count($html, 'admin-composite-header-collapsible'));
     }
 
     #[PHPUnit\Test]
@@ -97,8 +97,8 @@ final class EntityListColumnGroupConfigTest extends ComponentTestCase
 
         // Group label present as plain text
         $this->assertStringContainsString('Name block', $html);
-        // HEADER_TEXT: no <details> toggle
-        $this->assertStringNotContainsString('<details', $html);
+        // HEADER_TEXT: no collapsible toggle
+        $this->assertStringNotContainsString('admin-composite-header-collapsible', $html);
         // HEADER_TEXT: no sort buttons for group sub-columns in the header
         $this->assertStringNotContainsString('data-live-column-param="firstName"', $html);
         $this->assertStringNotContainsString('data-live-column-param="lastName"', $html);

@@ -182,12 +182,11 @@ final class EntityListQueryServiceTest extends TestCase
             'ASC'
         );
 
-        // Global search should add andWhere for the orX expression
-        $this->assertNotEmpty($this->andWhereCalls);
-        // Should set globalSearch parameter with wildcard wrapping
-        $this->assertCount(1, $this->setParameterCalls);
-        $this->assertSame('globalSearch0', $this->setParameterCalls[0][0]);
-        $this->assertSame('%search term%', $this->setParameterCalls[0][1]);
+        // One andWhere and one wildcard-wrapped parameter per word
+        $this->assertCount(2, $this->andWhereCalls);
+        $this->assertCount(2, $this->setParameterCalls);
+        $this->assertSame(['globalSearch0', '%search%'], array_slice($this->setParameterCalls[0], 0, 2));
+        $this->assertSame(['globalSearch1', '%term%'], array_slice($this->setParameterCalls[1], 0, 2));
     }
 
     #[PHPUnit\Test]
