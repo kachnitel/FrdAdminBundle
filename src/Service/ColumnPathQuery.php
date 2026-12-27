@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service;
 
-use Kachnitel\AdminBundle\Attribute\ColumnFilter;
-use Kachnitel\AdminBundle\Exception\InvalidColumnPathException;
-use Kachnitel\AdminBundle\Service\Traits\AssociationFilterConfigTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
+use Kachnitel\AdminBundle\Attribute\ColumnFilter;
+use Kachnitel\AdminBundle\ColumnPath\InvalidColumnPathException;
+use Kachnitel\AdminBundle\Service\Traits\AssociationFilterConfigTrait;
 
 /**
  * The list query's knowledge of dotted column paths: joins, filter targets and search fields.
