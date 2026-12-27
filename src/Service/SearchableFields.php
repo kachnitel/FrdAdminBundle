@@ -6,7 +6,6 @@ namespace Kachnitel\AdminBundle\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
-use Kachnitel\AdminBundle\ColumnPath\InvalidColumnPathException;
 use Kachnitel\AdminBundle\Service\Traits\AssociationFilterConfigTrait;
 
 /**
@@ -79,18 +78,15 @@ class SearchableFields
         $target = $this->resolveAssociationTarget($this->em->getClassMetadata($entityClass), $association);
         $fields = $this->resolveSearchFields($target['metadata'], $target['entityName'], $attribute);
 
-        // Explicit searchFields are searched exactly as the column filter searches them.
-        // Defaults stay out of object-authorized entities and skip the bare identifier.
-        $explicit = ($attribute?->searchFields ?? []) !== [];
-
-        if (!$explicit && ($fields === ['id'] || $this->resolver->usesObjectAuth($target['class']))) {
+        // Searched as the column filter searches them, except that the bare identifier
+        // fallback only applies when declared: it is not something the cell shows
+        if ($fields === ['id'] && ($attribute?->searchFields ?? []) === []) {
             return [];
         }
 
         return array_values(array_filter(
             $fields,
-            fn (string $field): bool => !$this->columnGuard->isDenied($entityClass, $association . '.' . $field, $denied)
-                && ($explicit || $this->isTraversable($target['class'], $field)),
+            fn (string $field): bool => !$this->columnGuard->isDenied($entityClass, $association . '.' . $field, $denied),
         ));
     }
 
@@ -119,22 +115,6 @@ class SearchableFields
         }
 
         return $paths;
-    }
-
-    /**
-     * False for paths that may not be followed, such as into object-authorized entities.
-     *
-     * @param class-string $class
-     */
-    private function isTraversable(string $class, string $path): bool
-    {
-        try {
-            $this->resolver->resolve($class, $path);
-        } catch (InvalidColumnPathException) {
-            return false;
-        }
-
-        return true;
     }
 
     /**

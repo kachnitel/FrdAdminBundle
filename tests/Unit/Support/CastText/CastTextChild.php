@@ -35,4 +35,7 @@ class CastTextChild
     #[ORM\ManyToOne(targetEntity: CastTextGuarded::class)]
     #[ColumnFilter(searchFields: ['name'])]
     public ?CastTextGuarded $guarded = null;
+
+    #[ORM\ManyToOne(targetEntity: CastTextGuarded::class)]
+    public ?CastTextGuarded $guardedDefault = null;
 }

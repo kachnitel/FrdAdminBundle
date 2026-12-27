@@ -246,6 +246,13 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         self::assertSame(1, $result['total']);
     }
 
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    public function globalSearchFollowsDefaultSearchFieldsIntoObjectAuthorizedRelations(): void
+    {
+        self::assertContains('guardedDefault.name', $this->service->getSearchableFieldNames(CastTextChild::class));
+    }
+
     private function createEntityManager(): EntityManager
     {
         $url = getenv('TEST_DATABASE_URL');
