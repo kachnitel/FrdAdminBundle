@@ -466,4 +466,15 @@ final class DateRangeFilterTest extends ComponentTestCase
         $rendered = $testComponent->render()->toString();
         $this->assertStringNotContainsString('data-live-action-param="clear"', $rendered);
     }
+
+    public function testUpdatingTheSerializedValueRefreshesBothBounds(): void
+    {
+        $component = new DateRangeFilter();
+        $component->value = '{"from":"2024-02-01","to":"2024-02-29"}';
+
+        $component->onUpdated('value');
+
+        $this->assertSame('2024-02-01', $component->from);
+        $this->assertSame('2024-02-29', $component->to);
+    }
 }

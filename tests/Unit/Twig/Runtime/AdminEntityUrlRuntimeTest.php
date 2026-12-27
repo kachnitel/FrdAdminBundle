@@ -372,4 +372,17 @@ class AdminEntityUrlRuntimeTest extends TestCase
     {
         return (new TestEntity())->setId($id);
     }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\TestWith([false, 'app_admin_entity_index'], 'no access to show or index')]
+    #[PHPUnit\TestWith([true, null], 'no show or index route')]
+    public function getEntityAdminUrlReturnsNullWhenNeitherPageIsAvailable(bool $accessible, ?string $route): void
+    {
+        $this->entityDiscovery->method('isAdminEntity')->willReturn(true);
+        $this->adminRouteRuntime->method('isActionAccessible')->willReturn($accessible);
+        $this->adminRouteRuntime->method('getRoute')->willReturn($route);
+        $this->router->expects($this->never())->method('generate');
+
+        $this->assertNull($this->createRuntime($this->entityDiscovery)->getEntityAdminUrl(new TestEntity()));
+    }
 }

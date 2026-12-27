@@ -95,4 +95,17 @@ final class ListQueryColumnGuardTest extends TestCase
             'searchFields' => ['email'],
         ]));
     }
+
+    #[PHPUnit\Test]
+    public function pathMadeOnlyOfVisibleRelationsCanBeViewed(): void
+    {
+        $metadata = $this->createStub(ClassMetadata::class);
+        $metadata->method('hasAssociation')->willReturn(true);
+        $metadata->method('getAssociationTargetClass')->willReturn(self::CUSTOMER);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getClassMetadata')->willReturn($metadata);
+        $this->permissions->expects($this->exactly(2))->method('canPerformAction')->willReturn(true);
+
+        $this->assertTrue((new ListQueryColumnGuard($em, $this->permissions))->canViewPath(self::CUSTOMER, 'parent.owner'));
+    }
 }

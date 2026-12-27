@@ -87,4 +87,33 @@ final class DeleteButtonTest extends ComponentTestCase
             $component
         );
     }
+
+    public function testExecuteDeletesOnlyTheSelectedEntities(): void
+    {
+        $selected = new TestEntity();
+        $selected->setName('Selected');
+        $kept = new TestEntity();
+        $kept->setName('Kept');
+        $this->em->persist($selected);
+        $this->em->persist($kept);
+        $this->em->flush();
+
+        $testComponent = $this->createLiveComponent(
+            name: 'K:Admin:Action:Delete',
+            data: [
+                'selectedIds'      => [$selected->getId()],
+                'entityClass'      => TestEntity::class,
+                'entityShortClass' => 'TestEntity',
+            ],
+        );
+
+        $testComponent->call('execute');
+
+        $this->em->clear();
+        $names = array_map(
+            static fn (TestEntity $entity): string => (string) $entity->getName(),
+            $this->em->getRepository(TestEntity::class)->findAll(),
+        );
+        $this->assertSame(['Kept'], $names);
+    }
 }

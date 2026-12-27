@@ -194,4 +194,29 @@ final class EntityListNavigationTest extends TestCase
 
         self::assertSame(EntityList::SORT_DESC, $this->component->sortDirection);
     }
+
+    #[PHPUnit\TestWith(['name', 'name', 'ASC', 'ASC'], 'sortable column, valid default')]
+    #[PHPUnit\TestWith(['name', 'name', 'sideways', 'DESC'], 'sortable column, invalid default')]
+    #[PHPUnit\TestWith(['relation', 'id', 'ASC', 'ASC'], 'unsortable column, valid default')]
+    #[PHPUnit\TestWith(['relation', 'id', 'sideways', 'DESC'], 'unsortable column, invalid default')]
+    public function testInvalidSortDirectionFallsBackToAValidOne(
+        string $sortBy,
+        string $expectedSortBy,
+        string $default,
+        string $expected,
+    ): void {
+        $this->dataSource->method('getDefaultSortBy')->willReturn('id');
+        $this->dataSource->method('getDefaultSortDirection')->willReturn($default);
+        $this->dataSource->expects($this->once())
+            ->method('query')
+            ->with('', [], $expectedSortBy, $expected, 1, 20)
+            ->willReturn(new PaginatedResult([], 0, 1, 20));
+        $this->component->sortBy = $sortBy;
+        $this->component->sortDirection = 'up';
+
+        $this->component->getEntities();
+
+        self::assertSame($expectedSortBy, $this->component->sortBy);
+        self::assertSame($expected, $this->component->sortDirection);
+    }
 }

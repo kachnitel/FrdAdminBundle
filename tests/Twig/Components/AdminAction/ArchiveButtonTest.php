@@ -11,6 +11,12 @@ use Kachnitel\AdminBundle\Tests\Fixtures\SoftDeleteEntity;
 use Kachnitel\AdminBundle\Tests\Functional\ComponentTestCase;
 use Kachnitel\AdminBundle\Twig\Components\AdminAction\ArchiveButton;
 use PHPUnit\Framework\Attributes as PHPUnit;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Kachnitel\AdminBundle\Tests\Fixtures\PermissiveObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
+use Kachnitel\AdminBundle\Archive\ArchiveEntityService;
+use Kachnitel\AdminBundle\Archive\ArchiveService;
 
 #[PHPUnit\Group('batch-actions')]
 #[PHPUnit\Group('archive')]
@@ -159,5 +165,52 @@ final class ArchiveButtonTest extends ComponentTestCase
             \Kachnitel\AdminBundle\BatchAction\BatchActionComponentInterface::class,
             $component
         );
+    }
+
+    public function testExecuteIsDeniedWithoutArchivePermission(): void
+    {
+        $authChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $authChecker->method('isGranted')->willReturn(false);
+        $archiver = $this->createMock(ArchiveEntityService::class);
+        $archiver->expects($this->never())->method('archive');
+
+        $button = $this->button($authChecker, $archiver);
+
+        $this->expectException(AccessDeniedException::class);
+        $this->expectExceptionMessage('ADMIN_ARCHIVE on TestEntity');
+
+        $button->execute();
+    }
+
+    public function testExecuteRejectsAnEntityWithoutArchiveConfiguration(): void
+    {
+        $authChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $authChecker->method('isGranted')->willReturn(true);
+        $archiver = $this->createMock(ArchiveEntityService::class);
+        $archiver->expects($this->never())->method('archive');
+
+        $button = $this->button($authChecker, $archiver);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Archive is not configured for TestEntity.');
+
+        $button->execute();
+    }
+
+    /** A button with one row selected, on an entity that has no archive configuration. */
+    private function button(AuthorizationCheckerInterface $authChecker, ArchiveEntityService $archiver): ArchiveButton
+    {
+        $button = new ArchiveButton(
+            $this->createStub(ArchiveService::class),
+            $archiver,
+            $this->em,
+            $authChecker,
+            new PermissiveObjectAuthorizationChecker(),
+        );
+        $button->selectedIds = [1];
+        $button->entityClass = TestEntity::class;
+        $button->entityShortClass = 'TestEntity';
+
+        return $button;
     }
 }

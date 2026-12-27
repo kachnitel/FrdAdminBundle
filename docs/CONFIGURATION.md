@@ -68,15 +68,11 @@ kachnitel_admin:
     form_namespace: 'App\Form\'         # Default namespace for form types
     form_suffix: 'FormType'             # Suffix for form type classes
 
-    # Layout and routing
+    # Layout
     base_layout: 'layout.html.twig'     # Your app's base layout (optional)
-    route_prefix: 'app_admin_entity'    # Route prefix for CRUD operations
 
     # Security
     required_role: 'ROLE_ADMIN'         # Default required role
-
-    # Features
-    enable_generic_controller: true     # Enable generic admin controller
 
     # Pagination
     pagination:

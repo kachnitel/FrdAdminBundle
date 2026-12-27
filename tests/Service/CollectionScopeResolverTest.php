@@ -238,4 +238,15 @@ final class CollectionScopeResolverTest extends TestCase
             $objectAuth ?? $this->createStub(ObjectAuthorizationChecker::class),
         );
     }
+
+    #[PHPUnit\Test]
+    public function keepsAnOwnerIdThatIsAlreadyAnInteger(): void
+    {
+        [, $params] = $this->makeResolver(idType: 'integer')->resolve(
+            ['ownerClass' => \stdClass::class, 'ownerId' => 7, 'property' => 'items'],
+            self::LIST,
+        );
+
+        $this->assertSame(['scope_owner_id' => 7], $params);
+    }
 }

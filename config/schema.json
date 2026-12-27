@@ -3094,11 +3094,6 @@
                         "default": "FormType",
                         "description": "Suffix for form type classes"
                     },
-                    "route_prefix": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "app_admin_entity",
-                        "description": "Route prefix for generic entity CRUD operations"
-                    },
                     "required_role": {
                         "$ref": "#/$defs/types/scalar",
                         "default": "ROLE_ADMIN",
@@ -3108,11 +3103,6 @@
                         "$ref": "#/$defs/types/scalar",
                         "default": null,
                         "description": "Base layout template (defaults to none, templates extend app layout)"
-                    },
-                    "enable_generic_controller": {
-                        "$ref": "#/$defs/types/boolean",
-                        "default": true,
-                        "description": "Enable the generic admin controller with dynamic routes"
                     },
                     "pagination": {
                         "$ref": "#/$defs/types/object_null_or_true",

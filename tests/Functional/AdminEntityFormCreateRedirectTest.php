@@ -24,12 +24,9 @@ use Symfony\UX\LiveComponent\Test\TestLiveComponent;
  * for the stay-in-place broadcast/toast path, which continues to apply to
  * every save() except this one new-entity/successful-persist combination.
  *
- * The "route can't be resolved at all" fallback in buildCreateRedirect()
- * (e.g. enable_generic_controller: false with no #[AdminRoutes] override) is
- * not covered here — ComponentTestKernel always registers the generic admin
- * routes, so hitting that branch needs a second kernel variant with those
- * routes absent. Flagged rather than silently skipped; happy to add that
- * kernel if this branch needs direct coverage.
+ * The "route can't be resolved at all" fallback in buildCreateRedirect() is
+ * covered by AdminFormTraitGuardsTest, since this kernel always registers the
+ * generic admin routes.
  *
  * @see \Kachnitel\AdminBundle\Twig\Components\AdminFormSaveTrait::save()
  * @see \Kachnitel\AdminBundle\Twig\Components\AdminFormSaveTrait::buildCreateRedirect()

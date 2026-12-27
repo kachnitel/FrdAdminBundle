@@ -60,6 +60,16 @@ final class ColumnPathResolverTest extends TestCase
 
         return new ColumnPathResolver($em);
     }
+
+    #[PHPUnit\Test]
+    public function pathMayEndInARelationToAClassWithoutAdminMetadata(): void
+    {
+        $path = $this->resolver('App\\Entity\\Missing')->resolve(\stdClass::class, 'order.customer');
+
+        self::assertTrue($path->leafIsAssociation);
+        self::assertSame('customer', $path->leaf);
+        self::assertSame([['class' => \stdClass::class, 'property' => 'order']], $path->associations);
+    }
 }
 
 #[Admin(enableObjectAuth: true)]

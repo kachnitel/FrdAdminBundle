@@ -124,4 +124,10 @@ final class AdminArchiveRuntimeTest extends TestCase
 
         $this->runtime->isArchived($entity);
     }
+
+    #[Test]
+    public function isArchivedReturnsFalseWithoutAnArchiveService(): void
+    {
+        $this->assertFalse((new AdminArchiveRuntime(null))->isArchived(new \stdClass()));
+    }
 }

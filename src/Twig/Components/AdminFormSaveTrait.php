@@ -166,7 +166,7 @@ trait AdminFormSaveTrait
     /**
      * Redirect to a freshly created entity's own edit page. Returns null
      * (falls through to the stay-in-place toast) when no edit URL can be
-     * generated, e.g. enable_generic_controller: false with no
+     * generated, e.g. the bundle's routes are not imported and there is no
      * #[AdminRoutes] override.
      *
      * Deliberately skips AdminRouteRuntime::hasRoute() — its generic-route

@@ -169,4 +169,14 @@ final class EntityTypeAddButtonTest extends TestCase
 
         $this->makeButton('App\Entity\ProductCategory')->canCreate();
     }
+
+    #[PHPUnit\Test]
+    public function withoutATargetClassLabelAndFormTypeUseDefaults(): void
+    {
+        $this->entityDiscovery->expects($this->never())->method('getAdminAttribute');
+        $button = $this->makeButton('');
+
+        $this->assertSame('', $button->getEntityLabel());
+        $this->assertSame(DynamicEntityFormType::class, $button->getFormTypeClass());
+    }
 }

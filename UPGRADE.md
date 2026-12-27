@@ -34,6 +34,14 @@ String and text fields hidden by `columns` or `excludeColumns` are no longer sea
 Collections marked `excludeFromGlobalSearch: false` are now actually searched.
 
 Listed to-one relations are now searched, and a multi-word term matches when every word is found, not only as one phrase.
+### `route_prefix` and `enable_generic_controller` removed (0.19 → 0.y)
+
+`enable_generic_controller` had no effect. `route_prefix` changed only some
+redirects and breadcrumbs, while the routes themselves stayed `app_admin_entity_*`.
+
+**Action:** Delete both keys from `config/packages/kachnitel_admin.yaml`; the
+container no longer compiles if either is set. If you subclass
+`GenericAdminController`, remove the `$routePrefix` constructor argument.
 
 ### `AdminCustomColumn::$sortable` replaced by `$sortField` (0.x → 0.y)
 

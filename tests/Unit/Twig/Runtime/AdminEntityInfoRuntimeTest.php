@@ -14,6 +14,8 @@ use Kachnitel\AdminBundle\Utils\PropertyReflection;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Doctrine\ORM\Mapping\FieldMapping;
+use Kachnitel\AdminBundle\Tests\Fixtures\TestStatus;
 
 #[PHPUnit\CoversClass(AdminEntityInfoRuntime::class)]
 #[PHPUnit\UsesClass(ObjectHelper::class)]
@@ -341,5 +343,35 @@ final class AdminEntityInfoRuntimeTest extends TestCase
         $result = $this->runtime->getColumnAttribute($entity, 'nonExistent');
 
         $this->assertNotInstanceOf(\Kachnitel\AdminBundle\Attribute\AdminColumn::class, $result);
+    }
+
+    #[PHPUnit\Test]
+    public function relatedColumnHasNoInlineEditor(): void
+    {
+        $this->metadata->method('hasField')->willReturn(false);
+        $this->metadata->expects($this->never())->method('hasAssociation');
+
+        $this->assertNull($this->runtime->getFieldComponentName(new \stdClass(), 'order.status'));
+    }
+
+    #[PHPUnit\Test]
+    public function mappedEnumTypeGetsTheEnumEditor(): void
+    {
+        $this->metadata->method('hasAssociation')->willReturn(false);
+        $this->metadata->method('hasField')->willReturn(true);
+        $this->metadata->method('getTypeOfField')->willReturn('string');
+        $mapping = new FieldMapping('string', 'status', 'status');
+        $mapping->enumType = TestStatus::class;
+        $this->metadata->method('getFieldMapping')->willReturn($mapping);
+
+        $this->assertSame('K:Entity:Field:Enum', $this->runtime->getFieldComponentName(new \stdClass(), 'status'));
+    }
+
+    #[PHPUnit\Test]
+    public function unreflectableColumnHasNoInlineEditor(): void
+    {
+        $this->metadata->method('hasAssociation')->willThrowException(new \ReflectionException('gone'));
+
+        $this->assertNull($this->runtime->getFieldComponentName(new \stdClass(), 'status'));
     }
 }

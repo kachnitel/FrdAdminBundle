@@ -129,7 +129,6 @@ services:
             $formSuffix: '%kachnitel_admin.form_suffix%'
             $resolver: '@Kachnitel\AdminBundle\Service\AdminFormTypeResolver'
             $objectAuthChecker: '@Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker'
-            $routePrefix: '%kachnitel_admin.route_prefix%'
             $requiredRole: '%kachnitel_admin.required_role%'
         tags: ['controller.service_arguments']
 
