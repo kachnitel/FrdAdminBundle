@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Integration\Database;
 
-use Kachnitel\AdminBundle\Service\ColumnPathResolver;
-use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
@@ -13,8 +11,7 @@ use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
-use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
-use Kachnitel\AdminBundle\Service\SearchableFields;
+use Kachnitel\AdminBundle\Tests\Unit\Support\ListQueryServiceFactory;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextBareParent;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextChild;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextGuarded;
@@ -71,21 +68,7 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->service = new EntityListQueryService(
-            $this->em,
-            new ListQueryColumnGuard(
-                $this->em,
-                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
-            ),
-            new ColumnPathQuery($this->em, new ListQueryColumnGuard(
-                $this->em,
-                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
-            ), new ColumnPathResolver($this->em)),
-            new SearchableFields($this->em, new ListQueryColumnGuard(
-                $this->em,
-                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
-            ), new ColumnPathResolver($this->em)),
-        );
+        $this->service = ListQueryServiceFactory::create($this->em, new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)));
     }
 
     protected function tearDown(): void

@@ -12,6 +12,7 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
+use Kachnitel\AdminBundle\Tests\Unit\Support\ListQueryServiceFactory;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use Kachnitel\AdminBundle\Service\SearchableFields;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -70,7 +71,7 @@ final class EntityListQueryServiceRepositoryMethodTest extends TestCase
         $permissions = $this->createStub(ColumnPermissionService::class);
         $permissions->method('canPerformAction')->willReturn(true);
 
-        return new EntityListQueryService($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathResolver($em)), new SearchableFields($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathResolver($em)));
+        return ListQueryServiceFactory::create($em, $permissions);
     }
 
     /**

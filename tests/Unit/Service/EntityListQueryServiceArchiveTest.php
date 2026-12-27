@@ -13,6 +13,7 @@ use Doctrine\ORM\Query\Expr;
 use Doctrine\ORM\QueryBuilder;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
+use Kachnitel\AdminBundle\Tests\Unit\Support\ListQueryServiceFactory;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use Kachnitel\AdminBundle\Service\SearchableFields;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -76,7 +77,7 @@ final class EntityListQueryServiceArchiveTest extends TestCase
         $classMetadata->method('hasField')->willReturn(true);
         $classMetadata->method('getTypeOfField')->willReturn('string');
 
-        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathResolver($em)), new SearchableFields($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathResolver($em)));
+        $this->service = ListQueryServiceFactory::create($em, $this->createStub(ColumnPermissionService::class));
     }
 
     #[PHPUnit\Test]

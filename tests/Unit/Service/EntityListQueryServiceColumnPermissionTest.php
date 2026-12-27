@@ -14,6 +14,7 @@ use Doctrine\ORM\QueryBuilder;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
+use Kachnitel\AdminBundle\Tests\Unit\Support\ListQueryServiceFactory;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use Kachnitel\AdminBundle\Service\SearchableFields;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -86,7 +87,7 @@ final class EntityListQueryServiceColumnPermissionTest extends TestCase
         );
 
         $this->permissions = $this->createMock(ColumnPermissionService::class);
-        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->permissions), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->permissions), new ColumnPathResolver($em)), new SearchableFields($em, new ListQueryColumnGuard($em, $this->permissions), new ColumnPathResolver($em)));
+        $this->service = ListQueryServiceFactory::create($em, $this->permissions);
     }
 
     /**

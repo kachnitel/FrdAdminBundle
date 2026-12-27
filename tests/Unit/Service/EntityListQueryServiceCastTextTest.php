@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
-use Kachnitel\AdminBundle\Service\ColumnPathResolver;
-use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
-use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
-use Kachnitel\AdminBundle\Service\SearchableFields;
+use Kachnitel\AdminBundle\Tests\Unit\Support\ListQueryServiceFactory;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextBareParent;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextChild;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextParent;
@@ -42,21 +39,7 @@ final class EntityListQueryServiceCastTextTest extends TestCase
     protected function setUp(): void
     {
         $this->em = EntityManagerFactory::create();
-        $this->service = new EntityListQueryService(
-            $this->em,
-            new ListQueryColumnGuard(
-                $this->em,
-                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
-            ),
-            new ColumnPathQuery($this->em, new ListQueryColumnGuard(
-                $this->em,
-                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
-            ), new ColumnPathResolver($this->em)),
-            new SearchableFields($this->em, new ListQueryColumnGuard(
-                $this->em,
-                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
-            ), new ColumnPathResolver($this->em)),
-        );
+        $this->service = ListQueryServiceFactory::create($this->em, new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)));
     }
 
     #[PHPUnit\Test]
