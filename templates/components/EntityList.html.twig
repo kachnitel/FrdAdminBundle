@@ -39,13 +39,11 @@
                 style="flex:1;"
             >
             {% if searchColumnLabels is not empty %}
-                <span
-                    class="admin-search-help"
-                    title="Searches in: {{ searchColumnLabels|join(', ') }}"
-                    aria-label="Searches in: {{ searchColumnLabels|join(', ') }}"
-                    style="cursor:help;opacity:0.5;font-size:0.9em;flex-shrink:0;user-select:none;"
-                    role="img"
-                >&#9432;</span>
+                {% set searchHelp = 'All words must match. Searches in: ' ~ searchColumnLabels|join(', ') %}
+                <details class="admin-search-help" title="{{ searchHelp }}" style="position:relative;flex-shrink:0;">
+                    <summary aria-label="Search help" style="cursor:pointer;opacity:0.5;list-style:none;user-select:none;">&#9432;</summary>
+                    <div style="position:absolute;right:0;z-index:10;width:16rem;max-width:80vw;padding:0.5rem;background:Canvas;color:CanvasText;border:1px solid;border-radius:4px;">{{ searchHelp }}</div>
+                </details>
             {% endif %}
 
             {% if archiveConfig is not null and this.canToggleArchive() %}

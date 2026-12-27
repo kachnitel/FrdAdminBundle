@@ -36,6 +36,8 @@ All `LIKE` filters (text, relation, collection) and the global search are **case
 
 Global search covers only the string and text columns the list is configured to show (`columns` / `excludeColumns`), including a custom column's `sortField`. `%` and `_` in the search term are matched literally.
 
+The term is split on whitespace, and every word must match in at least one searched field. A to-one relation column is searched through the relation's `#[ColumnFilter(searchFields: [...])]`, or its defaults (usually `label`, `name`, `title` or `value`). Only string and text fields are searched, never an identifier fallback. Relations to entities with `enableObjectAuth` and labels computed by methods such as `__toString()` are not searched.
+
 ### Date Filters
 
 **Single date** (`date` type) - matches the exact selected day:

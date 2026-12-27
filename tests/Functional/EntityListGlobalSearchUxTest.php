@@ -52,6 +52,23 @@ final class EntityListGlobalSearchUxTest extends ComponentTestCase
     }
 
     #[PHPUnit\Test]
+    public function searchHelpCanBeOpenedWithoutHovering(): void
+    {
+        $component = $this->createLiveComponent(
+            name: EntityList::class,
+            data: [
+                'entityClass' => TestEntity::class,
+                'entityShortClass' => 'TestEntity',
+            ],
+        );
+
+        $rendered = (string) $component->render();
+
+        $this->assertStringContainsString('<summary aria-label="Search help"', $rendered);
+        $this->assertStringContainsString('All words must match.', $rendered);
+    }
+
+    #[PHPUnit\Test]
     public function renderedHelpIconHasNonEmptyTitle(): void
     {
         $component = $this->createLiveComponent(

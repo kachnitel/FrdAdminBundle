@@ -186,7 +186,7 @@ final class EntityListQueryServiceTest extends TestCase
         $this->assertNotEmpty($this->andWhereCalls);
         // Should set globalSearch parameter with wildcard wrapping
         $this->assertCount(1, $this->setParameterCalls);
-        $this->assertSame('globalSearch', $this->setParameterCalls[0][0]);
+        $this->assertSame('globalSearch0', $this->setParameterCalls[0][0]);
         $this->assertSame('%search term%', $this->setParameterCalls[0][1]);
     }
 

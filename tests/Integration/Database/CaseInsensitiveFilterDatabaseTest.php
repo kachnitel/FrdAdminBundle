@@ -181,6 +181,21 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         self::assertSame(0, $result['total']);
     }
 
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    #[PHPUnit\TestWith(['smith john', 1])]
+    #[PHPUnit\TestWith(['  john   smith ', 1])]
+    #[PHPUnit\TestWith(['john doe', 0])]
+    #[PHPUnit\TestWith(['acme', 1])]
+    #[PHPUnit\TestWith(['smith acme', 1])]
+    #[PHPUnit\TestWith(['smith globex', 0])]
+    public function globalSearchRequiresEveryWordAcrossFieldsAndRelations(string $search, int $total): void
+    {
+        $result = $this->service->getEntities(CastTextChild::class, null, $search, [], [], 'id', 'ASC', 1, 10);
+
+        self::assertSame($total, $result['total']);
+    }
+
     private function createEntityManager(): EntityManager
     {
         $url = getenv('TEST_DATABASE_URL');

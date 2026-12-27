@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service;
 
+use Kachnitel\AdminBundle\Attribute\ColumnFilter;
+use Kachnitel\AdminBundle\Exception\InvalidColumnPathException;
+use Kachnitel\AdminBundle\Service\Traits\AssociationFilterConfigTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
@@ -13,6 +16,8 @@ use Doctrine\ORM\QueryBuilder;
  */
 class ColumnPathQuery
 {
+    use AssociationFilterConfigTrait;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly ListQueryColumnGuard $columnGuard,
@@ -157,6 +162,81 @@ class ColumnPathQuery
     public function isListed(string $class, string $field): bool
     {
         return $this->resolver->isListed($class, $field);
+    }
+
+    /**
+     * Text fields behind the listed to-one relation cells: the column filter's search
+     * fields, without its fallback to the identifier.
+     *
+     * @param class-string $entityClass
+     * @param list<string> $denied
+     * @return list<string>
+     */
+    public function relationSearchPaths(string $entityClass, array $denied): array
+    {
+        $metadata = $this->em->getClassMetadata($entityClass);
+        $paths = [];
+
+        foreach ($metadata->getAssociationNames() as $association) {
+            if (!$metadata->isSingleValuedAssociation($association) || !$this->isListed($entityClass, $association)) {
+                continue;
+            }
+
+            $target = $this->resolveAssociationTarget($metadata, $association);
+            $attribute = $this->columnFilterAttribute($entityClass, $association);
+
+            foreach ($this->resolveSearchFields($target['metadata'], $target['entityName'], $attribute) as $field) {
+                $path = $association . '.' . $field;
+
+                if (!$this->columnGuard->isDenied($entityClass, $path, $denied) && $this->isTextPath($entityClass, $path)) {
+                    $paths[] = $path;
+                }
+            }
+        }
+
+        return $paths;
+    }
+
+    protected function getEntityManager(): EntityManagerInterface
+    {
+        return $this->em;
+    }
+
+    /**
+     * False also for paths that may not be traversed, such as into object-authorized entities.
+     *
+     * @param class-string $entityClass
+     */
+    private function isTextPath(string $entityClass, string $path): bool
+    {
+        try {
+            $resolved = $this->resolver->resolve($entityClass, $path);
+        } catch (InvalidColumnPathException) {
+            return false;
+        }
+
+        $type = $this->em->getClassMetadata($resolved->leafClass)->getTypeOfField($resolved->leaf);
+
+        return !$resolved->leafIsAssociation && in_array($type, ['string', 'text'], true);
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function columnFilterAttribute(string $class, string $property): ?ColumnFilter
+    {
+        $reflection = new \ReflectionClass($class);
+
+        // Private properties are only visible on the class that declares them
+        while ($reflection !== false && !$reflection->hasProperty($property)) {
+            $reflection = $reflection->getParentClass();
+        }
+
+        if ($reflection === false) {
+            return null;
+        }
+
+        return ($reflection->getProperty($property)->getAttributes(ColumnFilter::class)[0] ?? null)?->newInstance();
     }
 
     /**

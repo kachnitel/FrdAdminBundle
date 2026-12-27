@@ -144,7 +144,7 @@ class EntityListQueryService
 
         $denied = $this->columnGuard->deniedColumns($entityClass);
 
-        if ($search) {
+        if ($search !== '') {
             $this->applyGlobalSearch($qb, $entityClass, $search);
         }
 
@@ -245,8 +245,12 @@ class EntityListQueryService
             }
         }
 
-        // Related columns shown in the list are searched like the entity's own
-        return [...$fields, ...$this->pathQuery->searchablePaths($entityClass, $denied)];
+        // Related columns and relation cells shown in the list are searched like the entity's own
+        return array_values(array_unique([
+            ...$fields,
+            ...$this->pathQuery->relationSearchPaths($entityClass, $denied),
+            ...$this->pathQuery->searchablePaths($entityClass, $denied),
+        ]));
     }
 
     /**
@@ -260,14 +264,22 @@ class EntityListQueryService
             return;
         }
 
-        $orX = $qb->expr()->orX();
-        foreach ($searchableFields as $field) {
-            $expression = $this->textExpression(null, $field, $this->pathQuery->field($qb, $entityClass, $field));
-            $orX->add($expression . ' LIKE ' . $this->likeParameter('globalSearch') . " ESCAPE '!'");
-        }
+        $expressions = array_map(
+            fn (string $field): string => $this->textExpression(null, $field, $this->pathQuery->field($qb, $entityClass, $field)),
+            $searchableFields,
+        );
 
-        $qb->andWhere($orX)
-            ->setParameter('globalSearch', '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%');
+        // Every word must match, each in any searched field
+        foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $i => $word) {
+            $parameter = 'globalSearch' . $i;
+            $orX = $qb->expr()->orX();
+            foreach ($expressions as $expression) {
+                $orX->add($expression . ' LIKE ' . $this->likeParameter($parameter) . " ESCAPE '!'");
+            }
+
+            $qb->andWhere($orX)
+                ->setParameter($parameter, '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word) . '%');
+        }
     }
 
     /**

@@ -105,8 +105,8 @@ final class EntityListQueryServiceCaseInsensitiveTest extends TestCase
     {
         $qb = $this->service->buildQuery(CastTextChild::class, null, 'JoHn', [], [], 'id', 'ASC');
 
-        $this->assertStringContainsString('LOWER(e.name) LIKE LOWER(:globalSearch)', $qb->getDQL());
-        $this->assertSame('%JoHn%', $qb->getParameter('globalSearch')?->getValue());
+        $this->assertStringContainsString('LOWER(e.name) LIKE LOWER(:globalSearch0)', $qb->getDQL());
+        $this->assertSame('%JoHn%', $qb->getParameter('globalSearch0')?->getValue());
     }
 
     /**
