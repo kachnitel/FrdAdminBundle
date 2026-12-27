@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\UsesClass(ListQueryColumnGuard::class)]
 #[PHPUnit\UsesClass(ColumnPathQuery::class)]
 #[PHPUnit\UsesClass(ColumnPathResolver::class)]
+#[PHPUnit\UsesClass(SearchableFields::class)]
 #[PHPUnit\Group('column-permission-query')]
 #[PHPUnit\Group('entity-list')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]

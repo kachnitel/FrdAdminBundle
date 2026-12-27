@@ -12,6 +12,10 @@ use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
 #[PHPUnit\CoversClass(ColumnPathResolver::class)]
+#[PHPUnit\UsesMethod(Admin::class, '__construct')]
+#[PHPUnit\UsesMethod(Admin::class, 'getColumns')]
+#[PHPUnit\UsesMethod(Admin::class, 'getExcludeColumns')]
+#[PHPUnit\UsesMethod(AdminCustomColumn::class, '__construct')]
 #[PHPUnit\Group('global-search')]
 final class ColumnPathResolverListedTest extends TestCase
 {

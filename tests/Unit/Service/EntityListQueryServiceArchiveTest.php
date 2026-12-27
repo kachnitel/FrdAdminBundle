@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\UsesMethod(ColumnPathQuery::class, 'filterTarget')]
 #[PHPUnit\UsesMethod(ColumnPathQuery::class, 'isNonTextField')]
 #[PHPUnit\UsesMethod(ColumnPathResolver::class, '__construct')]
+#[PHPUnit\UsesMethod(SearchableFields::class, '__construct')]
 #[PHPUnit\Group('archive')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class EntityListQueryServiceArchiveTest extends TestCase

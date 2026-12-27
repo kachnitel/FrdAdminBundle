@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\UsesClass(ListQueryColumnGuard::class)]
 #[PHPUnit\UsesClass(ColumnPathQuery::class)]
 #[PHPUnit\UsesClass(ColumnPathResolver::class)]
+#[PHPUnit\UsesMethod(SearchableFields::class, '__construct')]
 #[PHPUnit\Group('entity-list')]
 #[PHPUnit\Group('repository-method')]
 final class EntityListQueryServiceRepositoryMethodTest extends TestCase
