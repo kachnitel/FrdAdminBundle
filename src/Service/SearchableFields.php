@@ -79,16 +79,18 @@ class SearchableFields
         $target = $this->resolveAssociationTarget($this->em->getClassMetadata($entityClass), $association);
         $fields = $this->resolveSearchFields($target['metadata'], $target['entityName'], $attribute);
 
-        // The bare identifier fallback is not something the cell shows
-        if ($this->resolver->usesObjectAuth($target['class'])
-            || ($fields === ['id'] && ($attribute?->searchFields ?? []) === [])) {
+        // Explicit searchFields are searched exactly as the column filter searches them.
+        // Defaults stay out of object-authorized entities and skip the bare identifier.
+        $explicit = ($attribute?->searchFields ?? []) !== [];
+
+        if (!$explicit && ($fields === ['id'] || $this->resolver->usesObjectAuth($target['class']))) {
             return [];
         }
 
         return array_values(array_filter(
             $fields,
             fn (string $field): bool => !$this->columnGuard->isDenied($entityClass, $association . '.' . $field, $denied)
-                && $this->isTraversable($target['class'], $field),
+                && ($explicit || $this->isTraversable($target['class'], $field)),
         ));
     }
 

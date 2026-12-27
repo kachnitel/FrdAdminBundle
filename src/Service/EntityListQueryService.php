@@ -252,7 +252,7 @@ class EntityListQueryService
 
         $metadata = $this->em->getClassMetadata($entityClass);
         $expressions = array_map(
-            fn (string $path): string => $this->textExpression($entityClass, $path, $this->pathQuery->field($qb, $entityClass, $path)),
+            fn (string $path): string => $this->textExpression($entityClass, $path, $this->pathQuery->searchField($qb, $entityClass, $path)),
             $paths,
         );
 

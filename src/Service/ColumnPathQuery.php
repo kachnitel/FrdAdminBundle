@@ -47,6 +47,30 @@ class ColumnPathQuery
         return $parent . '.' . $resolved->leaf;
     }
 
+    /**
+     * Like field(), for a path SearchableFields has already vetted: joins it without
+     * the column path restrictions, as the relation filter does.
+     *
+     * @param class-string $entityClass
+     */
+    public function searchField(QueryBuilder $qb, string $entityClass, string $path): string
+    {
+        $parent = 'e';
+        $alias = 'rel';
+        $class = $entityClass;
+
+        // What remains may still be dotted: an embedded field such as "address.city"
+        while (str_contains($path, '.') && !($metadata = $this->em->getClassMetadata($class))->hasField($path)) {
+            [$relation, $path] = explode('.', $path, 2);
+            $alias .= '_' . $relation;
+            $this->leftJoinOnce($qb, $parent . '.' . $relation, $alias);
+            $parent = $alias;
+            $class = $metadata->getAssociationTargetClass($relation);
+        }
+
+        return $parent . '.' . $path;
+    }
+
     public function leftJoinOnce(QueryBuilder $qb, string $join, string $alias): void
     {
         /** @var array<string, array<Join>>|null $joinParts */

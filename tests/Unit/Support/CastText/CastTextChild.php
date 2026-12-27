@@ -31,4 +31,8 @@ class CastTextChild
     #[ORM\ManyToOne(targetEntity: CastTextBareParent::class)]
     #[ColumnFilter(searchFields: ['id'])]
     public ?CastTextBareParent $explicitBare = null;
+
+    #[ORM\ManyToOne(targetEntity: CastTextGuarded::class)]
+    #[ColumnFilter(searchFields: ['name'])]
+    public ?CastTextGuarded $guarded = null;
 }

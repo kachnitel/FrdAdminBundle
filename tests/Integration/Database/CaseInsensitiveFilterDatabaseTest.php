@@ -17,6 +17,7 @@ use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use Kachnitel\AdminBundle\Service\SearchableFields;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextBareParent;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextChild;
+use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextGuarded;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextParent;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +35,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 #[PHPUnit\Group('database')]
 final class CaseInsensitiveFilterDatabaseTest extends TestCase
 {
-    private const ENTITIES = [CastTextParent::class, CastTextChild::class, CastTextBareParent::class];
+    private const ENTITIES = [CastTextParent::class, CastTextChild::class, CastTextBareParent::class, CastTextGuarded::class];
 
     private EntityManager $em;
 
@@ -60,7 +61,11 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         $jane->roles = ['ROLE_USER'];
         $jane->parent = $other;
 
-        foreach ([$acme, $other, $john, $jane] as $entity) {
+        $guarded = new CastTextGuarded();
+        $guarded->name = 'North Shore';
+        $john->guarded = $guarded;
+
+        foreach ([$acme, $other, $guarded, $john, $jane] as $entity) {
             $this->em->persist($entity);
         }
         $this->em->flush();
@@ -230,6 +235,15 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
 
         self::assertContains('explicitBare.id', $fields);
         self::assertNotContains('bare.id', $fields);
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    public function globalSearchFollowsExplicitSearchFieldsIntoObjectAuthorizedRelations(): void
+    {
+        $result = $this->service->getEntities(CastTextChild::class, null, 'north', [], [], 'id', 'ASC', 1, 10);
+
+        self::assertSame(1, $result['total']);
     }
 
     private function createEntityManager(): EntityManager
