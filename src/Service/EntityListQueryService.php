@@ -257,7 +257,7 @@ class EntityListQueryService
         );
 
         // Every word must match, each in any searched field
-        foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $i => $word) {
+        foreach (preg_split('/\s+/u', mb_scrub($search), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $i => $word) {
             $parameter = 'globalSearch' . $i;
             $orX = $qb->expr()->orX();
             foreach ($expressions as $expression) {

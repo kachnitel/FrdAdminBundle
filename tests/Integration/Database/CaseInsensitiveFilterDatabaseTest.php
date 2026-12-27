@@ -253,6 +253,15 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         self::assertContains('guardedDefault.name', $this->service->getSearchableFieldNames(CastTextChild::class));
     }
 
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    public function globalSearchDoesNotDropATermThatIsNotValidUtf8(): void
+    {
+        $result = $this->service->getEntities(CastTextChild::class, null, "smith\xB1", [], [], 'id', 'ASC', 1, 10);
+
+        self::assertSame(0, $result['total']);
+    }
+
     private function createEntityManager(): EntityManager
     {
         $url = getenv('TEST_DATABASE_URL');
