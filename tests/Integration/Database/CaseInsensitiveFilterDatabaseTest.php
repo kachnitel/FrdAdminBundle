@@ -14,6 +14,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
+use Kachnitel\AdminBundle\Service\SearchableFields;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextBareParent;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextChild;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextParent;
@@ -72,6 +73,10 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
                 new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
             ),
             new ColumnPathQuery($this->em, new ListQueryColumnGuard(
+                $this->em,
+                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
+            ), new ColumnPathResolver($this->em)),
+            new SearchableFields($this->em, new ListQueryColumnGuard(
                 $this->em,
                 new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
             ), new ColumnPathResolver($this->em)),
@@ -214,6 +219,17 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         $result = $this->service->getEntities(CastTextParent::class, null, $search, [], [], 'id', 'ASC', 1, 10);
 
         self::assertSame($total, $result['total']);
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    public function globalSearchUsesExplicitSearchFieldsEvenWhenNotText(): void
+    {
+        // explicitBare declares searchFields: ['id']; bare only has the identifier fallback
+        $fields = $this->service->getSearchableFieldNames(CastTextChild::class);
+
+        self::assertContains('explicitBare.id', $fields);
+        self::assertNotContains('bare.id', $fields);
     }
 
     private function createEntityManager(): EntityManager

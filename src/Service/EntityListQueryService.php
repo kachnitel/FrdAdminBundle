@@ -34,6 +34,7 @@ class EntityListQueryService
         private EntityManagerInterface $em,
         private ListQueryColumnGuard $columnGuard,
         private ColumnPathQuery $pathQuery,
+        private SearchableFields $searchableFields,
     ) {}
 
     /**
@@ -222,36 +223,20 @@ class EntityListQueryService
     }
 
     /**
-     * Return the names of entity fields included in global search.
-     *
-     * Only fields the list shows are searched. Fields the user may not see are left out, so the search (and any help text built
-     * from this list) never covers them.
+     * Return the names of entity fields included in global search, see SearchableFields.
      *
      * @param class-string $entityClass
      * @return array<string>
      */
     public function getSearchableFieldNames(string $entityClass): array
     {
-        $metadata = $this->em->getClassMetadata($entityClass);
-        $denied = $this->columnGuard->deniedColumns($entityClass);
-        $fields = [];
+        [$paths, $collections] = $this->searchableFields->forClass($entityClass);
 
-        foreach ($metadata->getFieldNames() as $field) {
-            $type = $metadata->getTypeOfField($field);
-            if (in_array($type, ['string', 'text'], true)
-                && !in_array($field, $denied, true)
-                && $this->pathQuery->isListed($entityClass, $field)) {
-                $fields[] = $field;
-            }
+        foreach ($collections as $association => $fields) {
+            array_push($paths, ...array_map(fn (string $field): string => $association . '.' . $field, $fields));
         }
 
-        // Related columns and relation cells shown in the list are searched like the entity's own
-        return array_values(array_unique([
-            ...$fields,
-            ...$this->pathQuery->relationSearchPaths($entityClass, $denied),
-            ...$this->pathQuery->collectionSearchPaths($entityClass, $denied),
-            ...$this->pathQuery->searchablePaths($entityClass, $denied),
-        ]));
+        return $paths;
     }
 
     /**
@@ -259,26 +244,17 @@ class EntityListQueryService
      */
     private function applyGlobalSearch(QueryBuilder $qb, string $entityClass, string $search): void
     {
-        $searchableFields = $this->getSearchableFieldNames($entityClass);
+        [$paths, $collections] = $this->searchableFields->forClass($entityClass);
 
-        if (empty($searchableFields)) {
+        if ($paths === [] && $collections === []) {
             return;
         }
 
         $metadata = $this->em->getClassMetadata($entityClass);
-        $expressions = [];
-        $collections = [];
-
-        foreach ($searchableFields as $field) {
-            [$root, $rest] = explode('.', $field, 2) + [1 => ''];
-
-            if ($rest !== '' && $metadata->hasAssociation($root) && $metadata->isCollectionValuedAssociation($root)) {
-                $collections[$root][] = $rest;
-                continue;
-            }
-
-            $expressions[] = $this->textExpression(null, $field, $this->pathQuery->field($qb, $entityClass, $field));
-        }
+        $expressions = array_map(
+            fn (string $path): string => $this->textExpression($entityClass, $path, $this->pathQuery->field($qb, $entityClass, $path)),
+            $paths,
+        );
 
         // Every word must match, each in any searched field
         foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $i => $word) {

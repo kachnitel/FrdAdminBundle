@@ -10,6 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
+use Kachnitel\AdminBundle\Service\SearchableFields;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextBareParent;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextChild;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\CastTextParent;
@@ -48,6 +49,10 @@ final class EntityListQueryServiceCastTextTest extends TestCase
                 new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
             ),
             new ColumnPathQuery($this->em, new ListQueryColumnGuard(
+                $this->em,
+                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
+            ), new ColumnPathResolver($this->em)),
+            new SearchableFields($this->em, new ListQueryColumnGuard(
                 $this->em,
                 new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
             ), new ColumnPathResolver($this->em)),

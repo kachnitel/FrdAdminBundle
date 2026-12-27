@@ -13,6 +13,7 @@ use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
+use Kachnitel\AdminBundle\Service\SearchableFields;
 use Kachnitel\AdminBundle\Service\Traits\DateFilterTrait;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\Stub;
@@ -65,7 +66,7 @@ final class EntityListQueryServiceDateFilterTest extends TestCase
         });
         $this->qb->method('orderBy')->willReturnSelf();
 
-        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathResolver($em)));
+        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathResolver($em)), new SearchableFields($em, new ListQueryColumnGuard($em, $this->createStub(ColumnPermissionService::class)), new ColumnPathResolver($em)));
     }
 
     private function buildQueryWithFilter(string $column, mixed $value, string $type): void

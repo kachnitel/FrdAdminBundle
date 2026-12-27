@@ -15,6 +15,7 @@ use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
+use Kachnitel\AdminBundle\Service\SearchableFields;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -73,7 +74,7 @@ final class EntityListQueryServiceAssociationPermissionTest extends TestCase
             },
         );
 
-        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathResolver($em)));
+        $this->service = new EntityListQueryService($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathQuery($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathResolver($em)), new SearchableFields($em, new ListQueryColumnGuard($em, $permissions), new ColumnPathResolver($em)));
     }
 
     /**

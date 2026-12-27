@@ -14,6 +14,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
+use Kachnitel\AdminBundle\Service\SearchableFields;
 use Kachnitel\AdminBundle\Tests\Integration\Database\Fixtures\QueryCompatibilityEntity;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,10 @@ final class QueryCompatibilityDatabaseTest extends TestCase
                 new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
             ),
             new ColumnPathQuery($this->em, new ListQueryColumnGuard(
+                $this->em,
+                new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
+            ), new ColumnPathResolver($this->em)),
+            new SearchableFields($this->em, new ListQueryColumnGuard(
                 $this->em,
                 new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class)),
             ), new ColumnPathResolver($this->em)),

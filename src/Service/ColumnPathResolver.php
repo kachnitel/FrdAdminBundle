@@ -88,14 +88,7 @@ class ColumnPathResolver
             return true;
         }
 
-        $reflection = new \ReflectionClass($class);
-        $admin = ($reflection->getAttributes(Admin::class)[0] ?? null)?->newInstance();
-        $sortFields = [];
-
-        foreach ($reflection->getAttributes(AdminCustomColumn::class) as $attribute) {
-            $column = $attribute->newInstance();
-            $sortFields[$column->name] = $column->sortField;
-        }
+        [$admin, $sortFields] = $this->columnConfig($class);
 
         $columns = $admin?->getColumns();
 
@@ -121,14 +114,7 @@ class ColumnPathResolver
             return [];
         }
 
-        $reflection = new \ReflectionClass($class);
-        $admin = ($reflection->getAttributes(Admin::class)[0] ?? null)?->newInstance();
-        $sortFields = [];
-
-        foreach ($reflection->getAttributes(AdminCustomColumn::class) as $attribute) {
-            $column = $attribute->newInstance();
-            $sortFields[$column->name] = $column->sortField;
-        }
+        [$admin, $sortFields] = $this->columnConfig($class);
 
         $paths = [];
         foreach ($admin?->getColumns() ?? array_keys($sortFields) as $name) {
@@ -140,6 +126,23 @@ class ColumnPathResolver
         }
 
         return $paths;
+    }
+
+    /**
+     * @param class-string $class
+     * @return array{0: ?Admin, 1: array<string, ?string>} The Admin attribute, and custom columns' sortFields
+     */
+    private function columnConfig(string $class): array
+    {
+        $reflection = new \ReflectionClass($class);
+        $sortFields = [];
+
+        foreach ($reflection->getAttributes(AdminCustomColumn::class) as $attribute) {
+            $column = $attribute->newInstance();
+            $sortFields[$column->name] = $column->sortField;
+        }
+
+        return [($reflection->getAttributes(Admin::class)[0] ?? null)?->newInstance(), $sortFields];
     }
 
     /**
