@@ -152,6 +152,14 @@ class ColumnPathQuery
     }
 
     /**
+     * @param class-string $class
+     */
+    public function isListed(string $class, string $field): bool
+    {
+        return $this->resolver->isListed($class, $field);
+    }
+
+    /**
      * Text columns reached through a relation that the list shows.
      *
      * @param class-string $entityClass

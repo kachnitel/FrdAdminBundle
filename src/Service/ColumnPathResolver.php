@@ -78,6 +78,37 @@ class ColumnPathResolver
     }
 
     /**
+     * Whether the list of $class shows $field, directly or as a custom column's sortField.
+     *
+     * @param class-string $class
+     */
+    public function isListed(string $class, string $field): bool
+    {
+        if (!class_exists($class)) {
+            return true;
+        }
+
+        $reflection = new \ReflectionClass($class);
+        $admin = ($reflection->getAttributes(Admin::class)[0] ?? null)?->newInstance();
+        $sortFields = [];
+
+        foreach ($reflection->getAttributes(AdminCustomColumn::class) as $attribute) {
+            $column = $attribute->newInstance();
+            $sortFields[$column->name] = $column->sortField;
+        }
+
+        $columns = $admin?->getColumns();
+
+        foreach ($columns ?? array_keys($sortFields) as $name) {
+            if ($name === $field || ($sortFields[$name] ?? null) === $field) {
+                return true;
+            }
+        }
+
+        return $columns === null && !in_array($field, $admin?->getExcludeColumns() ?? [], true);
+    }
+
+    /**
      * Association paths the list of $class is configured to show, keyed by column name.
      * A custom column contributes its sortField; other dotted columns contribute themselves.
      *

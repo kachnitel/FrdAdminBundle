@@ -224,7 +224,7 @@ class EntityListQueryService
     /**
      * Return the names of entity fields included in global search.
      *
-     * Fields the user may not see are left out, so the search (and any help text built
+     * Only fields the list shows are searched. Fields the user may not see are left out, so the search (and any help text built
      * from this list) never covers them.
      *
      * @param class-string $entityClass
@@ -238,7 +238,9 @@ class EntityListQueryService
 
         foreach ($metadata->getFieldNames() as $field) {
             $type = $metadata->getTypeOfField($field);
-            if (in_array($type, ['string', 'text'], true) && !in_array($field, $denied, true)) {
+            if (in_array($type, ['string', 'text'], true)
+                && !in_array($field, $denied, true)
+                && $this->pathQuery->isListed($entityClass, $field)) {
                 $fields[] = $field;
             }
         }
@@ -261,11 +263,11 @@ class EntityListQueryService
         $orX = $qb->expr()->orX();
         foreach ($searchableFields as $field) {
             $expression = $this->textExpression(null, $field, $this->pathQuery->field($qb, $entityClass, $field));
-            $orX->add($qb->expr()->like($expression, $this->likeParameter('globalSearch')));
+            $orX->add($expression . ' LIKE ' . $this->likeParameter('globalSearch') . " ESCAPE '!'");
         }
 
         $qb->andWhere($orX)
-            ->setParameter('globalSearch', '%' . $search . '%');
+            ->setParameter('globalSearch', '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%');
     }
 
     /**

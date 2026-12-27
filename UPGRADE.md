@@ -27,6 +27,10 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
+### Global search covers only listed columns (0.x → 0.y)
+
+String and text fields hidden by `columns` or `excludeColumns` are no longer searched. List a field (or use it as a custom column's `sortField`) to keep it searchable. `%` and `_` in the search term are now literal.
+
 ### `AdminCustomColumn::$sortable` replaced by `$sortField` (0.x → 0.y)
 
 A custom column is now sorted, filtered and searched through an explicit field.

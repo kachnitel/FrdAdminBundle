@@ -34,6 +34,8 @@ The bundle automatically creates appropriate filters based on property types:
 
 All `LIKE` filters (text, relation, collection) and the global search are **case-insensitive**: the column and the search term are both compared through `LOWER()`, so `john` matches `John`. Custom operators other than `LIKE` (e.g. `=`) keep the database's own comparison rules.
 
+Global search covers only the string and text columns the list is configured to show (`columns` / `excludeColumns`), including a custom column's `sortField`. `%` and `_` in the search term are matched literally.
+
 ### Date Filters
 
 **Single date** (`date` type) - matches the exact selected day:

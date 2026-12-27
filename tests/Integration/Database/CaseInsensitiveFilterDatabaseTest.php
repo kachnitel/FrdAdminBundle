@@ -169,6 +169,18 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         ];
     }
 
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    #[PHPUnit\TestWith(['%'])]
+    #[PHPUnit\TestWith(['J_hn'])]
+    #[PHPUnit\TestWith(['!'])]
+    public function globalSearchTreatsWildcardsLiterally(string $search): void
+    {
+        $result = $this->service->getEntities(CastTextChild::class, null, $search, [], [], 'id', 'ASC', 1, 10);
+
+        self::assertSame(0, $result['total']);
+    }
+
     private function createEntityManager(): EntityManager
     {
         $url = getenv('TEST_DATABASE_URL');
