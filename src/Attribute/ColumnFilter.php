@@ -123,8 +123,8 @@ class ColumnFilter
         public ?int $priority = null,
 
         /**
-         * For collection filters: whether to exclude from global search.
-         * Default true — collection searches can be expensive.
+         * For collections: set to false to include the listed column in global search.
+         * Default true, because each search word adds a subquery per included collection.
          */
         public bool $excludeFromGlobalSearch = true,
     ) {}

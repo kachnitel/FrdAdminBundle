@@ -169,58 +169,80 @@ trait AssociationFilterTrait
             return;
         }
 
-        $subAlias           = 'sub_' . $column;
-        $subqueryConditions = [];
-        $subqueryJoins      = []; // keyed by alias to deduplicate shared intermediates
-
-        foreach ($searchFields as $field) {
-            if (str_contains($field, '.')) {
-                [$joins, $condition] = $this->buildNestedCollectionCondition(
-                    $subAlias,
-                    $field,
-                    $paramName,
-                    $targetClass,
-                );
-
-                // Merge joins, deduplicating by alias (same key = same JOIN string)
-                $subqueryJoins        = array_merge($subqueryJoins, $joins);
-                $subqueryConditions[] = $condition;
-            } else {
-                $subqueryConditions[] = sprintf(
-                    '%s LIKE %s',
-                    $this->textExpression($targetClass, $field, $subAlias . '.' . $field),
-                    $this->likeParameter($paramName),
-                );
-            }
-        }
+        $subAlias   = 'sub_' . $column;
+        $conditions = [];
 
         // Also match by exact ID when value is numeric, so 'id' need not be in every
         // searchFields. Keeps `columnFilters[relation]=<id>` URLs (e.g. older collection
         // links, which admin_collection_url() no longer generates) working.
         if (is_numeric($value)) {
-            $subqueryConditions[] = sprintf('%s.id = :%s_id', $subAlias, $paramName);
+            $conditions[] = sprintf('%s.id = :%s_id', $subAlias, $paramName);
             $qb->setParameter($paramName . '_id', (int) $value);
         }
 
-        if (empty($subqueryConditions)) {
+        $exists = $this->collectionExists($subAlias, $column, $targetClass, $searchFields, $paramName, $conditions);
+
+        if ($exists === null) {
             return;  // no searchFields AND non-numeric value → nothing to filter on
         }
 
-        $joinsStr      = $subqueryJoins ? ' ' . implode(' ', $subqueryJoins) : '';
-        $subqueryWhere = implode(' OR ', $subqueryConditions);
-
-        $qb->andWhere(sprintf(
-            'EXISTS (SELECT 1 FROM %s %s%s WHERE %s MEMBER OF e.%s AND (%s))',
-            $targetClass,
-            $subAlias,
-            $joinsStr,
-            $subAlias,
-            $column,
-            $subqueryWhere,
-        ));
+        $qb->andWhere($exists);
 
         $stringValue = is_scalar($value) ? (string) $value : '';
         $qb->setParameter($paramName, '%' . $stringValue . '%');
+    }
+
+    /**
+     * EXISTS condition matching any search field (or extra condition) of a collection's items.
+     *
+     * @param array<string> $searchFields
+     * @param list<string>  $conditions   Extra conditions, OR-ed with the field matches
+     * @param string        $likeSuffix   Appended to every LIKE, e.g. an ESCAPE clause
+     */
+    private function collectionExists(
+        string $subAlias,
+        string $column,
+        string $targetClass,
+        array $searchFields,
+        string $paramName,
+        array $conditions = [],
+        string $likeSuffix = '',
+    ): ?string {
+        $subqueryJoins = []; // keyed by alias to deduplicate shared intermediates
+        $matches       = [];
+
+        foreach ($searchFields as $field) {
+            if (str_contains($field, '.')) {
+                [$joins, $condition] = $this->buildNestedCollectionCondition($subAlias, $field, $paramName, $targetClass);
+
+                // Merge joins, deduplicating by alias (same key = same JOIN string)
+                $subqueryJoins = array_merge($subqueryJoins, $joins);
+            } else {
+                $condition = sprintf(
+                    '%s LIKE %s',
+                    $this->textExpression($targetClass, $field, $subAlias . '.' . $field),
+                    $this->likeParameter($paramName),
+                );
+            }
+
+            $matches[] = $condition . $likeSuffix;
+        }
+
+        $conditions = [...$matches, ...$conditions];
+
+        if ($conditions === []) {
+            return null;
+        }
+
+        return sprintf(
+            'EXISTS (SELECT 1 FROM %s %s%s WHERE %s MEMBER OF e.%s AND (%s))',
+            $targetClass,
+            $subAlias,
+            $subqueryJoins ? ' ' . implode(' ', $subqueryJoins) : '',
+            $subAlias,
+            $column,
+            implode(' OR ', $conditions),
+        );
     }
 
     /**

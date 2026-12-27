@@ -197,6 +197,46 @@ class ColumnPathQuery
         return $paths;
     }
 
+    /**
+     * Text fields of listed collections that opted in with `excludeFromGlobalSearch: false`.
+     *
+     * @param class-string $entityClass
+     * @param list<string> $denied
+     * @return list<string>
+     */
+    public function collectionSearchPaths(string $entityClass, array $denied): array
+    {
+        $metadata = $this->em->getClassMetadata($entityClass);
+        $paths = [];
+
+        foreach ($metadata->getAssociationNames() as $association) {
+            if (!$metadata->isCollectionValuedAssociation($association)) {
+                continue;
+            }
+
+            $attribute = $this->columnFilterAttribute($entityClass, $association);
+
+            if ($attribute?->excludeFromGlobalSearch !== false || !$this->isListed($entityClass, $association)) {
+                continue;
+            }
+
+            $target = $this->resolveAssociationTarget($metadata, $association);
+
+            if ($this->resolver->usesObjectAuth($target['class'])) {
+                continue;
+            }
+
+            foreach ($this->resolveSearchFields($target['metadata'], $target['entityName'], $attribute) as $field) {
+                if (!$this->columnGuard->isDenied($entityClass, $association . '.' . $field, $denied)
+                    && $this->isTextPath($target['class'], $field)) {
+                    $paths[] = $association . '.' . $field;
+                }
+            }
+        }
+
+        return $paths;
+    }
+
     protected function getEntityManager(): EntityManagerInterface
     {
         return $this->em;

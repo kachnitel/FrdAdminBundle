@@ -31,6 +31,8 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 String and text fields hidden by `columns` or `excludeColumns` are no longer searched. List a field (or use it as a custom column's `sortField`) to keep it searchable. `%` and `_` in the search term are now literal.
 
+Collections marked `excludeFromGlobalSearch: false` are now actually searched.
+
 Listed to-one relations are now searched, and a multi-word term matches when every word is found, not only as one phrase.
 
 ### `AdminCustomColumn::$sortable` replaced by `$sortField` (0.x → 0.y)

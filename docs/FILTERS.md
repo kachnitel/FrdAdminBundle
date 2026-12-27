@@ -102,7 +102,7 @@ Collection filters use an **EXISTS subquery** for optimal performance:
 
 **Performance Considerations:**
 - Recommended for small-to-medium collections (up to ~1000 items per entity)
-- Global search does not include collections. `excludeFromGlobalSearch` is accepted but currently has no effect
+- Global search skips collections unless a listed one sets `excludeFromGlobalSearch: false`. It then searches the same text fields as the column filter. Each search word adds a subquery per included collection
 - Add database indexes on `searchFields` columns for better performance
 
 **Programmatic configuration:**
@@ -219,7 +219,7 @@ class Product
     priority: 10,                    // Display order
     multiple: false,                 // For enums: allow multi-select (uses IN operator)
     showAllOption: true,             // For enums: show "All" option
-    excludeFromGlobalSearch: true    // Currently has no effect
+    excludeFromGlobalSearch: true    // For collections: set to false to include in global search (default: true)
 )]
 ```
 

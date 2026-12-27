@@ -145,7 +145,7 @@ class ColumnPathResolver
     /**
      * @param class-string $class
      */
-    private function usesObjectAuth(string $class): bool
+    public function usesObjectAuth(string $class): bool
     {
         if (!class_exists($class)) {
             return false;

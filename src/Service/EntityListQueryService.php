@@ -249,6 +249,7 @@ class EntityListQueryService
         return array_values(array_unique([
             ...$fields,
             ...$this->pathQuery->relationSearchPaths($entityClass, $denied),
+            ...$this->pathQuery->collectionSearchPaths($entityClass, $denied),
             ...$this->pathQuery->searchablePaths($entityClass, $denied),
         ]));
     }
@@ -264,10 +265,20 @@ class EntityListQueryService
             return;
         }
 
-        $expressions = array_map(
-            fn (string $field): string => $this->textExpression(null, $field, $this->pathQuery->field($qb, $entityClass, $field)),
-            $searchableFields,
-        );
+        $metadata = $this->em->getClassMetadata($entityClass);
+        $expressions = [];
+        $collections = [];
+
+        foreach ($searchableFields as $field) {
+            [$root, $rest] = explode('.', $field, 2) + [1 => ''];
+
+            if ($rest !== '' && $metadata->hasAssociation($root) && $metadata->isCollectionValuedAssociation($root)) {
+                $collections[$root][] = $rest;
+                continue;
+            }
+
+            $expressions[] = $this->textExpression(null, $field, $this->pathQuery->field($qb, $entityClass, $field));
+        }
 
         // Every word must match, each in any searched field
         foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $i => $word) {
@@ -275,6 +286,17 @@ class EntityListQueryService
             $orX = $qb->expr()->orX();
             foreach ($expressions as $expression) {
                 $orX->add($expression . ' LIKE ' . $this->likeParameter($parameter) . " ESCAPE '!'");
+            }
+
+            foreach ($collections as $association => $fields) {
+                $orX->add((string) $this->collectionExists(
+                    'search' . $i . '_' . $association,
+                    $association,
+                    $metadata->getAssociationTargetClass($association),
+                    $fields,
+                    $parameter,
+                    likeSuffix: " ESCAPE '!'",
+                ));
             }
 
             $qb->andWhere($orX)

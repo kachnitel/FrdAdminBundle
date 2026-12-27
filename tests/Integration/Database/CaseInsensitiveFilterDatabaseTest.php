@@ -196,6 +196,26 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         self::assertSame($total, $result['total']);
     }
 
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    public function globalSearchIncludesOnlyOptedInCollections(): void
+    {
+        self::assertSame(['name', 'children.name'], $this->service->getSearchableFieldNames(CastTextParent::class));
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    #[PHPUnit\TestWith(['smith', 1])]
+    #[PHPUnit\TestWith(['acme smith', 1])]
+    #[PHPUnit\TestWith(['john jane', 0])]
+    #[PHPUnit\TestWith(['globex smith', 0])]
+    public function globalSearchMatchesOptedInCollections(string $search, int $total): void
+    {
+        $result = $this->service->getEntities(CastTextParent::class, null, $search, [], [], 'id', 'ASC', 1, 10);
+
+        self::assertSame($total, $result['total']);
+    }
+
     private function createEntityManager(): EntityManager
     {
         $url = getenv('TEST_DATABASE_URL');
