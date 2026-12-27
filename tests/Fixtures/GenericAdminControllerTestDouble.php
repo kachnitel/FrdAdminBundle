@@ -67,7 +67,6 @@ final class GenericAdminControllerTestDouble extends GenericAdminController
         string $formSuffix,
         AdminFormTypeResolver $resolver,
         AdminTemplateResolver $templateResolver,
-        string $routePrefix = 'app_admin_entity',
         ?string $requiredRole = 'ROLE_ADMIN',
         ?ObjectAuthorizationChecker $objectAuthChecker = null
     ) {
@@ -80,7 +79,6 @@ final class GenericAdminControllerTestDouble extends GenericAdminController
             resolver: $resolver,
             objectAuthChecker: $objectAuthChecker ?? new PermissiveObjectAuthorizationChecker(),
             templateResolver: $templateResolver,
-            routePrefix: $routePrefix,
             requiredRole: $requiredRole,
         );
     }

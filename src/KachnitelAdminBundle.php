@@ -51,10 +51,6 @@ class KachnitelAdminBundle extends AbstractBundle
                     ->defaultValue('FormType')
                     ->info('Suffix for form type classes')
                 ->end()
-                ->scalarNode('route_prefix')
-                    ->defaultValue('app_admin_entity')
-                    ->info('Route prefix for generic entity CRUD operations')
-                ->end()
                 ->scalarNode('required_role')
                     ->defaultValue('ROLE_ADMIN')
                     ->info('Required role for accessing admin. Set to false to disable authentication.')
@@ -66,10 +62,6 @@ class KachnitelAdminBundle extends AbstractBundle
                 ->scalarNode('base_layout')
                     ->defaultNull()
                     ->info('Base layout template (defaults to none, templates extend app layout)')
-                ->end()
-                ->booleanNode('enable_generic_controller')
-                    ->defaultTrue()
-                    ->info('Enable the generic admin controller with dynamic routes')
                 ->end()
                 ->arrayNode('pagination')
                     ->addDefaultsIfNotSet()
@@ -118,10 +110,8 @@ class KachnitelAdminBundle extends AbstractBundle
         *     entity_namespace: string,
         *     form_namespace: string,
         *     form_suffix: string,
-        *     route_prefix: string,
         *     required_role: string|null,
         *     base_layout: string|null,
-        *     enable_generic_controller: bool,
         *     pagination: array{default_items_per_page: int, allowed_items_per_page: list<int>},
         *     theme: string,
         *     archive: array{expression: string|null, role: string|null}
@@ -132,10 +122,8 @@ class KachnitelAdminBundle extends AbstractBundle
         $builder->setParameter('kachnitel_admin.entity_namespace', $config['entity_namespace']);
         $builder->setParameter('kachnitel_admin.form_namespace', $config['form_namespace']);
         $builder->setParameter('kachnitel_admin.form_suffix', $config['form_suffix']);
-        $builder->setParameter('kachnitel_admin.route_prefix', $config['route_prefix']);
         $builder->setParameter('kachnitel_admin.required_role', $config['required_role']);
         $builder->setParameter('kachnitel_admin.base_layout', $config['base_layout']);
-        $builder->setParameter('kachnitel_admin.enable_generic_controller', $config['enable_generic_controller']);
         $builder->setParameter('kachnitel_admin.pagination.default_items_per_page', $config['pagination']['default_items_per_page']);
         $builder->setParameter('kachnitel_admin.pagination.allowed_items_per_page', $config['pagination']['allowed_items_per_page']);
         $builder->setParameter('kachnitel_admin.theme', $config['theme']);

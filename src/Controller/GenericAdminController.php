@@ -63,7 +63,6 @@ class GenericAdminController extends AbstractAdminController
         private readonly AdminFormTypeResolver $resolver,
         ObjectAuthorizationChecker $objectAuthChecker,
         private readonly AdminTemplateResolver $templateResolver,
-        private readonly string $routePrefix = 'app_admin_entity',
         private readonly ?string $requiredRole = 'ROLE_ADMIN',
     ) {
         parent::__construct($em, $objectAuthChecker);
@@ -79,7 +78,7 @@ class GenericAdminController extends AbstractAdminController
 
     protected function getRoutePrefix(): string
     {
-        return $this->routePrefix;
+        return 'app_admin_entity';
     }
 
     protected function getEntityNamespace(): string
