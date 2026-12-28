@@ -7,7 +7,87 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
-## [0.19.2](https://github.com/kachnitel/FrdAdminBundle/compare/v0.19.1...v0.19.2) (2026-12-26)
+## [0.20.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.19.2...v0.20.0) (2026-12-28)
+
+### ⚠ BREAKING CHANGES
+
+
+##### Config
+
+* Both config keys are now rejected; GenericAdminController no longer accepts $routePrefix. ([213dd6](https://github.com/kachnitel/FrdAdminBundle/commit/213dd6f5678c389ba138d366ec0af9a248f65522))
+* Remove route_prefix and enable_generic_controller ([213dd6](https://github.com/kachnitel/FrdAdminBundle/commit/213dd6f5678c389ba138d366ec0af9a248f65522))
+
+##### Search
+
+* Fields hidden from the list are no longer searched. ([0b04d7](https://github.com/kachnitel/FrdAdminBundle/commit/0b04d7d12ea059e7582175fe2f7efcb03b6bfe73))
+* Limit global search to listed columns ([0b04d7](https://github.com/kachnitel/FrdAdminBundle/commit/0b04d7d12ea059e7582175fe2f7efcb03b6bfe73))
+* Match every word and search relation columns ([b7d0e4](https://github.com/kachnitel/FrdAdminBundle/commit/b7d0e48ee2117e8e30f31e5fee418eabdd41513b))
+* Multi-word terms match per word, not as one phrase. ([b7d0e4](https://github.com/kachnitel/FrdAdminBundle/commit/b7d0e48ee2117e8e30f31e5fee418eabdd41513b))
+
+### Features
+
+
+##### Search
+
+* Include opted-in collections in global search ([b5013a](https://github.com/kachnitel/FrdAdminBundle/commit/b5013a1a3cfc545df84c2e452dfd887746847f85))
+
+### Bug Fixes
+
+* Import namespace for InvalidColumnPathException ([18f024](https://github.com/kachnitel/FrdAdminBundle/commit/18f0244f6a0332c7c09d6c23b33ba3fd55e32e1d))
+
+##### Entity-list
+
+* Validate default sort direction for unsortable columns ([0cec2f](https://github.com/kachnitel/FrdAdminBundle/commit/0cec2f55fb428085bdbe4adcfbd09c6630373698))
+
+##### Search
+
+* Follow explicit searchFields into object-authorized relations ([d5df6e](https://github.com/kachnitel/FrdAdminBundle/commit/d5df6e6f7db67c81d026b11fb765c896741e063a))
+* Keep filtering when the term is not valid UTF-8 ([064cf9](https://github.com/kachnitel/FrdAdminBundle/commit/064cf9619f00520b79c0553ffa11896509cfa315))
+* Label columns searched through sortField ([981da3](https://github.com/kachnitel/FrdAdminBundle/commit/981da3905bb24af1288fc9ae664e9f1f4e5f938e))
+* Search object-authorized relations like their column filters ([4f74f9](https://github.com/kachnitel/FrdAdminBundle/commit/4f74f968f8f9d3370b1ad267ab08495cc923655a))
+* Use the column filter search fields for relations ([1fa308](https://github.com/kachnitel/FrdAdminBundle/commit/1fa308d4ebd2e17255605a301e99c4fbcc87df09))
+
+### Code Refactoring
+
+
+##### Attribute-helper
+
+* Tighten types and drop leftovers ([ea13f8](https://github.com/kachnitel/FrdAdminBundle/commit/ea13f885141326ee2356bf1bf00575d7762dcf3e))
+
+##### Search
+
+* Extract SearchScope, GlobalSearch and LikeExpressionBuilder ([2657b7](https://github.com/kachnitel/FrdAdminBundle/commit/2657b78960697d7a24b0b83d828e779f86b1f886))
+* Read each class's column config once ([704e0d](https://github.com/kachnitel/FrdAdminBundle/commit/704e0d7c2330b7f5181a0ba58b1942fa6a8ceff8))
+
+### Tests
+
+
+##### Attribute-helper
+
+* Declare attributes on fixtures instead of no-op stubs ([4e30f6](https://github.com/kachnitel/FrdAdminBundle/commit/4e30f648478b522825344cb7266c97b9db650542))
+
+##### Coverage
+
+* Cover related columns, form type resolution and form guards ([a5e1b3](https://github.com/kachnitel/FrdAdminBundle/commit/a5e1b3e99678ca22fe86594a1821dc683f788295))
+
+##### Search
+
+* Build EntityListQueryService through a shared factory ([02cc70](https://github.com/kachnitel/FrdAdminBundle/commit/02cc70ff71d01f9f4e766f25c464d27edd5fc974))
+* Cover text filtering and object-auth parity with column filters ([e19580](https://github.com/kachnitel/FrdAdminBundle/commit/e19580cb3dc0b7e48ca1d7c6c95743a3f51d7d88))
+* Declare SearchableFields and attribute usage ([2b4682](https://github.com/kachnitel/FrdAdminBundle/commit/2b4682a30778b83af1edef865558c1913ce4f22a))
+* Update assertions for search help and per-word matching ([55ecbe](https://github.com/kachnitel/FrdAdminBundle/commit/55ecbee0b26aea4a3de2c398d434aca3c2332ef8))
+
+### Documentation
+
+
+##### Search
+
+* Restore the collection opt-in example and explain the object-auth limit ([9c1cea](https://github.com/kachnitel/FrdAdminBundle/commit/9c1ceadfa733d8a7b469d292cf0065ef158d8d7f))
+
+
+---
+
+## [0.19.2](https://github.com/kachnitel/FrdAdminBundle/compare/v0.19.1...v0.19.2) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES
 
