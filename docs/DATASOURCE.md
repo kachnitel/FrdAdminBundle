@@ -378,7 +378,8 @@ $filter = FilterMetadata::collection('tags', searchFields: ['name', 'display']);
 ### Global Search Awareness
 
 Implement `SearchAwareDataSourceInterface` to advertise which columns are included
-in the global search, displayed as a tooltip next to the search input:
+in the global search. They are listed in the help next to the search input, shown on
+hover or click:
 
 ```php
 use Kachnitel\DataSourceContracts\DataSourceInterface;

@@ -36,7 +36,7 @@ All `LIKE` filters (text, relation, collection) and the global search are **case
 
 Global search covers only the string and text columns the list is configured to show (`columns` / `excludeColumns`), including a custom column's `sortField`. `%` and `_` in the search term are matched literally.
 
-The term is split on whitespace, and every word must match in at least one searched field. A to-one relation column is searched through the relation's `#[ColumnFilter(searchFields: [...])]`, or its defaults (usually `label`, `name`, `title` or `value`). Explicit `searchFields` are all searched, whatever their type; without them, an identifier fallback is skipped. As with column filters, relations to entities with `enableObjectAuth` are searched too; `ColumnPermission` still applies. Labels computed by methods such as `__toString()` are not searched.
+The term is split on whitespace, and every word must match in at least one searched field. A to-one relation column is searched through the relation's `#[ColumnFilter(searchFields: [...])]`, or its defaults (usually `label`, `name`, `title` or `value`). Explicit `searchFields` are all searched, whatever their type; without them, an identifier fallback is skipped. `ColumnPermission` applies. Object-level voters do not: as with column filters, relations to entities with `enableObjectAuth` are searched (see [what object authorization does not cover](OBJECT_AUTHORIZATION.md#what-this-does-not-cover)). Labels computed by methods such as `__toString()` are not searched.
 
 ### Date Filters
 
@@ -93,6 +93,11 @@ private Collection $tags;
 #[ORM\ManyToMany(targetEntity: OrderAttribute::class)]
 #[ColumnFilter(searchFields: ['display', 'attr'])]
 private Collection $attributes;
+
+// Include in global search (not recommended for large collections)
+#[ORM\ManyToMany(targetEntity: Tag::class)]
+#[ColumnFilter(excludeFromGlobalSearch: false)]
+private Collection $tags;
 ```
 
 Collection filters use an **EXISTS subquery** for optimal performance:
