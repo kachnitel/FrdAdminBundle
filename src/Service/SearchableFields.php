@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\Traits\AssociationFilterConfigTrait;
+use Kachnitel\AdminBundle\Utils\PropertyReflection;
 
 /**
  * What global search covers: only what the list shows and the user may see.
@@ -25,9 +26,8 @@ class SearchableFields
 
     /**
      * @param class-string $entityClass
-     * @return array{0: list<string>, 1: array<string, list<string>>} Field paths, and item fields keyed by collection
      */
-    public function forClass(string $entityClass): array
+    public function forClass(string $entityClass): SearchScope
     {
         $metadata = $this->em->getClassMetadata($entityClass);
         $denied = $this->columnGuard->deniedColumns($entityClass);
@@ -50,7 +50,10 @@ class SearchableFields
             }
         }
 
-        return [array_values(array_unique([...$paths, ...$this->columnPaths($entityClass, $denied)])), $collections];
+        return new SearchScope(
+            array_values(array_unique([...$paths, ...$this->columnPaths($entityClass, $denied)])),
+            $collections,
+        );
     }
 
     protected function getEntityManager(): EntityManagerInterface
@@ -80,7 +83,7 @@ class SearchableFields
 
         // Searched as the column filter searches them, except that the bare identifier
         // fallback only applies when declared: it is not something the cell shows
-        if ($fields === ['id'] && ($attribute?->searchFields ?? []) === []) {
+        if ($fields === ['id'] && ($attribute->searchFields ?? []) === []) {
             return [];
         }
 
@@ -122,17 +125,8 @@ class SearchableFields
      */
     private function columnFilterAttribute(string $class, string $property): ?ColumnFilter
     {
-        $reflection = new \ReflectionClass($class);
+        $reflection = PropertyReflection::get(new \ReflectionClass($class), $property);
 
-        // Private properties are only visible on the class that declares them
-        while ($reflection !== false && !$reflection->hasProperty($property)) {
-            $reflection = $reflection->getParentClass();
-        }
-
-        if ($reflection === false) {
-            return null;
-        }
-
-        return ($reflection->getProperty($property)->getAttributes(ColumnFilter::class)[0] ?? null)?->newInstance();
+        return ($reflection->getAttributes(ColumnFilter::class)[0] ?? null)?->newInstance();
     }
 }

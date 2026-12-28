@@ -15,11 +15,17 @@ use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Tests\Unit\Support\ListQueryServiceFactory;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
+use Kachnitel\AdminBundle\Service\GlobalSearch;
+use Kachnitel\AdminBundle\Service\LikeExpressionBuilder;
+use Kachnitel\AdminBundle\Service\SearchScope;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Kachnitel\AdminBundle\ColumnPath\ColumnPath;
 
+#[PHPUnit\UsesClass(GlobalSearch::class)]
+#[PHPUnit\UsesClass(LikeExpressionBuilder::class)]
+#[PHPUnit\UsesClass(SearchScope::class)]
 #[PHPUnit\Group('entity-list')]
 #[PHPUnit\Group('query')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]

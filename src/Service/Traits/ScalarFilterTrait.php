@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Service\Traits;
 
 use Doctrine\ORM\QueryBuilder;
+use Kachnitel\AdminBundle\Service\LikeExpressionBuilder;
 
 /**
  * Handles scalar filter types: text, number, boolean, enum.
@@ -26,16 +27,13 @@ trait ScalarFilterTrait
      */
     abstract private function dqlField(string $column, array $metadata): string;
 
-    /**
-     * Right-hand side of a case-insensitive LIKE for the bound parameter $paramName.
-     */
-    abstract protected function likeParameter(string $paramName): string;
+    abstract protected function likeExpressions(): LikeExpressionBuilder;
 
     /**
      * Applies filtering logic for text columns (handles LIKE and exact/custom operators).
      *
      * LIKE is case-insensitive: callers pass a LOWER()-wrapped $fieldExpression (see
-     * textExpression()), and the bound pattern is lowercased by the database.
+     * LikeExpressionBuilder::text()), and the bound pattern is lowercased by the database.
      *
      * @param array<string, mixed> $metadata
      */
@@ -53,7 +51,7 @@ trait ScalarFilterTrait
         if ($operator === 'LIKE') {
             $qb->andWhere($qb->expr()->like(
                 $fieldExpression ?? ('LOWER(' . $this->dqlField($column, $metadata) . ')'),
-                $this->likeParameter($paramName),
+                $this->likeExpressions()->parameter($paramName),
             ))->setParameter($paramName, '%' . $stringValue . '%');
         } else {
             $qb->andWhere($this->dqlField($column, $metadata) . ' ' . $operator . ' :' . $paramName)

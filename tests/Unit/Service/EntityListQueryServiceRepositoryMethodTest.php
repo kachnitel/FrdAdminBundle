@@ -15,6 +15,8 @@ use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Tests\Unit\Support\ListQueryServiceFactory;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use Kachnitel\AdminBundle\Service\SearchableFields;
+use Kachnitel\AdminBundle\Service\GlobalSearch;
+use Kachnitel\AdminBundle\Service\LikeExpressionBuilder;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
@@ -23,6 +25,8 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\UsesClass(ColumnPathQuery::class)]
 #[PHPUnit\UsesClass(ColumnPathResolver::class)]
 #[PHPUnit\UsesMethod(SearchableFields::class, '__construct')]
+#[PHPUnit\UsesMethod(GlobalSearch::class, '__construct')]
+#[PHPUnit\UsesClass(LikeExpressionBuilder::class)]
 #[PHPUnit\Group('entity-list')]
 #[PHPUnit\Group('repository-method')]
 final class EntityListQueryServiceRepositoryMethodTest extends TestCase

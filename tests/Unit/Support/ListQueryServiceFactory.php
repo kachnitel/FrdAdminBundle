@@ -9,6 +9,8 @@ use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Kachnitel\AdminBundle\Service\ColumnPathResolver;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
+use Kachnitel\AdminBundle\Service\GlobalSearch;
+use Kachnitel\AdminBundle\Service\LikeExpressionBuilder;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use Kachnitel\AdminBundle\Service\SearchableFields;
 
@@ -20,11 +22,10 @@ final class ListQueryServiceFactory
         $guard = new ListQueryColumnGuard($em, $permissions);
         $resolver = new ColumnPathResolver($em);
 
-        return new EntityListQueryService(
-            $em,
-            $guard,
-            new ColumnPathQuery($em, $guard, $resolver),
-            new SearchableFields($em, $guard, $resolver),
-        );
+        $paths = new ColumnPathQuery($em, $guard, $resolver);
+        $like = new LikeExpressionBuilder($em, $paths);
+        $search = new GlobalSearch($em, $paths, new SearchableFields($em, $guard, $resolver), $like);
+
+        return new EntityListQueryService($em, $guard, $paths, $search, $like);
     }
 }

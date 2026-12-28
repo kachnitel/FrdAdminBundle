@@ -7,7 +7,6 @@ namespace Kachnitel\AdminBundle\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
-use Kachnitel\AdminBundle\Doctrine\Query\CastTextFunction;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\Traits\AssociationFilterTrait;
 use Kachnitel\AdminBundle\Service\Traits\DateFilterTrait;
@@ -27,14 +26,12 @@ class EntityListQueryService
     use DateFilterTrait;
     use AssociationFilterTrait;
 
-    /** Doctrine types LIKE works on natively; anything else is cast to text first. */
-    private const TEXT_TYPES = ['string', 'text', 'ascii_string'];
-
     public function __construct(
         private EntityManagerInterface $em,
         private ListQueryColumnGuard $columnGuard,
         private ColumnPathQuery $pathQuery,
-        private SearchableFields $searchableFields,
+        private GlobalSearch $globalSearch,
+        private LikeExpressionBuilder $like,
     ) {}
 
     /**
@@ -146,7 +143,7 @@ class EntityListQueryService
         $denied = $this->columnGuard->deniedColumns($entityClass);
 
         if ($search !== '') {
-            $this->applyGlobalSearch($qb, $entityClass, $search);
+            $this->globalSearch->apply($qb, $entityClass, $search);
         }
 
         $this->applyColumnFilters($qb, $entityClass, $columnFilters, $filterMetadata, $denied);
@@ -226,58 +223,11 @@ class EntityListQueryService
      * Return the names of entity fields included in global search, see SearchableFields.
      *
      * @param class-string $entityClass
-     * @return array<string>
+     * @return list<string>
      */
     public function getSearchableFieldNames(string $entityClass): array
     {
-        [$paths, $collections] = $this->searchableFields->forClass($entityClass);
-
-        foreach ($collections as $association => $fields) {
-            array_push($paths, ...array_map(fn (string $field): string => $association . '.' . $field, $fields));
-        }
-
-        return $paths;
-    }
-
-    /**
-     * @param class-string $entityClass
-     */
-    private function applyGlobalSearch(QueryBuilder $qb, string $entityClass, string $search): void
-    {
-        [$paths, $collections] = $this->searchableFields->forClass($entityClass);
-
-        if ($paths === [] && $collections === []) {
-            return;
-        }
-
-        $metadata = $this->em->getClassMetadata($entityClass);
-        $expressions = array_map(
-            fn (string $path): string => $this->textExpression($entityClass, $path, $this->pathQuery->searchField($qb, $entityClass, $path)),
-            $paths,
-        );
-
-        // Every word must match, each in any searched field
-        foreach (preg_split('/\s+/u', mb_scrub($search), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $i => $word) {
-            $parameter = 'globalSearch' . $i;
-            $orX = $qb->expr()->orX();
-            foreach ($expressions as $expression) {
-                $orX->add($expression . ' LIKE ' . $this->likeParameter($parameter) . " ESCAPE '!'");
-            }
-
-            foreach ($collections as $association => $fields) {
-                $orX->add((string) $this->collectionExists(
-                    'search' . $i . '_' . $association,
-                    $association,
-                    $metadata->getAssociationTargetClass($association),
-                    $fields,
-                    $parameter,
-                    likeSuffix: " ESCAPE '!'",
-                ));
-            }
-
-            $qb->andWhere($orX)
-                ->setParameter($parameter, '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word) . '%');
-        }
+        return $this->globalSearch->fieldNames($entityClass);
     }
 
     /**
@@ -303,7 +253,7 @@ class EntityListQueryService
         switch ($type) {
             case ColumnFilter::TYPE_TEXT:
                 $path = is_string($metadata['path'] ?? null) ? $metadata['path'] : $column;
-                $expression = $this->textExpression($entityClass, $path, $this->dqlField($column, $metadata));
+                $expression = $this->like->text($entityClass, $path, $this->dqlField($column, $metadata));
                 $this->applyTextFilter($qb, $column, $value, $metadata, $expression);
                 break;
             case ColumnFilter::TYPE_NUMBER:
@@ -338,31 +288,8 @@ class EntityListQueryService
         return [$operator, $paramName];
     }
 
-    /**
-     * Builds the left-hand side of a case-insensitive LIKE: LOWER($dqlExpr), with $dqlExpr
-     * first wrapped in ADMIN_CAST_TEXT() when the field at $path (dot-notation allowed,
-     * relative to $class) is not a native text type, so LIKE works on PostgreSQL
-     * ("operator does not exist: integer ~~ unknown"). Pair with likeParameter().
-     */
-    protected function textExpression(?string $class, string $path, string $dqlExpr): string
+    protected function likeExpressions(): LikeExpressionBuilder
     {
-        if ($class !== null) {
-            /** @var class-string $class */
-            if ($this->pathQuery->isNonTextField($class, $path, self::TEXT_TYPES)) {
-                $this->em->getConfiguration()->addCustomStringFunction(CastTextFunction::NAME, CastTextFunction::class);
-                $dqlExpr = CastTextFunction::NAME . '(' . $dqlExpr . ')';
-            }
-        }
-
-        return 'LOWER(' . $dqlExpr . ')';
-    }
-
-    /**
-     * Right-hand side of a case-insensitive LIKE: lowercases the bound pattern in the
-     * database, so both sides use the same collation rules.
-     */
-    protected function likeParameter(string $paramName): string
-    {
-        return 'LOWER(:' . $paramName . ')';
+        return $this->like;
     }
 }

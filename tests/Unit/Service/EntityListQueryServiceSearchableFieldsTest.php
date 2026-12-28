@@ -13,6 +13,9 @@ use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Tests\Unit\Support\ListQueryServiceFactory;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
 use Kachnitel\AdminBundle\Service\SearchableFields;
+use Kachnitel\AdminBundle\Service\GlobalSearch;
+use Kachnitel\AdminBundle\Service\LikeExpressionBuilder;
+use Kachnitel\AdminBundle\Service\SearchScope;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -25,6 +28,9 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\UsesClass(ColumnPathQuery::class)]
 #[PHPUnit\UsesClass(ColumnPathResolver::class)]
 #[PHPUnit\UsesClass(SearchableFields::class)]
+#[PHPUnit\UsesClass(GlobalSearch::class)]
+#[PHPUnit\UsesClass(LikeExpressionBuilder::class)]
+#[PHPUnit\UsesClass(SearchScope::class)]
 #[PHPUnit\Group('global-search')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class EntityListQueryServiceSearchableFieldsTest extends TestCase

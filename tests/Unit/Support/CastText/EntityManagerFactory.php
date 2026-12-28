@@ -8,12 +8,12 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 
-/** In-memory SQLite EntityManager mapping only the CastText* fixtures. */
+/** In-memory SQLite EntityManager mapping only the fixtures of one directory. */
 final class EntityManagerFactory
 {
-    public static function create(): EntityManager
+    public static function create(string $directory = __DIR__): EntityManager
     {
-        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__], true);
+        $config = ORMSetup::createAttributeMetadataConfiguration([$directory], true);
         $config->enableNativeLazyObjects(true);
         $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config);
 

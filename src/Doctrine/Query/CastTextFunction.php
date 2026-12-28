@@ -15,7 +15,7 @@ use Doctrine\ORM\Query\TokenType;
  * ADMIN_CAST_TEXT(expr): casts a non-text column (integer, json, uuid, ...) to text so
  * LIKE works on PostgreSQL, which has no `integer ~~ unknown` / `json ~~ unknown` operator.
  *
- * Registered lazily by EntityListQueryService::textExpression() on the EntityManager's
+ * Registered lazily by LikeExpressionBuilder::text() on the EntityManager's
  * Configuration, so no bundle or app configuration is needed.
  */
 final class CastTextFunction extends FunctionNode
