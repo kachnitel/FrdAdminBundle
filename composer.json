@@ -102,7 +102,7 @@
             "phpstan/extension-installer": true
         }
     },
-    "version": "0.20.0",
+    "version": "0.20.1",
     "extra": {
         "symfony": {
             "allow-contrib": false,

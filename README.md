@@ -1,8 +1,8 @@
 # Kachnitel Admin Bundle
 
 <!-- BADGES -->
-![Tests](<https://img.shields.io/badge/tests-2182%20passed-red>)
-![Coverage](<https://img.shields.io/badge/coverage-96%25-brightgreen>)
+![Tests](<https://img.shields.io/badge/tests-2182%20passed-brightgreen>)
+![Coverage](<https://img.shields.io/badge/coverage-98%25-brightgreen>)
 ![Assertions](<https://img.shields.io/badge/assertions-5122-blue>)
 ![PHPStan](<https://img.shields.io/badge/PHPStan-10-brightgreen>)
 ![PHPMD](<https://img.shields.io/badge/PHPMD-clean-brightgreen>)

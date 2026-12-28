@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
+## [0.20.1](https://github.com/kachnitel/FrdAdminBundle/compare/v0.20.0...v0.20.1) (2026-12-28)
+
+### Tests
+
+
+##### Coverage
+
+* Declare used helper methods to fix risky tests ([ca2d2d](https://github.com/kachnitel/FrdAdminBundle/commit/ca2d2d8d34c9046f2bcba4d0381fbd8f0581d2c1))
+
+
+---
+
 ## [0.20.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.19.2...v0.20.0) (2026-12-28)
 
 ### ⚠ BREAKING CHANGES
