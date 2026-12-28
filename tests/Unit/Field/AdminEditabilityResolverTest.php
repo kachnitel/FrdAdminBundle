@@ -13,6 +13,7 @@ use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\RowAction\RowActionConditionInterface;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityInfoRuntime;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
@@ -35,6 +36,12 @@ use Symfony\Component\Security\Core\Authorization\ExpressionLanguage;
 #[PHPUnit\UsesClass(ColumnPermissionService::class)]
 #[PHPUnit\UsesClass(PropertyReflection::class)]
 #[PHPUnit\CoversClass(AdminEditabilityResolver::class)]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAdminAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAdminColumnAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getColumnPermissionAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getPropertyAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
 #[PHPUnit\Group('inline-edit')]
 #[PHPUnit\Group('object-authorization')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]

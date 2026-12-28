@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityInfoRuntime;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
@@ -20,6 +21,9 @@ use Kachnitel\AdminBundle\Tests\Fixtures\TestStatus;
 #[PHPUnit\UsesClass(ObjectHelper::class)]
 #[PHPUnit\UsesClass(AdminColumn::class)]
 #[PHPUnit\UsesClass(PropertyReflection::class)]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAdminColumnAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getPropertyAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class AdminEntityInfoRuntimeTest extends TestCase
 {

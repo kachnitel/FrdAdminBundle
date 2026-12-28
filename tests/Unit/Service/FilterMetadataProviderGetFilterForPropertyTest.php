@@ -7,8 +7,11 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
 use Kachnitel\AdminBundle\Service\Traits\FieldFilterConfigTrait;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
+use Kachnitel\AdminBundle\Utils\PropertyReflection;
 use Kachnitel\AdminBundle\Utils\Text;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -20,6 +23,16 @@ use Kachnitel\AdminBundle\Tests\Fixtures\TestStatus;
 #[PHPUnit\UsesClass(ColumnFilter::class)]
 #[PHPUnit\UsesClass(FilterMetadataProvider::class)]
 #[PHPUnit\UsesTrait(FieldFilterConfigTrait::class)]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getColumnFilterAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getPropertyAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'hasColumnFilterAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'hasPropertyAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
+#[PHPUnit\UsesMethod(PropertyReflection::class, 'all')]
+#[PHPUnit\UsesMethod(PropertyReflection::class, 'find')]
+#[PHPUnit\UsesMethod(PropertyReflection::class, 'get')]
 #[PHPUnit\Group('collection-url')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class FilterMetadataProviderGetFilterForPropertyTest extends TestCase

@@ -11,10 +11,12 @@ use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\Text;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -38,6 +40,11 @@ use Twig\Loader\ArrayLoader;
 #[PHPUnit\UsesClass(AdminEntityVoter::class)]
 #[PHPUnit\UsesClass(AdminTemplateResolver::class)]
 #[PHPUnit\UsesMethod(Text::class, 'slugify')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAdminAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
 #[PHPUnit\Group('controller')]
 final class GenericAdminControllerRoutesTest extends TestCase
 {

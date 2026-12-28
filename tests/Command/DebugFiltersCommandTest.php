@@ -11,7 +11,9 @@ use Doctrine\ORM\Mapping\ClassMetadataFactory;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Command\DebugFiltersCommand;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
@@ -22,6 +24,12 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[PHPUnit\CoversClass(DebugFiltersCommand::class)]
 #[PHPUnit\UsesClass(ColumnFilter::class)]
 #[PHPUnit\UsesClass(PropertyReflection::class)]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getColumnFilterAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getPropertyAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'hasAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
 #[PHPUnit\Group('debug-filters')]
 final class DebugFiltersCommandTest extends TestCase
 {

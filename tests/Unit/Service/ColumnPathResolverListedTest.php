@@ -7,7 +7,9 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\AdminCustomColumn;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPathResolver;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
@@ -16,6 +18,11 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\UsesMethod(Admin::class, 'getColumns')]
 #[PHPUnit\UsesMethod(Admin::class, 'getExcludeColumns')]
 #[PHPUnit\UsesMethod(AdminCustomColumn::class, '__construct')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAdminAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttributes')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
 #[PHPUnit\Group('global-search')]
 final class ColumnPathResolverListedTest extends TestCase
 {

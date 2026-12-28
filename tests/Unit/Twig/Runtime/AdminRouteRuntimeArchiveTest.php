@@ -6,8 +6,10 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 
 use Kachnitel\AdminBundle\Attribute\AdminRoutes;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Twig\Runtime\ActionAccessibilityChecker;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminRouteRuntime;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +32,9 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 #[PHPUnit\UsesClass(AdminRouteRuntime::class)]
 #[PHPUnit\UsesClass(ActionAccessibilityChecker::class)]
 #[PHPUnit\UsesClass(AdminRoutes::class)]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
 #[PHPUnit\Group('archive')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class AdminRouteRuntimeArchiveTest extends TestCase

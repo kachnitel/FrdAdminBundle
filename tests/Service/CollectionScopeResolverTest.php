@@ -12,6 +12,7 @@ use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\CollectionScopeResolver;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -22,6 +23,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * \stdClass stands in for the owner entity, \ArrayObject for the collection target.
  */
 #[PHPUnit\CoversClass(CollectionScopeResolver::class)]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
 #[PHPUnit\Group('collection-dialog')]
 #[PHPUnit\Group('collection-scope')]
 final class CollectionScopeResolverTest extends TestCase

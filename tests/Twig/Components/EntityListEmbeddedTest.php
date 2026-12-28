@@ -9,6 +9,7 @@ use Kachnitel\AdminBundle\Config\EntityListConfig;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\CollectionScopeResolver;
 use Kachnitel\AdminBundle\Service\EntityListBatchService;
 use Kachnitel\AdminBundle\Service\EntityListColumnService;
@@ -17,6 +18,7 @@ use Kachnitel\AdminBundle\Service\Preferences\AdminPreferencesStorageInterface;
 use Kachnitel\AdminBundle\Tests\Fixtures\TagEntity;
 use Kachnitel\AdminBundle\Twig\Components\EntityList;
 use Kachnitel\AdminBundle\Twig\Components\EntityListEmbedded;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Kachnitel\DataSourceContracts\PaginatedResult;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -33,6 +35,10 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 #[PHPUnit\CoversClass(EntityList::class)]
 #[PHPUnit\CoversClass(EntityListEmbedded::class)]
 #[PHPUnit\UsesClass(EntityListConfig::class)]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttributeArguments')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
 #[PHPUnit\Group('collection-dialog')]
 #[PHPUnit\Group('entity-list')]
 final class EntityListEmbeddedTest extends TestCase

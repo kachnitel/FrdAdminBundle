@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
 use Doctrine\ORM\EntityManager;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPathResolver;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\ListQueryColumnGuard;
@@ -20,6 +21,7 @@ use Kachnitel\AdminBundle\Tests\Unit\Support\Search\SearchOrder;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\ColumnPath\ColumnPath;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
 use Kachnitel\AdminBundle\Doctrine\Query\CastTextFunction;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -38,6 +40,14 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\UsesClass(ColumnPath::class)]
 #[PHPUnit\UsesClass(PropertyReflection::class)]
 #[PHPUnit\UsesClass(CastTextFunction::class)]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAdminAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttributes')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getColumnFilterAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getPropertyAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
+#[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
 #[PHPUnit\Group('global-search')]
 final class GlobalSearchTest extends TestCase
 {

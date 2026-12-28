@@ -6,13 +6,16 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Utils;
 
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\UsesMethod;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CollectionScopeParameter::class)]
+#[UsesMethod(ObjectHelper::class, 'getClassName')]
 #[Group('collection-scope')]
 final class CollectionScopeParameterTest extends TestCase
 {

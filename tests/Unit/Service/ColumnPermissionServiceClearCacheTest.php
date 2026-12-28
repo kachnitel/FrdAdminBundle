@@ -6,13 +6,16 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
 use Kachnitel\AdminBundle\Attribute\ColumnPermission;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesMethod;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -28,6 +31,10 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 #[CoversClass(ColumnPermissionService::class)]
 #[UsesClass(ColumnPermission::class)]
 #[UsesClass(PropertyReflection::class)]
+#[UsesMethod(AttributeHelper::class, 'getColumnPermissionAttribute')]
+#[UsesMethod(AttributeHelper::class, 'getPropertyAttribute')]
+#[UsesMethod(AttributeHelper::class, 'resolveRealClass')]
+#[UsesMethod(ObjectHelper::class, 'getRealClass')]
 #[Group('column-permissions')]
 #[AllowMockObjectsWithoutExpectations]
 final class ColumnPermissionServiceClearCacheTest extends TestCase

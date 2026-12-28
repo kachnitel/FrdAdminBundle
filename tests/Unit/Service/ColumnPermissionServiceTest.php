@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
 use Kachnitel\AdminBundle\Attribute\ColumnPermission;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
@@ -29,6 +30,9 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 #[PHPUnit\UsesClass(ColumnPermission::class)]
 #[PHPUnit\UsesClass(ObjectHelper::class)]
 #[PHPUnit\UsesClass(PropertyReflection::class)]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getColumnPermissionAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'getPropertyAttribute')]
+#[PHPUnit\UsesMethod(AttributeHelper::class, 'resolveRealClass')]
 #[PHPUnit\Group('column-permissions')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class ColumnPermissionServiceTest extends TestCase
