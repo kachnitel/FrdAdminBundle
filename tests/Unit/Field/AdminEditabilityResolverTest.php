@@ -14,7 +14,6 @@ use Kachnitel\AdminBundle\RowAction\RowActionConditionInterface;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
-use Kachnitel\AdminBundle\Tests\Fixtures\ColumnPermissionFormEntity;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityInfoRuntime;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Doctrine\Persistence\Proxy;
@@ -100,10 +99,6 @@ final class AdminEditabilityResolverTest extends TestCase
         );
     }
 
-    private function stubEntityAdmin(?Admin $admin): void {}
-
-    private function stubColumnAttr(?AdminColumn $attr): void {}
-
     private function stubVoterGranted(bool $granted = true): void
     {
         $this->authChecker
@@ -132,9 +127,11 @@ final class AdminEditabilityResolverTest extends TestCase
             ->willReturn($writable);
     }
 
+    /** An entity whose $title is opted in to inline editing on both levels. */
     private function makeEntity(): object
     {
-        return new class {
+        return new #[Admin(enableInlineEdit: true)] class {
+            #[AdminColumn(editable: true)]
             public string $title = '';
         };
     }
@@ -144,8 +141,11 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function editableFalseReturnsFalseRegardlessOfEverythingElse(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: false));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
+        $entity = new #[Admin(enableInlineEdit: true)] class {
+            #[AdminColumn(editable: false)]
+            public string $title = '';
+        };
+
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
 
@@ -153,7 +153,7 @@ final class AdminEditabilityResolverTest extends TestCase
         $this->authChecker->expects($this->never())->method('isGranted');
         $this->propertyAccessor->expects($this->never())->method('isWritable');
 
-        $this->assertFalse($this->resolver->canEdit($this->makeEntity(), 'title'));
+        $this->assertFalse($this->resolver->canEdit($entity, 'title'));
     }
 
     // ── editable: true bypasses entity default, still needs voter + writable ──
@@ -161,13 +161,16 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function editableTrueReturnsTrueWhenVoterGrantedAndWritable(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: false)); // entity default OFF
+        $entity = new #[Admin(enableInlineEdit: false)] class {
+            #[AdminColumn(editable: true)]
+            public string $title = '';
+        };
+
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
 
         $this->assertTrue(
-            $this->resolver->canEdit($this->makeEntity(), 'title'),
+            $this->resolver->canEdit($entity, 'title'),
             'editable:true should bypass entity default and allow editing when voter+writable pass.'
         );
     }
@@ -175,8 +178,6 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function editableTrueReturnsFalseWhenPropertyHasNoSetter(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(true);
         $this->stubWritable(false); // ← No setter
 
@@ -189,8 +190,6 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function editableTrueReturnsFalseWhenVoterDenies(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(false); // ← Voter denies
         $this->stubWritable(true);
 
@@ -205,64 +204,74 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function nullEditableWithEntityInlineEditTrueAllowsEditing(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: null));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
+        $entity = new #[Admin(enableInlineEdit: true)] class {
+            #[AdminColumn(editable: null)]
+            public string $title = '';
+        };
+
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
 
-        $this->assertTrue($this->resolver->canEdit($this->makeEntity(), 'title'));
+        $this->assertTrue($this->resolver->canEdit($entity, 'title'));
     }
 
     #[PHPUnit\Test]
     public function nullEditableWithEntityInlineEditFalseBlocksEditing(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: null));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: false));
+        $entity = new #[Admin(enableInlineEdit: false)] class {
+            #[AdminColumn(editable: null)]
+            public string $title = '';
+        };
+
 
         // Voter and writable are not reached when the entity default is off
         $this->authChecker->expects($this->never())->method('isGranted');
         $this->propertyAccessor->expects($this->never())->method('isWritable');
 
-        $this->assertFalse($this->resolver->canEdit($this->makeEntity(), 'title'));
+        $this->assertFalse($this->resolver->canEdit($entity, 'title'));
     }
 
     #[PHPUnit\Test]
     public function noAdminColumnAttrWithEntityInlineEditFalseBlocksEditing(): void
     {
-        $this->stubColumnAttr(null); // No #[AdminColumn] on the property
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: false));
+        $entity = new #[Admin(enableInlineEdit: false)] class {
+            public string $title = '';
+        };
 
-        $this->assertFalse($this->resolver->canEdit($this->makeEntity(), 'title'));
+
+        $this->assertFalse($this->resolver->canEdit($entity, 'title'));
     }
 
     #[PHPUnit\Test]
     public function noAdminColumnAttrWithEntityInlineEditTrueAndVoterGrantedAllows(): void
     {
-        $this->stubColumnAttr(null);
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
+        $entity = new #[Admin(enableInlineEdit: true)] class {
+            public string $title = '';
+        };
+
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
 
-        $this->assertTrue($this->resolver->canEdit($this->makeEntity(), 'title'));
+        $this->assertTrue($this->resolver->canEdit($entity, 'title'));
     }
 
     #[PHPUnit\Test]
     public function noAdminAttributeOnEntityBlocksEditing(): void
     {
-        $this->stubColumnAttr(null); // No AdminColumn
-        $this->stubEntityAdmin(null); // No Admin attr either
+        $entity = new class {
+            public string $title = '';
+        };
+
 
         $this->authChecker->expects($this->never())->method('isGranted');
         $this->propertyAccessor->expects($this->never())->method('isWritable');
 
-        $this->assertFalse($this->resolver->canEdit($this->makeEntity(), 'title'));
+        $this->assertFalse($this->resolver->canEdit($entity, 'title'));
     }
 
     #[PHPUnit\Test]
     public function showOnlyAndEditPermissionsAreBothRequiredForInlineEditing(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $entity = $this->makeEntity();
         $this->columnPermissions = $this->createMock(ColumnPermissionService::class);
         $this->resolver = $this->buildResolver();
@@ -278,8 +287,12 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function showOnlyColumnPermissionBlocksInlineEditing(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
+        $entity = new #[Admin(enableInlineEdit: true)] class {
+            #[AdminColumn(editable: true)]
+            #[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_HR'])]
+            public string $ssn = '';
+        };
+
         $this->authChecker->method('isGranted')->willReturnCallback(
             static fn (string $attribute): bool => $attribute === AdminEntityVoter::ADMIN_EDIT,
         );
@@ -287,14 +300,12 @@ final class AdminEditabilityResolverTest extends TestCase
         $this->resolver = $this->buildResolver();
         $this->propertyAccessor->expects($this->never())->method('isWritable');
 
-        $this->assertFalse($this->resolver->canEdit(new ColumnPermissionFormEntity(), 'ssn'));
+        $this->assertFalse($this->resolver->canEdit($entity, 'ssn'));
     }
 
     #[PHPUnit\Test]
     public function proxyEntityUsesItsRealClassForColumnPermissionChecks(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
         $proxy = new AdminEditabilityProxyEntity();
@@ -314,10 +325,11 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function expressionTrueAllowsEditing(): void
     {
-        $entity = new class { public string $status = 'draft'; };
+        $entity = new #[Admin(enableInlineEdit: false)] class {
+            #[AdminColumn(editable: 'entity.status == "draft"')]
+            public string $status = 'draft';
+        };
 
-        $this->stubColumnAttr(new AdminColumn(editable: 'entity.status == "draft"'));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: false)); // entity default irrelevant
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
 
@@ -327,10 +339,16 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function expressionFalseBlocksEditing(): void
     {
-        $entity = new class { public string $status = 'published'; };
+        $entity = new #[Admin(enableInlineEdit: true)] class {
+            #[AdminColumn(editable: 'entity.getStatus() == "draft"')]
+            public string $status = 'published';
 
-        $this->stubColumnAttr(new AdminColumn(editable: 'entity.getStatus() == "draft"'));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true)); // entity default irrelevant
+            public function getStatus(): string
+            {
+                return $this->status;
+            }
+        };
+
 
         // When expression is false, voter and writable must not be consulted
         $this->authChecker->expects($this->never())->method('isGranted');
@@ -342,10 +360,12 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function diConditionTrueAllowsEditing(): void
     {
-        $entity = $this->makeEntity();
         $tuple  = [TestEditabilityCondition::class, 'canEdit'];
+        $entity = new class {
+            #[AdminColumn(editable: [TestEditabilityCondition::class, 'canEdit'])]
+            public string $title = '';
+        };
 
-        $this->stubColumnAttr(new AdminColumn(editable: $tuple));
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
         $this->conditionEvaluator->expects($this->once())
@@ -359,10 +379,12 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function diConditionFalseBlocksEditingBeforeVoterAndWritableChecks(): void
     {
-        $entity = $this->makeEntity();
         $tuple  = [TestEditabilityCondition::class, 'canEdit'];
+        $entity = new class {
+            #[AdminColumn(editable: [TestEditabilityCondition::class, 'canEdit'])]
+            public string $title = '';
+        };
 
-        $this->stubColumnAttr(new AdminColumn(editable: $tuple));
         $this->conditionEvaluator->expects($this->once())
             ->method('evaluate')
             ->with($tuple, $entity)
@@ -376,10 +398,11 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function expressionWithIsGrantedAllowsWhenRoleGranted(): void
     {
-        $entity = new class { public string $title = 'Hello'; };
+        $entity = new #[Admin(enableInlineEdit: false)] class {
+            #[AdminColumn(editable: 'is_granted("ROLE_EDITOR")')]
+            public string $title = 'Hello';
+        };
 
-        $this->stubColumnAttr(new AdminColumn(editable: 'is_granted("ROLE_EDITOR")'));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: false));
 
         // canEdit makes TWO isGranted calls:
         //   1. Expression language: is_granted("ROLE_EDITOR")   → must be true
@@ -398,10 +421,11 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function expressionWithIsGrantedBlocksWhenRoleMissing(): void
     {
-        $entity = new class { public string $title = 'Hello'; };
+        $entity = new #[Admin(enableInlineEdit: false)] class {
+            #[AdminColumn(editable: 'is_granted("ROLE_EDITOR")')]
+            public string $title = 'Hello';
+        };
 
-        $this->stubColumnAttr(new AdminColumn(editable: 'is_granted("ROLE_EDITOR")'));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: false));
 
         // Expression is_granted("ROLE_EDITOR") returns false → isEligibleByAttribute is false
         // → canEdit returns early, voter is never reached
@@ -413,12 +437,11 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function expressionCombinedPropertyAndRoleAllowsWhenBothPass(): void
     {
-        $entity = new class {
+        $entity = new #[Admin(enableInlineEdit: false)] class {
+            #[AdminColumn(editable: 'entity.status == "draft" && is_granted("ROLE_EDITOR")')]
             public string $status = 'draft';
         };
 
-        $this->stubColumnAttr(new AdminColumn(editable: 'entity.status == "draft" && is_granted("ROLE_EDITOR")'));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: false));
 
         // Both expression's is_granted("ROLE_EDITOR") AND the voter's ADMIN_EDIT check need true
         $this->authChecker
@@ -433,12 +456,16 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function expressionCombinedBlocksWhenPropertyConditionFails(): void
     {
-        $entity = new class {
-            public string $status = 'published'; // not draft
+        $entity = new #[Admin(enableInlineEdit: false)] class {
+            #[AdminColumn(editable: 'entity.getStatus() == "draft" && is_granted("ROLE_EDITOR")')]
+            public string $status = 'published';
+
+            public function getStatus(): string
+            {
+                return $this->status;
+            }
         };
 
-        $this->stubColumnAttr(new AdminColumn(editable: 'entity.getStatus() == "draft" && is_granted("ROLE_EDITOR")'));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: false));
 
         $this->authChecker->method('isGranted')->willReturn(true);
 
@@ -448,10 +475,11 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function invalidExpressionReturnsFalse(): void
     {
-        $entity = new class {};
+        $entity = new #[Admin(enableInlineEdit: true)] class {
+            #[AdminColumn(editable: 'entity.nonExistentProp == true')]
+            public string $title = '';
+        };
 
-        $this->stubColumnAttr(new AdminColumn(editable: 'entity.nonExistentProp == true'));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
 
         // Expression fails silently — should not throw, should return false
         $this->assertFalse($this->resolver->canEdit($entity, 'title'));
@@ -462,11 +490,12 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function voterIsCalledWithAdminEditAttributeAndShortClassName(): void
     {
-        $entity = new class {};
+        $entity = new #[Admin(enableInlineEdit: true)] class {
+            #[AdminColumn(editable: true)]
+            public string $title = '';
+        };
         $shortClass = (new \ReflectionClass($entity))->getShortName();
 
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubWritable(true);
 
         $this->authChecker
@@ -483,8 +512,6 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function objectAuthorizationDenialBlocksEditingEvenWhenEverythingElsePasses(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
         $this->stubObjectAuthGranted(false);
@@ -499,8 +526,6 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function objectAuthorizationIsNotConsultedWhenClassLevelVoterDenies(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(false); // class-level voter denies first
 
         $this->expectObjectAuthNeverCalled();
@@ -511,8 +536,6 @@ final class AdminEditabilityResolverTest extends TestCase
     #[PHPUnit\Test]
     public function objectAuthorizationGrantedStillRequiresWritability(): void
     {
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(true);
         $this->stubObjectAuthGranted(true);
         $this->stubWritable(false); // ← no setter
@@ -528,8 +551,6 @@ final class AdminEditabilityResolverTest extends TestCase
     {
         $entity = $this->makeEntity();
 
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
 
@@ -552,8 +573,6 @@ final class AdminEditabilityResolverTest extends TestCase
     {
         $entity = new AdminEditabilityBaseEntity();
 
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
 
@@ -574,8 +593,6 @@ final class AdminEditabilityResolverTest extends TestCase
     {
         $entity = new AdminEditabilityBaseEntity();
 
-        $this->stubColumnAttr(new AdminColumn(editable: true));
-        $this->stubEntityAdmin(new Admin(enableInlineEdit: true));
         $this->stubVoterGranted(true);
         $this->stubWritable(true);
 
@@ -585,6 +602,7 @@ final class AdminEditabilityResolverTest extends TestCase
 
 class AdminEditabilityBaseEntity
 {
+    #[AdminColumn(editable: true)]
     public string $title = '';
 }
 

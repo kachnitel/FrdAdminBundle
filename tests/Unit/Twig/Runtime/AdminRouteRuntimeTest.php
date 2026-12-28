@@ -71,49 +71,33 @@ final class AdminRouteRuntimeTest extends TestCase
 
     public function testHasRouteReturnsTrueWhenRouteExists(): void
     {
-        $routes = new AdminRoutes([
-            'index' => 'app_product_index',
-            'edit'  => 'app_product_edit',
-        ]);
-
-
-        $this->assertTrue($this->runtime->hasRoute('TestEntity', 'index'));
-        $this->assertTrue($this->runtime->hasRoute('TestEntity', 'edit'));
+        $this->assertTrue($this->runtime->hasRoute(RoutedProduct::class, 'index'));
+        $this->assertTrue($this->runtime->hasRoute(RoutedProduct::class, 'edit'));
     }
 
     public function testHasRouteReturnsFalseWhenRouteDoesNotExist(): void
     {
-
-        $this->assertFalse($this->runtime->hasRoute('TestEntity', 'custom_action'));
+        $this->assertFalse($this->runtime->hasRoute(RoutedProduct::class, 'custom_action'));
     }
 
     public function testHasRouteReturnsFalseWhenNoRoutesAttribute(): void
     {
-
-        $this->assertFalse($this->runtime->hasRoute('TestEntity', 'custom_action'));
+        $this->assertFalse($this->runtime->hasRoute(TestEntity::class, 'custom_action'));
     }
 
     public function testGetRouteReturnsConfiguredRoute(): void
     {
-        $routes = new AdminRoutes([
-            'index' => 'app_product_index',
-            'edit'  => 'app_product_edit',
-        ]);
-
-
-        $this->assertSame('app_product_index', $this->runtime->getRoute('TestEntity', 'index'));
-        $this->assertSame('app_product_edit', $this->runtime->getRoute('TestEntity', 'edit'));
+        $this->assertSame('app_product_index', $this->runtime->getRoute(RoutedProduct::class, 'index'));
+        $this->assertSame('app_product_edit', $this->runtime->getRoute(RoutedProduct::class, 'edit'));
     }
 
     public function testGetRouteReturnsNullWhenRouteDoesNotExist(): void
     {
-
-        $this->assertNull($this->runtime->getRoute('TestEntity', 'delete'));
+        $this->assertNull($this->runtime->getRoute(RoutedProduct::class, 'delete'));
     }
 
     public function testGetPathGeneratesPathForRoute(): void
     {
-
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/products');
 
@@ -125,15 +109,14 @@ final class AdminRouteRuntimeTest extends TestCase
             ->with('app_product_index', [])
             ->willReturn('/products');
 
-        $this->assertSame('/products', $this->runtime->getPath('TestEntity', 'index'));
+        $this->assertSame('/products', $this->runtime->getPath(RoutedProduct::class, 'index'));
     }
 
     public function testGetPathAutoFillsIdParameter(): void
     {
-        $entity = new class {
+        $entity = new #[AdminRoutes(['edit' => 'app_product_edit'])] class {
             public function getId(): int { return 42; }
         };
-
 
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/products/{id}/edit');
@@ -151,7 +134,6 @@ final class AdminRouteRuntimeTest extends TestCase
 
     public function testGetPathAutoFillsClassParameter(): void
     {
-
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/admin/{class}/new');
 
@@ -160,15 +142,14 @@ final class AdminRouteRuntimeTest extends TestCase
         $this->router->method('getRouteCollection')->willReturn($collection);
 
         $this->router->expects($this->once())->method('generate')
-            ->with('app_product_new', ['class' => 'TestEntity'])
-            ->willReturn('/admin/TestEntity/new');
+            ->with('app_product_new', ['class' => 'RoutedProduct'])
+            ->willReturn('/admin/RoutedProduct/new');
 
-        $this->assertSame('/admin/TestEntity/new', $this->runtime->getPath(TestEntity::class, 'new', []));
+        $this->assertSame('/admin/RoutedProduct/new', $this->runtime->getPath(RoutedProduct::class, 'new', []));
     }
 
     public function testGetPathThrowsExceptionWhenRouteNotFound(): void
     {
-
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Route "custom_action" not found');
 
@@ -215,7 +196,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function isActionAccessibleChecksRouteExistence(): void
     {
-
         $this->assertFalse($this->runtime->isActionAccessible('Product', 'unknown_action'));
     }
 
@@ -228,7 +208,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getPathWithEntitySlugParameter(): void
     {
-
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/admin/{entitySlug}/{id}');
 
@@ -248,7 +227,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function hasRouteReturnsTrueForGenericAdminRoutes(): void
     {
-
         $this->assertTrue($this->runtime->hasRoute('TestEntity', 'index'));
         $this->assertTrue($this->runtime->hasRoute('TestEntity', 'show'));
         $this->assertTrue($this->runtime->hasRoute('TestEntity', 'edit'));
@@ -259,7 +237,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getRouteReturnsFallbackGenericAdminRoute(): void
     {
-
         $this->assertSame('app_admin_entity_index', $this->runtime->getRoute('TestEntity', 'index'));
         $this->assertSame('app_admin_entity_show', $this->runtime->getRoute('TestEntity', 'show'));
         $this->assertSame('app_admin_entity_edit', $this->runtime->getRoute('TestEntity', 'edit'));
@@ -268,10 +245,9 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getPathWithMultipleParameters(): void
     {
-        $entity = new class {
+        $entity = new #[AdminRoutes(['edit' => 'app_entity_edit'])] class {
             public function getId(): int { return 5; }
         };
-
 
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/admin/{class}/{id}/edit');
@@ -293,7 +269,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getPathPreservesExistingParameters(): void
     {
-
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/admin/{custom}');
 
@@ -305,7 +280,7 @@ final class AdminRouteRuntimeTest extends TestCase
             ->with('app_custom_action', ['custom' => 'value123'])
             ->willReturn('/admin/value123');
 
-        $this->assertSame('/admin/value123', $this->runtime->getPath('TestEntity', 'custom', ['custom' => 'value123']));
+        $this->assertSame('/admin/value123', $this->runtime->getPath(RoutedProduct::class, 'custom', ['custom' => 'value123']));
     }
 
     #[PHPUnit\Test]
@@ -425,7 +400,6 @@ final class AdminRouteRuntimeTest extends TestCase
     {
         $runtime = $this->makeRuntime(authChecker: null);
 
-
         $this->assertTrue($runtime->isActionAccessible('Product', 'index'));
     }
 
@@ -434,7 +408,6 @@ final class AdminRouteRuntimeTest extends TestCase
     {
         // No formRegistry or entityDiscovery — should assume form exists
         $runtime = $this->makeRuntime(authChecker: null, formRegistry: null, entityDiscovery: null);
-
 
         $this->assertTrue($runtime->isActionAccessible('Product', 'new'));
     }
@@ -467,29 +440,33 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\TestWith(['entitySlug'])]
     public function routeParameterIsNotFilledForAnUnknownClass(string $parameter): void
     {
+        // An unknown class cannot carry #[AdminRoutes], so it resolves to the generic route.
         $routes = new RouteCollection();
-        $routes->add('custom_route', new Route('/custom/{' . $parameter . '}'));
+        $routes->add('app_admin_entity_index', new Route('/admin/{' . $parameter . '}'));
         $this->router->method('getRouteCollection')->willReturn($routes);
         $this->router->expects($this->once())->method('generate')
-            ->with('custom_route', [])
-            ->willReturn('/custom');
+            ->with('app_admin_entity_index', [])
+            ->willReturn('/admin');
 
-        $this->assertSame('/custom', $this->generate('App\\Entity\\Missing', 'custom_route'));
+        $this->assertSame('/admin', $this->runtime->getPath('App\\Entity\\Missing', 'index'));
     }
 
     #[PHPUnit\Test]
     public function routeParametersAreNotFilledForAnUnknownRoute(): void
     {
         $this->router->method('getRouteCollection')->willReturn(new RouteCollection());
-        $this->router->expects($this->once())->method('generate')->with('nowhere', [])->willReturn('/nowhere');
+        $this->router->expects($this->once())->method('generate')
+            ->with('app_admin_entity_index', [])
+            ->willReturn('/nowhere');
 
-        $this->assertSame('/nowhere', $this->generate(TestEntity::class, 'nowhere'));
-    }
-
-    /** Resolve $route through an #[AdminRoutes] entry for the given class. */
-    private function generate(string $class, string $route): string
-    {
-
-        return $this->runtime->getPath($class, 'custom');
+        $this->assertSame('/nowhere', $this->runtime->getPath(TestEntity::class, 'index'));
     }
 }
+
+#[AdminRoutes([
+    'index'  => 'app_product_index',
+    'edit'   => 'app_product_edit',
+    'new'    => 'app_product_new',
+    'custom' => 'app_custom_action',
+])]
+class RoutedProduct {}

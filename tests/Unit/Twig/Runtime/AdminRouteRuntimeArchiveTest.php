@@ -104,10 +104,9 @@ final class AdminRouteRuntimeArchiveTest extends TestCase
     #[PHPUnit\Test]
     public function getRouteReturnsCustomArchiveRouteWhenConfigured(): void
     {
-        $routes = new AdminRoutes(['archive' => 'app_product_archive']);
+        $product = new #[AdminRoutes(['archive' => 'app_product_archive'])] class {};
 
-
-        $this->assertSame('app_product_archive', $this->makeRuntime()->getRoute('Product', 'archive'));
+        $this->assertSame('app_product_archive', $this->makeRuntime()->getRoute($product, 'archive'));
     }
 
     // ── isActionAccessible for archive ────────────────────────────────────────

@@ -53,10 +53,8 @@ final class AdminColumnEditabilityResolverTest extends TestCase
         $this->expressionLanguage   = $this->createMock(RowActionExpressionLanguage::class);
         $this->conditionEvaluator   = $this->createMock(AdminColumnEditabilityConditionEvaluator::class);
 
-        // AttributeHelper is a plain reflection service with no dependencies of its
-        // own — using the real implementation keeps this test honest about how
-        // #[AdminColumn] is actually read, rather than mocking away the one
-        // collaborator whose interaction with the resolver matters most.
+        // AttributeHelper is static, so #[AdminColumn] is always read from real
+        // attributes: fixtures must declare what they test.
         // Column permissions are covered in AdminColumnEditabilityResolverColumnPermissionTest;
         // here every action is allowed so only the #[AdminColumn] precedence is exercised.
         $columnPermissions = $this->createStub(ColumnPermissionService::class);
