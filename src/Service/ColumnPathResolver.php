@@ -147,7 +147,6 @@ class ColumnPathResolver
      */
     private function readColumnConfig(string $class): array
     {
-        $reflection = new \ReflectionClass($class);
         $sortFields = [];
 
         foreach (AttributeHelper::getAttributes($class, AdminCustomColumn::class) as $column) {

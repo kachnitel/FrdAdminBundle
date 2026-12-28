@@ -21,7 +21,7 @@ final class AttributeHelper
     /**
      * Get an attribute from an entity class.
      *
-     * @template T
+     * @template T of object
      * @param class-string<T> $attributeClass
      * @return T|null
      */
@@ -40,7 +40,7 @@ final class AttributeHelper
     /**
      * Get all instances of an attribute from an entity class.
      *
-     * @template T
+     * @template T of object
      * @param class-string<T> $attributeClass
      * @return list<T>
      */
@@ -61,6 +61,9 @@ final class AttributeHelper
         return $instances;
     }
 
+    /**
+     * @param class-string $attributeClass
+     */
     public static function hasAttribute(object|string $entity, string $attributeClass): bool
     {
         $realClass = self::resolveRealClass($entity);
@@ -74,6 +77,7 @@ final class AttributeHelper
     /**
      * Get the arguments passed to each class attribute without instantiating it.
      *
+     * @param class-string $attributeClass
      * @return list<array<array-key, mixed>>
      */
     public static function getAttributeArguments(object|string $entity, string $attributeClass): array
@@ -137,6 +141,9 @@ final class AttributeHelper
         return $instances;
     }
 
+    /**
+     * @param class-string $attributeClass
+     */
     public static function hasPropertyAttribute(object|string $entity, string $property, string $attributeClass): bool
     {
         $realClass = self::resolveRealClass($entity);
