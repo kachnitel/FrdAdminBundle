@@ -33,6 +33,16 @@ final class ColumnPathResolverListedTest extends TestCase
 
         self::assertSame($expected, $resolver->isListed($class, $field));
     }
+
+    #[PHPUnit\Test]
+    public function keepsTheAnswersOfEachClassApart(): void
+    {
+        $resolver = new ColumnPathResolver($this->createStub(EntityManagerInterface::class));
+
+        self::assertFalse($resolver->isListed(ExcludedColumnsFixture::class, 'secret'));
+        self::assertTrue($resolver->isListed(UnconfiguredFixture::class, 'secret'));
+        self::assertFalse($resolver->isListed(ExcludedColumnsFixture::class, 'secret'));
+    }
 }
 
 #[Admin(columns: ['name', 'code'])]

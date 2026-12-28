@@ -18,6 +18,9 @@ use Kachnitel\AdminBundle\ColumnPath\InvalidColumnPathException;
  */
 class ColumnPathResolver
 {
+    /** @var array<class-string, array{0: ?Admin, 1: array<string, ?string>}> */
+    private array $columnConfigs = [];
+
     public function __construct(
         private readonly EntityManagerInterface $em,
     ) {}
@@ -133,6 +136,16 @@ class ColumnPathResolver
      * @return array{0: ?Admin, 1: array<string, ?string>} The Admin attribute, and custom columns' sortFields
      */
     private function columnConfig(string $class): array
+    {
+        // Asked once per field while building the search scope, and attributes never change
+        return $this->columnConfigs[$class] ??= $this->readColumnConfig($class);
+    }
+
+    /**
+     * @param class-string $class
+     * @return array{0: ?Admin, 1: array<string, ?string>}
+     */
+    private function readColumnConfig(string $class): array
     {
         $reflection = new \ReflectionClass($class);
         $sortFields = [];
