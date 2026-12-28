@@ -236,6 +236,22 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         self::assertContains('guardedDefault.name', $this->service->getSearchableFieldNames(CastTextChild::class));
     }
 
+    /**
+     * Object-level voters judge loaded entities, which SQL cannot express, so neither the
+     * column filter nor global search applies them. The two must not drift apart.
+     */
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('global-search')]
+    public function columnFilterAndGlobalSearchAgreeOnObjectAuthorizedRelations(): void
+    {
+        $filtered = $this->names(CastTextChild::class, '', ['guarded' => 'north'], [
+            'guarded' => $this->association('relation', CastTextGuarded::class, ['name']),
+        ]);
+
+        self::assertSame(['John Smith'], $filtered);
+        self::assertSame($filtered, $this->names(CastTextChild::class, 'north', [], []));
+    }
+
     #[PHPUnit\Test]
     #[PHPUnit\Group('global-search')]
     public function globalSearchDoesNotDropATermThatIsNotValidUtf8(): void
