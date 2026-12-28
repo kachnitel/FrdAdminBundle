@@ -12,7 +12,6 @@ use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Kachnitel\AdminBundle\Service\LikeExpressionBuilder;
 use Kachnitel\AdminBundle\Tests\Unit\Support\CastText\EntityManagerFactory;
 use Kachnitel\AdminBundle\Tests\Unit\Support\Search\SearchCustomer;
-use Kachnitel\AdminBundle\Tests\Unit\Support\Search\SearchOrder;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 
