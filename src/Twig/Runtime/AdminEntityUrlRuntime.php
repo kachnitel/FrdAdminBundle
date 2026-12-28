@@ -48,7 +48,7 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
             return null;
         }
 
-        $shortName  = (new \ReflectionClass($entityClass))->getShortName();
+        $shortName  = ObjectHelper::getClassName($entityClass);
         $entitySlug = Text::slugify($shortName);
         $entityId   = method_exists($relatedEntity, 'getId') ? $relatedEntity->getId() : null;
 
@@ -94,7 +94,7 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
             return null;
         }
 
-        $targetShortName = (new \ReflectionClass($targetClass))->getShortName();
+        $targetShortName = ObjectHelper::getClassName($targetClass);
         $route           = $this->getIndexRoute($targetClass, $targetShortName, $checkAccess);
         if ($route === null) {
             return null;

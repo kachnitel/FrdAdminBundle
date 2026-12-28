@@ -61,7 +61,6 @@ final class AdminEntityDataRuntimeTest extends TestCase
             em: $this->em,
             resolver: new DoctrineItemValueResolver(),
             columnPermissions: $this->columnPermissions,
-            attributeHelper: new AttributeHelper(),
         );
     }
 
@@ -144,7 +143,6 @@ final class AdminEntityDataRuntimeTest extends TestCase
             em: $this->em,
             resolver: new DoctrineItemValueResolver(),
             columnPermissions: $this->columnPermissions,
-            attributeHelper: new AttributeHelper(),
             normalizer: $normalizer,
         );
     }

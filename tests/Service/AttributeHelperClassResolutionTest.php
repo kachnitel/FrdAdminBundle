@@ -24,42 +24,37 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\Group('attribute-helper')]
 final class AttributeHelperClassResolutionTest extends TestCase
 {
-    private AttributeHelper $helper;
-
-    protected function setUp(): void
-    {
-        $this->helper = new AttributeHelper();
-    }
-
     #[PHPUnit\Test]
     public function unknownClassStringYieldsNullForBothLookups(): void
     {
-        $this->assertNull($this->helper->getAttribute('No\\Such\\Class', Admin::class));
-        $this->assertNull($this->helper->getPropertyAttribute('No\\Such\\Class', 'x', AdminColumn::class));
+        $this->assertNull(AttributeHelper::getAttribute('No\\Such\\Class', Admin::class));
+        $this->assertNull(AttributeHelper::getPropertyAttribute('No\\Such\\Class', 'x', AdminColumn::class));
     }
 
     #[PHPUnit\Test]
     public function readsClassAttributeFromObjectAndFromClassString(): void
     {
-        $fromObject = $this->helper->getAttribute(new AttributeHelperFixture(), Admin::class);
-        $fromString = $this->helper->getAttribute(AttributeHelperFixture::class, Admin::class);
+        $fromObject = AttributeHelper::getAttribute(new AttributeHelperFixture(), Admin::class);
+        $fromString = AttributeHelper::getAttribute(AttributeHelperFixture::class, Admin::class);
 
         $this->assertInstanceOf(Admin::class, $fromObject);
         $this->assertSame('Fixture', $fromObject->getLabel());
         $this->assertSame('Fixture', $fromString?->getLabel());
+        $this->assertSame('Fixture', AttributeHelper::getAdminAttribute(AttributeHelperFixture::class)?->getLabel());
     }
 
     #[PHPUnit\Test]
     public function readsPropertyAttributeFromObjectAndFromClassString(): void
     {
-        $this->assertFalse($this->helper->getPropertyAttribute(new AttributeHelperFixture(), 'name', AdminColumn::class)?->editable);
-        $this->assertFalse($this->helper->getPropertyAttribute(AttributeHelperFixture::class, 'name', AdminColumn::class)?->editable);
+        $this->assertFalse(AttributeHelper::getPropertyAttribute(new AttributeHelperFixture(), 'name', AdminColumn::class)?->editable);
+        $this->assertFalse(AttributeHelper::getPropertyAttribute(AttributeHelperFixture::class, 'name', AdminColumn::class)?->editable);
+        $this->assertFalse(AttributeHelper::getAdminColumnAttribute(AttributeHelperFixture::class, 'name')?->editable);
     }
 
     #[PHPUnit\Test]
     public function missingAttributeYieldsNull(): void
     {
-        $this->assertNull($this->helper->getAttribute(\stdClass::class, Admin::class));
+        $this->assertNull(AttributeHelper::getAttribute(\stdClass::class, Admin::class));
     }
 
     #[PHPUnit\Test]
@@ -67,7 +62,7 @@ final class AttributeHelperClassResolutionTest extends TestCase
     {
         $this->expectException(\ReflectionException::class);
 
-        $this->helper->getPropertyAttribute(AttributeHelperFixture::class, 'missing', AdminColumn::class);
+        AttributeHelper::getPropertyAttribute(AttributeHelperFixture::class, 'missing', AdminColumn::class);
     }
 }
 

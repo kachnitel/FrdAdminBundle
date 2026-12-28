@@ -40,12 +40,17 @@ final class ColumnPermissionServiceClearCacheTest extends TestCase
         $this->authChecker = $this->createMock(AuthorizationCheckerInterface::class);
     }
 
+    private function createService(): ColumnPermissionService
+    {
+        return new ColumnPermissionService($this->authChecker);
+    }
+
     // ── clearCache() ──────────────────────────────────────────────────────────
 
     #[Test]
     public function clearCacheDoesNotBreakSubsequentReads(): void
     {
-        $service = new ColumnPermissionService($this->authChecker);
+        $service = $this->createService();
 
         $map1 = $service->getColumnPermissionMap(PermCacheFixtureEntity::class);
         $this->assertArrayHasKey('salary', $map1);
@@ -60,7 +65,7 @@ final class ColumnPermissionServiceClearCacheTest extends TestCase
     #[Test]
     public function clearCacheAllowsDifferentClassToBeReadCleanly(): void
     {
-        $service = new ColumnPermissionService($this->authChecker);
+        $service = $this->createService();
 
         // Populate cache with one class
         $service->getColumnPermissionMap(PermCacheFixtureEntity::class);
@@ -74,7 +79,7 @@ final class ColumnPermissionServiceClearCacheTest extends TestCase
     #[Test]
     public function clearCacheResetsInternalMapSoVoterIsCalledAgain(): void
     {
-        $service = new ColumnPermissionService($this->authChecker);
+        $service = $this->createService();
 
         // First canPerformAction — populates cache
         $this->authChecker->expects($this->exactly(2))->method('isGranted')->with('ROLE_HR')->willReturn(true);
@@ -97,7 +102,7 @@ final class ColumnPermissionServiceClearCacheTest extends TestCase
     #[Test]
     public function emptyPermissionsArrayAppearsInMapWithEmptyValue(): void
     {
-        $service = new ColumnPermissionService($this->authChecker);
+        $service = $this->createService();
         $map     = $service->getColumnPermissionMap(PermCacheEmptyPermFixture::class);
 
         $this->assertArrayHasKey('field', $map, '#[ColumnPermission([])] property must appear in the map.');
@@ -109,7 +114,7 @@ final class ColumnPermissionServiceClearCacheTest extends TestCase
     {
         $this->authChecker->expects($this->never())->method('isGranted');
 
-        $service = new ColumnPermissionService($this->authChecker);
+        $service = $this->createService();
 
         $this->assertTrue(
             $service->canPerformAction(
@@ -124,7 +129,7 @@ final class ColumnPermissionServiceClearCacheTest extends TestCase
     #[Test]
     public function canPerformActionReturnsTrueForAllActionsWithEmptyPermissions(): void
     {
-        $service = new ColumnPermissionService($this->authChecker);
+        $service = $this->createService();
 
         foreach ([AdminEntityVoter::ADMIN_SHOW, AdminEntityVoter::ADMIN_EDIT, AdminEntityVoter::ADMIN_DELETE] as $action) {
             $this->assertTrue(
@@ -139,7 +144,7 @@ final class ColumnPermissionServiceClearCacheTest extends TestCase
     {
         // getRestrictedColumns returns all columns that HAVE the #[ColumnPermission]
         // attribute, regardless of whether the map is empty or not.
-        $service    = new ColumnPermissionService($this->authChecker);
+        $service    = $this->createService();
         $restricted = $service->getRestrictedColumns(PermCacheEmptyPermFixture::class);
 
         $this->assertContains(
@@ -156,7 +161,7 @@ final class ColumnPermissionServiceClearCacheTest extends TestCase
         // A column with ColumnPermission([]) has no restrictions → never denied.
         $this->authChecker->method('isGranted')->willReturn(false); // even if voter denies everything
 
-        $service = new ColumnPermissionService($this->authChecker);
+        $service = $this->createService();
         $denied  = $service->getDeniedColumnsForAction(PermCacheEmptyPermFixture::class, AdminEntityVoter::ADMIN_SHOW);
 
         $this->assertNotContains(

@@ -22,7 +22,6 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
 {
     public function __construct(
         private RouterInterface $router,
-        private AttributeHelper $attributeHelper,
         private ActionAccessibilityChecker $accessibilityChecker,
         private ?AuthorizationCheckerInterface $authChecker = null,
     ) {}
@@ -93,7 +92,7 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
 
     public function canPerformAction(object $entity, string $action): bool
     {
-        $shortName = (new \ReflectionClass(ObjectHelper::getRealClass($entity)))->getShortName();
+        $shortName = ObjectHelper::getClassName(ObjectHelper::getRealClass($entity));
 
         return $this->isActionAccessible($shortName, $action);
     }
@@ -132,7 +131,7 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
     private function getRoutesAttribute(object|string $object): ?AdminRoutes
     {
         /** @var AdminRoutes|null $routes */
-        $routes = $this->attributeHelper->getAttribute($object, AdminRoutes::class);
+        $routes = AttributeHelper::getAttribute($object, AdminRoutes::class);
 
         return $routes;
     }
@@ -221,6 +220,6 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
         }
 
         /** @var class-string $class */
-        return (new \ReflectionClass($class))->getShortName();
+        return ObjectHelper::getClassName($class);
     }
 }

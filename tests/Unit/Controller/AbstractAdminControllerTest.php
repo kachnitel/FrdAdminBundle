@@ -33,7 +33,7 @@ final class AbstractAdminControllerTest extends TestCase
     {
         $this->controller = new ConcreteAdminController(
             $this->createStub(EntityManagerInterface::class),
-            new PermissiveObjectAuthorizationChecker()
+            new PermissiveObjectAuthorizationChecker(),
         );
     }
 

@@ -26,7 +26,7 @@ final class CollectionScopeParameter
      */
     public static function encode(string $ownerClass, string|int $ownerId, string $property): string
     {
-        return sprintf('%s:%s:%s', (new \ReflectionClass($ownerClass))->getShortName(), $ownerId, $property);
+        return sprintf('%s:%s:%s', ObjectHelper::getClassName($ownerClass), $ownerId, $property);
     }
 
     /**

@@ -10,27 +10,46 @@ use PHPUnit\Framework\TestCase;
 
 final class AttributeHelperTest extends TestCase
 {
-    private AttributeHelper $helper;
-
-    protected function setUp(): void
-    {
-        $this->helper = new AttributeHelper();
-    }
-
     #[PHPUnit\Test]
     public function getAttributeReturnsAttributeFromClass(): void
     {
-        $result = $this->helper->getAttribute(TestEntityWithAttribute::class, TestAttribute::class);
+        $result = AttributeHelper::getAttribute(TestEntityWithAttribute::class, TestAttribute::class);
 
         $this->assertInstanceOf(TestAttribute::class, $result);
         $this->assertSame('test_value', $result->value);
     }
 
     #[PHPUnit\Test]
+    public function getAttributesReturnsAllClassAttributesInDeclarationOrder(): void
+    {
+        $result = AttributeHelper::getAttributes(TestEntityWithMultipleAttributes::class, TestAttribute::class);
+
+        $this->assertSame(['first', 'second'], array_map(
+            static fn (TestAttribute $attribute): string => $attribute->value,
+            $result,
+        ));
+    }
+
+    #[PHPUnit\Test]
+    public function getPropertyAttributesReturnsAllPropertyAttributesInDeclarationOrder(): void
+    {
+        $result = AttributeHelper::getPropertyAttributes(
+            TestEntityWithMultiplePropertyAttributes::class,
+            'name',
+            TestAttribute::class,
+        );
+
+        $this->assertSame(['first', 'second'], array_map(
+            static fn (TestAttribute $attribute): string => $attribute->value,
+            $result,
+        ));
+    }
+
+    #[PHPUnit\Test]
     public function getAttributeReturnsAttributeFromObject(): void
     {
         $entity = new TestEntityWithAttribute();
-        $result = $this->helper->getAttribute($entity, TestAttribute::class);
+        $result = AttributeHelper::getAttribute($entity, TestAttribute::class);
 
         $this->assertInstanceOf(TestAttribute::class, $result);
         $this->assertSame('test_value', $result->value);
@@ -39,7 +58,7 @@ final class AttributeHelperTest extends TestCase
     #[PHPUnit\Test]
     public function getAttributeReturnsNullWhenAttributeNotPresent(): void
     {
-        $result = $this->helper->getAttribute(TestEntityWithoutAttribute::class, TestAttribute::class);
+        $result = AttributeHelper::getAttribute(TestEntityWithoutAttribute::class, TestAttribute::class);
 
         $this->assertNotInstanceOf(\Kachnitel\AdminBundle\Tests\Unit\Service\TestAttribute::class, $result);
     }
@@ -47,7 +66,7 @@ final class AttributeHelperTest extends TestCase
     #[PHPUnit\Test]
     public function getAttributeReturnsNullForNonExistentClass(): void
     {
-        $result = $this->helper->getAttribute('NonExistent\\Class\\Name', TestAttribute::class);
+        $result = AttributeHelper::getAttribute('NonExistent\\Class\\Name', TestAttribute::class);
 
         $this->assertNotInstanceOf(\Kachnitel\AdminBundle\Tests\Unit\Service\TestAttribute::class, $result);
     }
@@ -55,7 +74,7 @@ final class AttributeHelperTest extends TestCase
     #[PHPUnit\Test]
     public function getPropertyAttributeReturnsAttributeFromProperty(): void
     {
-        $result = $this->helper->getPropertyAttribute(
+        $result = AttributeHelper::getPropertyAttribute(
             TestEntityWithPropertyAttribute::class,
             'name',
             TestAttribute::class
@@ -69,7 +88,7 @@ final class AttributeHelperTest extends TestCase
     public function getPropertyAttributeReturnsAttributeFromObjectProperty(): void
     {
         $entity = new TestEntityWithPropertyAttribute();
-        $result = $this->helper->getPropertyAttribute($entity, 'name', TestAttribute::class);
+        $result = AttributeHelper::getPropertyAttribute($entity, 'name', TestAttribute::class);
 
         $this->assertInstanceOf(TestAttribute::class, $result);
         $this->assertSame('property_value', $result->value);
@@ -78,7 +97,7 @@ final class AttributeHelperTest extends TestCase
     #[PHPUnit\Test]
     public function getPropertyAttributeReturnsNullWhenAttributeNotPresent(): void
     {
-        $result = $this->helper->getPropertyAttribute(
+        $result = AttributeHelper::getPropertyAttribute(
             TestEntityWithPropertyAttribute::class,
             'description',
             TestAttribute::class
@@ -90,7 +109,7 @@ final class AttributeHelperTest extends TestCase
     #[PHPUnit\Test]
     public function getPropertyAttributeReturnsNullForNonExistentClass(): void
     {
-        $result = $this->helper->getPropertyAttribute(
+        $result = AttributeHelper::getPropertyAttribute(
             'NonExistent\\Class\\Name',
             'property',
             TestAttribute::class
@@ -100,7 +119,7 @@ final class AttributeHelperTest extends TestCase
     }
 }
 
-#[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_PROPERTY)]
+#[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_PROPERTY | \Attribute::IS_REPEATABLE)]
 class TestAttribute
 {
     public function __construct(public string $value = '') {}
@@ -117,4 +136,15 @@ class TestEntityWithPropertyAttribute
     public string $name = '';
 
     public string $description = '';
+}
+
+#[TestAttribute(value: 'first')]
+#[TestAttribute(value: 'second')]
+class TestEntityWithMultipleAttributes {}
+
+class TestEntityWithMultiplePropertyAttributes
+{
+    #[TestAttribute(value: 'first')]
+    #[TestAttribute(value: 'second')]
+    public string $name = '';
 }

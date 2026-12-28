@@ -13,7 +13,6 @@ use Kachnitel\AdminBundle\RowAction\RowActionExpressionLanguage;
 use Kachnitel\AdminBundle\RowAction\RowActionConditionInterface;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
-use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Tests\Fixtures\ColumnPermissionFormEntity;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityInfoRuntime;
@@ -42,9 +41,6 @@ use Symfony\Component\Security\Core\Authorization\ExpressionLanguage;
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class AdminEditabilityResolverTest extends TestCase
 {
-    /** @var AttributeHelper&MockObject */
-    private AttributeHelper $attributeHelper;
-
     /** @var AuthorizationCheckerInterface&MockObject */
     private AuthorizationCheckerInterface $authChecker;
 
@@ -67,7 +63,6 @@ final class AdminEditabilityResolverTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->attributeHelper  = $this->createMock(AttributeHelper::class);
         $this->authChecker      = $this->createMock(AuthorizationCheckerInterface::class);
         $this->propertyAccessor = $this->createMock(PropertyAccessorInterface::class);
         $this->conditionEvaluator = $this->createMock(AdminColumnEditabilityConditionEvaluator::class);
@@ -92,7 +87,6 @@ final class AdminEditabilityResolverTest extends TestCase
     private function buildResolver(): AdminEditabilityResolver
     {
         return new AdminEditabilityResolver(
-            $this->attributeHelper,
             new AdminColumnEditableEvaluator(
                 new RowActionExpressionLanguage(new ExpressionLanguage()),
                 $this->conditionEvaluator,
@@ -106,19 +100,9 @@ final class AdminEditabilityResolverTest extends TestCase
         );
     }
 
-    private function stubEntityAdmin(?Admin $admin): void
-    {
-        $this->attributeHelper
-            ->method('getAttribute')
-            ->willReturn($admin);
-    }
+    private function stubEntityAdmin(?Admin $admin): void {}
 
-    private function stubColumnAttr(?AdminColumn $attr): void
-    {
-        $this->attributeHelper
-            ->method('getPropertyAttribute')
-            ->willReturn($attr);
-    }
+    private function stubColumnAttr(?AdminColumn $attr): void {}
 
     private function stubVoterGranted(bool $granted = true): void
     {

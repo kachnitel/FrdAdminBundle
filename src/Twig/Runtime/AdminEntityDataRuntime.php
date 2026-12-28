@@ -24,7 +24,6 @@ class AdminEntityDataRuntime implements RuntimeExtensionInterface
         private EntityManagerInterface $em,
         private DoctrineItemValueResolver $resolver,
         private ColumnPermissionService $columnPermissions,
-        private AttributeHelper $attributeHelper,
         private ?NormalizerInterface $normalizer = null
     ) {}
 
@@ -105,7 +104,7 @@ class AdminEntityDataRuntime implements RuntimeExtensionInterface
      */
     private function hiddenColumns(string $class): array
     {
-        $admin = $this->attributeHelper->getAttribute($class, Admin::class);
+        $admin = AttributeHelper::getAdminAttribute($class);
         $denied = $this->columnPermissions->getDeniedColumnsForAction($class, AdminEntityVoter::ADMIN_SHOW);
 
         return array_values([...$denied, ...$admin?->getExcludeColumns() ?? []]);

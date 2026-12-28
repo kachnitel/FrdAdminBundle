@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\MappingException;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -72,7 +73,7 @@ class CollectionScopeResolver
 
         $owner = $this->em->find($ownerClass, $idParameter);
         if ($owner === null) {
-            $shortName = (new \ReflectionClass($ownerClass))->getShortName();
+            $shortName = ObjectHelper::getClassName($ownerClass);
             throw new NotFoundHttpException(sprintf('%s #%s not found.', $shortName, (string) $ownerId));
         }
         $this->objectAuthChecker->denyAccessUnlessGranted(AdminEntityVoter::ADMIN_SHOW, $owner);
@@ -91,7 +92,7 @@ class CollectionScopeResolver
             throw new NotFoundHttpException('Scope owner is not managed by the admin.');
         }
 
-        $shortName = (new \ReflectionClass($ownerClass))->getShortName();
+        $shortName = ObjectHelper::getClassName($ownerClass);
         if (!$this->authChecker->isGranted(AdminEntityVoter::ADMIN_SHOW, $shortName)
             || !$this->columnPermissions->canPerformAction($ownerClass, $property, AdminEntityVoter::ADMIN_SHOW)
         ) {

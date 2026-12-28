@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\DataSource;
 
 use Kachnitel\AdminBundle\Attribute\AdminCustomColumn;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Utils\Text;
 use Kachnitel\DataSourceContracts\ColumnMetadata;
 
@@ -23,18 +24,8 @@ class DoctrineCustomColumnProvider
      */
     public function getCustomColumns(string $entityClass): array
     {
-        $reflection = new \ReflectionClass($entityClass);
-        $attributes = $reflection->getAttributes(AdminCustomColumn::class);
-
-        if ($attributes === []) {
-            return [];
-        }
-
         $columns = [];
-        foreach ($attributes as $attribute) {
-            /** @var AdminCustomColumn $customColumn */
-            $customColumn = $attribute->newInstance();
-
+        foreach (AttributeHelper::getAttributes($entityClass, AdminCustomColumn::class) as $customColumn) {
             $columns[$customColumn->name] = new ColumnMetadata(
                 name: $customColumn->name,
                 label: $customColumn->label ?? Text::humanize(str_replace('.', '_', $customColumn->name)),
@@ -56,8 +47,7 @@ class DoctrineCustomColumnProvider
     public function getSortFields(string $entityClass): array
     {
         $sortFields = [];
-        foreach ((new \ReflectionClass($entityClass))->getAttributes(AdminCustomColumn::class) as $attribute) {
-            $column = $attribute->newInstance();
+        foreach (AttributeHelper::getAttributes($entityClass, AdminCustomColumn::class) as $column) {
             if ($column->sortField !== null) {
                 $sortFields[$column->name] = $column->sortField;
             }

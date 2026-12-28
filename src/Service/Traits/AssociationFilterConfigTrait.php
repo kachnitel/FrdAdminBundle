@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
-use ReflectionClass;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 
 /**
  * Handles filter configuration for associations (relations and collections).
@@ -72,7 +72,7 @@ trait AssociationFilterConfigTrait
 
         return [
             'class' => $targetClass,
-            'entityName' => (new ReflectionClass($targetClass))->getShortName(),
+            'entityName' => ObjectHelper::getClassName($targetClass),
             'metadata' => $this->getEntityManager()->getClassMetadata($targetClass),
         ];
     }

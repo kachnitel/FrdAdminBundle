@@ -77,16 +77,7 @@ abstract class AbstractAttributeActionProvider
             return $this->attributeCache[$entityClass];
         }
 
-        try {
-            $attributes = (new \ReflectionClass($entityClass))->getAttributes(AdminAction::class);
-        } catch (\ReflectionException) {
-            $attributes = [];
-        }
-
-        $adminActions = array_map(
-            static fn (\ReflectionAttribute $attribute): AdminAction => $attribute->newInstance(),
-            $attributes,
-        );
+        $adminActions = AttributeHelper::getAttributes($entityClass, AdminAction::class);
 
         return $this->attributeCache[$entityClass] = array_values(array_filter($adminActions, $this->accepts(...)));
     }

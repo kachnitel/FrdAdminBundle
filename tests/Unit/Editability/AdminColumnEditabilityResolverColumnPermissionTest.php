@@ -53,7 +53,6 @@ final class AdminColumnEditabilityResolverColumnPermissionTest extends TestCase
         );
 
         return new AdminColumnEditabilityResolver(
-            new AttributeHelper(),
             new AdminColumnEditableEvaluator($expression, new AdminColumnEditabilityConditionEvaluator(), $auth),
             new ColumnPermissionService($auth),
         );

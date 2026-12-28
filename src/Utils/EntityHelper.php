@@ -44,7 +44,7 @@ class EntityHelper
             ?? self::fromLabelProperties($entity)
             ?? self::fromToString($entity)
             ?? self::fromId($entity)
-            ?? (new \ReflectionClass($entity))->getShortName();
+            ?? ObjectHelper::getClassName($entity);
     }
 
     private static function fromCustomGetter(object $entity, ?string $customGetter): ?string

@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Twig\Runtime;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\AdminCustomColumn;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPathResolver;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -56,8 +57,7 @@ class AdminColumnPathRuntime implements RuntimeExtensionInterface
 
         $templates = $this->entityInfo->getColumnTemplates(null, $path->leafClass, $path->leaf, $type);
 
-        foreach ((new \ReflectionClass($path->leafClass))->getAttributes(AdminCustomColumn::class) as $attribute) {
-            $custom = $attribute->newInstance();
+        foreach (AttributeHelper::getAttributes($path->leafClass, AdminCustomColumn::class) as $custom) {
             if ($custom->name === $path->leaf) {
                 array_unshift($templates, $custom->template);
             }

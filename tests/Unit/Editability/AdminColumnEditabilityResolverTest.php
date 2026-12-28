@@ -63,7 +63,6 @@ final class AdminColumnEditabilityResolverTest extends TestCase
         $columnPermissions->method('canPerformAction')->willReturn(true);
 
         $this->resolver = new AdminColumnEditabilityResolver(
-            new AttributeHelper(),
             new AdminColumnEditableEvaluator(
                 $this->expressionLanguage,
                 $this->conditionEvaluator,

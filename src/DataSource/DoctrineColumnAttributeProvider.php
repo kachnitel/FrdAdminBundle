@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\DataSource;
 
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Attribute\AdminColumnGroup;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
 use Kachnitel\AdminBundle\Utils\Text;
 use Kachnitel\DataSourceContracts\ColumnGroup;
@@ -37,15 +38,10 @@ class DoctrineColumnAttributeProvider
         $result = [];
 
         foreach (PropertyReflection::all($reflection) as $property) {
-            $attributes = $property->getAttributes(AdminColumn::class);
-
-            if ($attributes === []) {
-                continue;
+            $attribute = AttributeHelper::getAdminColumnAttribute($entityClass, $property->getName());
+            if ($attribute !== null) {
+                $result[$property->getName()] = $attribute;
             }
-
-            /** @var AdminColumn $attr */
-            $attr = $attributes[0]->newInstance();
-            $result[$property->getName()] = $attr;
         }
 
         return $result;
@@ -61,13 +57,8 @@ class DoctrineColumnAttributeProvider
      */
     public function getGroupAttributes(string $entityClass): array
     {
-        $reflection = new \ReflectionClass($entityClass);
-        $attributes = $reflection->getAttributes(AdminColumnGroup::class);
-
         $result = [];
-        foreach ($attributes as $attribute) {
-            /** @var AdminColumnGroup $groupAttr */
-            $groupAttr = $attribute->newInstance();
+        foreach (AttributeHelper::getAttributes($entityClass, AdminColumnGroup::class) as $groupAttr) {
             $result[$groupAttr->id] = $groupAttr;
         }
 

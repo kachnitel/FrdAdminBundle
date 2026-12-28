@@ -139,7 +139,7 @@ class ObjectAuthorizationChecker
         throw new AccessDeniedException(sprintf(
             'Access denied: %s on this %s instance.',
             $attribute,
-            (new \ReflectionClass(ObjectHelper::getRealClass($entity)))->getShortName(),
+            ObjectHelper::getClassName(ObjectHelper::getRealClass($entity)),
         ));
     }
 }

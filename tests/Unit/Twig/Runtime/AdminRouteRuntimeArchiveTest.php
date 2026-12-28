@@ -6,7 +6,6 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 
 use Kachnitel\AdminBundle\Attribute\AdminRoutes;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
-use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Twig\Runtime\ActionAccessibilityChecker;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminRouteRuntime;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -38,16 +37,12 @@ final class AdminRouteRuntimeArchiveTest extends TestCase
     /** @var RouterInterface&MockObject */
     private RouterInterface $router;
 
-    /** @var AttributeHelper&MockObject */
-    private AttributeHelper $attributeHelper;
-
     /** @var AuthorizationCheckerInterface&MockObject */
     private AuthorizationCheckerInterface $authChecker;
 
     protected function setUp(): void
     {
         $this->router          = $this->createMock(RouterInterface::class);
-        $this->attributeHelper = $this->createMock(AttributeHelper::class);
         $this->authChecker     = $this->createMock(AuthorizationCheckerInterface::class);
     }
 
@@ -68,7 +63,6 @@ final class AdminRouteRuntimeArchiveTest extends TestCase
 
         return new AdminRouteRuntime(
             $this->router,
-            $this->attributeHelper,
             $checker,
             $auth,
         );
@@ -112,7 +106,6 @@ final class AdminRouteRuntimeArchiveTest extends TestCase
     {
         $routes = new AdminRoutes(['archive' => 'app_product_archive']);
 
-        $this->attributeHelper->method('getAttribute')->willReturn($routes);
 
         $this->assertSame('app_product_archive', $this->makeRuntime()->getRoute('Product', 'archive'));
     }

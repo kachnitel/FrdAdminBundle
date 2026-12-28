@@ -70,7 +70,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 final class AdminEditabilityResolver implements EditabilityResolverInterface
 {
     public function __construct(
-        private readonly AttributeHelper $attributeHelper,
         private readonly AdminColumnEditableEvaluator $editableEvaluator,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly PropertyAccessorInterface $propertyAccessor,
@@ -82,11 +81,7 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
     public function canEdit(object $entity, string $property): bool
     {
         /** @var AdminColumn|null $attr */
-        $attr = $this->attributeHelper->getPropertyAttribute(
-            $entity::class,
-            $property,
-            AdminColumn::class,
-        );
+        $attr = AttributeHelper::getAdminColumnAttribute($entity, $property);
 
         if (!$this->isEligibleByAttribute($entity, $attr)) {
             return false;
@@ -98,7 +93,7 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
         }
 
         // 6. Voter check — AdminEntityVoter must grant ADMIN_EDIT for this entity type
-        $shortClass = (new \ReflectionClass($entity))->getShortName();
+        $shortClass = ObjectHelper::getClassName($entity);
         if (!$this->authorizationChecker->isGranted('ADMIN_EDIT', $shortClass)) {
             return false;
         }
@@ -145,7 +140,7 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
 
         // 4. null or no attribute — check entity-level enableInlineEdit
         /** @var Admin|null $adminAttr */
-        $adminAttr = $this->attributeHelper->getAttribute($entity::class, Admin::class);
+        $adminAttr = AttributeHelper::getAdminAttribute($entity);
 
         return $adminAttr !== null && $adminAttr->isEnableInlineEdit();
     }

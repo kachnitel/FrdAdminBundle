@@ -6,7 +6,6 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 
 use Kachnitel\AdminBundle\Attribute\AdminRoutes;
 use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
-use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
 use Kachnitel\AdminBundle\Twig\Runtime\ActionAccessibilityChecker;
@@ -26,9 +25,6 @@ final class AdminRouteRuntimeTest extends TestCase
     /** @var RouterInterface&MockObject */
     private RouterInterface $router;
 
-    /** @var AttributeHelper&MockObject */
-    private AttributeHelper $attributeHelper;
-
     /** @var AuthorizationCheckerInterface&MockObject */
     private AuthorizationCheckerInterface $authChecker;
 
@@ -37,7 +33,6 @@ final class AdminRouteRuntimeTest extends TestCase
     protected function setUp(): void
     {
         $this->router          = $this->createMock(RouterInterface::class);
-        $this->attributeHelper = $this->createMock(AttributeHelper::class);
         $this->authChecker     = $this->createMock(AuthorizationCheckerInterface::class);
 
         $this->runtime = $this->makeRuntime();
@@ -69,7 +64,6 @@ final class AdminRouteRuntimeTest extends TestCase
 
         return new AdminRouteRuntime(
             $this->router,
-            $this->attributeHelper,
             $checker,
             $auth,
         );
@@ -82,7 +76,6 @@ final class AdminRouteRuntimeTest extends TestCase
             'edit'  => 'app_product_edit',
         ]);
 
-        $this->attributeHelper->method('getAttribute')->willReturn($routes);
 
         $this->assertTrue($this->runtime->hasRoute('TestEntity', 'index'));
         $this->assertTrue($this->runtime->hasRoute('TestEntity', 'edit'));
@@ -90,14 +83,12 @@ final class AdminRouteRuntimeTest extends TestCase
 
     public function testHasRouteReturnsFalseWhenRouteDoesNotExist(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['index' => 'app_product_index']));
 
         $this->assertFalse($this->runtime->hasRoute('TestEntity', 'custom_action'));
     }
 
     public function testHasRouteReturnsFalseWhenNoRoutesAttribute(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
 
         $this->assertFalse($this->runtime->hasRoute('TestEntity', 'custom_action'));
     }
@@ -109,7 +100,6 @@ final class AdminRouteRuntimeTest extends TestCase
             'edit'  => 'app_product_edit',
         ]);
 
-        $this->attributeHelper->method('getAttribute')->willReturn($routes);
 
         $this->assertSame('app_product_index', $this->runtime->getRoute('TestEntity', 'index'));
         $this->assertSame('app_product_edit', $this->runtime->getRoute('TestEntity', 'edit'));
@@ -117,14 +107,12 @@ final class AdminRouteRuntimeTest extends TestCase
 
     public function testGetRouteReturnsNullWhenRouteDoesNotExist(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['index' => 'app_product_index']));
 
         $this->assertNull($this->runtime->getRoute('TestEntity', 'delete'));
     }
 
     public function testGetPathGeneratesPathForRoute(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['index' => 'app_product_index']));
 
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/products');
@@ -146,7 +134,6 @@ final class AdminRouteRuntimeTest extends TestCase
             public function getId(): int { return 42; }
         };
 
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['edit' => 'app_product_edit']));
 
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/products/{id}/edit');
@@ -164,7 +151,6 @@ final class AdminRouteRuntimeTest extends TestCase
 
     public function testGetPathAutoFillsClassParameter(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['new' => 'app_product_new']));
 
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/admin/{class}/new');
@@ -182,7 +168,6 @@ final class AdminRouteRuntimeTest extends TestCase
 
     public function testGetPathThrowsExceptionWhenRouteNotFound(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Route "custom_action" not found');
@@ -230,7 +215,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function isActionAccessibleChecksRouteExistence(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
 
         $this->assertFalse($this->runtime->isActionAccessible('Product', 'unknown_action'));
     }
@@ -244,7 +228,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getPathWithEntitySlugParameter(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['show' => 'app_admin_entity_show']));
 
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/admin/{entitySlug}/{id}');
@@ -265,7 +248,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function hasRouteReturnsTrueForGenericAdminRoutes(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
 
         $this->assertTrue($this->runtime->hasRoute('TestEntity', 'index'));
         $this->assertTrue($this->runtime->hasRoute('TestEntity', 'show'));
@@ -277,7 +259,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getRouteReturnsFallbackGenericAdminRoute(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
 
         $this->assertSame('app_admin_entity_index', $this->runtime->getRoute('TestEntity', 'index'));
         $this->assertSame('app_admin_entity_show', $this->runtime->getRoute('TestEntity', 'show'));
@@ -291,7 +272,6 @@ final class AdminRouteRuntimeTest extends TestCase
             public function getId(): int { return 5; }
         };
 
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['edit' => 'app_entity_edit']));
 
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/admin/{class}/{id}/edit');
@@ -313,7 +293,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getPathPreservesExistingParameters(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['custom' => 'app_custom_action']));
 
         $route = $this->createMock(Route::class);
         $route->method('getPath')->willReturn('/admin/{custom}');
@@ -336,7 +315,6 @@ final class AdminRouteRuntimeTest extends TestCase
             public function getId(): int { return 1; }
         };
 
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(true);
 
         $this->assertTrue($this->runtime->canPerformAction($entity, 'index'));
@@ -345,7 +323,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function isActionAccessibleReturnsFalseWhenAuthDenied(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(false);
 
         $this->assertFalse($this->runtime->isActionAccessible('Product', 'show'));
@@ -354,7 +331,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function isActionAccessibleReturnsTrueForIndexWithPermission(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(true);
 
         $this->assertTrue($this->runtime->isActionAccessible('Product', 'index'));
@@ -363,7 +339,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function isActionAccessibleReturnsTrueForShowWithPermission(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(true);
 
         $this->assertTrue($this->runtime->isActionAccessible('Product', 'show'));
@@ -372,7 +347,6 @@ final class AdminRouteRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function isActionAccessibleReturnsTrueForDeleteWithPermission(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(true);
 
         $this->assertTrue($this->runtime->isActionAccessible('Product', 'delete'));
@@ -387,7 +361,6 @@ final class AdminRouteRuntimeTest extends TestCase
         $entityDiscovery = $this->createMock(EntityDiscoveryService::class);
         $runtime         = $this->makeRuntime(formRegistry: $formRegistry, entityDiscovery: $entityDiscovery);
 
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(true);
         $entityDiscovery->method('resolveEntityClass')->willReturn(TestEntity::class);
         $entityDiscovery->method('getAdminAttribute')->willReturn(null);
@@ -405,7 +378,6 @@ final class AdminRouteRuntimeTest extends TestCase
         $entityDiscovery = $this->createMock(EntityDiscoveryService::class);
         $runtime         = $this->makeRuntime(formRegistry: $formRegistry, entityDiscovery: $entityDiscovery);
 
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(true);
         $entityDiscovery->method('resolveEntityClass')->willReturn(TestEntity::class);
         $entityDiscovery->method('getAdminAttribute')->willReturn(null);
@@ -423,7 +395,6 @@ final class AdminRouteRuntimeTest extends TestCase
         $entityDiscovery = $this->createMock(EntityDiscoveryService::class);
         $runtime         = $this->makeRuntime(formRegistry: $formRegistry, entityDiscovery: $entityDiscovery);
 
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(true);
         $entityDiscovery->method('resolveEntityClass')->willReturn(TestEntity::class);
         $entityDiscovery->method('getAdminAttribute')->willReturn(null);
@@ -441,7 +412,6 @@ final class AdminRouteRuntimeTest extends TestCase
         $entityDiscovery = $this->createMock(EntityDiscoveryService::class);
         $runtime         = $this->makeRuntime(formRegistry: $formRegistry, entityDiscovery: $entityDiscovery);
 
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $this->authChecker->method('isGranted')->willReturn(true);
         $entityDiscovery->method('resolveEntityClass')->willReturn(TestEntity::class);
         $entityDiscovery->method('getAdminAttribute')->willReturn(null);
@@ -455,7 +425,6 @@ final class AdminRouteRuntimeTest extends TestCase
     {
         $runtime = $this->makeRuntime(authChecker: null);
 
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
 
         $this->assertTrue($runtime->isActionAccessible('Product', 'index'));
     }
@@ -466,7 +435,6 @@ final class AdminRouteRuntimeTest extends TestCase
         // No formRegistry or entityDiscovery — should assume form exists
         $runtime = $this->makeRuntime(authChecker: null, formRegistry: null, entityDiscovery: null);
 
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
 
         $this->assertTrue($runtime->isActionAccessible('Product', 'new'));
     }
@@ -480,7 +448,6 @@ final class AdminRouteRuntimeTest extends TestCase
         $entityDiscovery = $this->createMock(EntityDiscoveryService::class);
         $runtime         = $this->makeRuntime(authChecker: null, formRegistry: $formRegistry, entityDiscovery: $entityDiscovery);
 
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
         $entityDiscovery->method('resolveEntityClass')->willThrowException(new \Exception('Entity not found'));
         $formRegistry->method('hasType')->willReturn(true);
 
@@ -522,7 +489,6 @@ final class AdminRouteRuntimeTest extends TestCase
     /** Resolve $route through an #[AdminRoutes] entry for the given class. */
     private function generate(string $class, string $route): string
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(new AdminRoutes(['custom' => $route]));
 
         return $this->runtime->getPath($class, 'custom');
     }

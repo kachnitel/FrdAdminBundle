@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\RowAction;
 
-use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
@@ -27,10 +26,6 @@ use Kachnitel\AdminBundle\ValueObject\RowAction;
  */
 class InlineEditRowActionProvider implements RowActionProviderInterface
 {
-    public function __construct(
-        private readonly AttributeHelper $attributeHelper,
-    ) {}
-
     /**
      * @param class-string $entityClass
      */
@@ -40,8 +35,7 @@ class InlineEditRowActionProvider implements RowActionProviderInterface
             return false;
         }
 
-        /** @var Admin|null $admin */
-        $admin = $this->attributeHelper->getAttribute($entityClass, Admin::class);
+        $admin = AttributeHelper::getAdminAttribute($entityClass);
 
         return $admin !== null && $admin->isEnableInlineEdit();
     }

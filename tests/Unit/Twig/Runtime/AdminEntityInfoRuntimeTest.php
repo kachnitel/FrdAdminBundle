@@ -7,7 +7,6 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
-use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityInfoRuntime;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
@@ -27,24 +26,18 @@ final class AdminEntityInfoRuntimeTest extends TestCase
     /** @var ClassMetadata<object>&MockObject */
     private ClassMetadata $metadata;
 
-    /** @var AttributeHelper&MockObject */
-    private AttributeHelper $attributeHelper;
-
     private AdminEntityInfoRuntime $runtime;
 
     protected function setUp(): void
     {
         $em = $this->createMock(EntityManagerInterface::class);
         $this->metadata = $this->createMock(ClassMetadata::class);
-        $this->attributeHelper = $this->createMock(AttributeHelper::class);
 
         $em->method('getClassMetadata')->willReturn($this->metadata);
 
-        $this->runtime = new AdminEntityInfoRuntime(
-            attributeHelper: $this->attributeHelper,
-            em: $em,
-        );
+        $this->runtime = new AdminEntityInfoRuntime($em);
     }
+
 
     // ── getColumnTemplates ────────────────────────────────────────────────────
 
@@ -308,26 +301,16 @@ final class AdminEntityInfoRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getColumnAttributeReturnsAttributeWhenPresent(): void
     {
-        $entity = new \stdClass();
-        $attr = new AdminColumn(editable: true);
+        $result = $this->runtime->getColumnAttribute(new AdminColumnInfoFixture(), 'title');
 
-        $this->attributeHelper->expects($this->once())->method('getPropertyAttribute')
-            ->with($entity, 'title', AdminColumn::class)
-            ->willReturn($attr);
-
-        $result = $this->runtime->getColumnAttribute($entity, 'title');
-
-        $this->assertSame($attr, $result);
+        $this->assertInstanceOf(AdminColumn::class, $result);
+        $this->assertTrue($result->editable);
     }
 
     #[PHPUnit\Test]
     public function getColumnAttributeReturnsNullWhenAttributeAbsent(): void
     {
-        $entity = new \stdClass();
-
-        $this->attributeHelper->method('getPropertyAttribute')->willReturn(null);
-
-        $result = $this->runtime->getColumnAttribute($entity, 'name');
+        $result = $this->runtime->getColumnAttribute(new AdminColumnInfoFixture(), 'name');
 
         $this->assertNotInstanceOf(\Kachnitel\AdminBundle\Attribute\AdminColumn::class, $result);
     }
@@ -335,12 +318,7 @@ final class AdminEntityInfoRuntimeTest extends TestCase
     #[PHPUnit\Test]
     public function getColumnAttributeReturnsNullOnReflectionException(): void
     {
-        $entity = new \stdClass();
-
-        $this->attributeHelper->method('getPropertyAttribute')
-            ->willThrowException(new \ReflectionException('Property not found'));
-
-        $result = $this->runtime->getColumnAttribute($entity, 'nonExistent');
+        $result = $this->runtime->getColumnAttribute(new AdminColumnInfoFixture(), 'nonExistent');
 
         $this->assertNotInstanceOf(\Kachnitel\AdminBundle\Attribute\AdminColumn::class, $result);
     }
@@ -374,4 +352,12 @@ final class AdminEntityInfoRuntimeTest extends TestCase
 
         $this->assertNull($this->runtime->getFieldComponentName(new \stdClass(), 'status'));
     }
+}
+
+final class AdminColumnInfoFixture
+{
+    #[AdminColumn(editable: true)]
+    public string $title = '';
+
+    public string $name = '';
 }

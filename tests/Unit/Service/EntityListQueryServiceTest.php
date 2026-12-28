@@ -45,6 +45,7 @@ final class EntityListQueryServiceTest extends TestCase
 
     protected function setUp(): void
     {
+        
         $this->em = $this->createMock(EntityManagerInterface::class);
         $this->qb = $this->createMock(QueryBuilder::class);
         $expr = new Expr();

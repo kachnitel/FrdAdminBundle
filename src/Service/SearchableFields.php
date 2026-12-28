@@ -7,7 +7,6 @@ namespace Kachnitel\AdminBundle\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\Traits\AssociationFilterConfigTrait;
-use Kachnitel\AdminBundle\Utils\PropertyReflection;
 
 /**
  * What global search covers: only what the list shows and the user may see.
@@ -125,8 +124,6 @@ class SearchableFields
      */
     private function columnFilterAttribute(string $class, string $property): ?ColumnFilter
     {
-        $reflection = PropertyReflection::get(new \ReflectionClass($class), $property);
-
-        return ($reflection->getAttributes(ColumnFilter::class)[0] ?? null)?->newInstance();
+        return AttributeHelper::getColumnFilterAttribute($class, $property);
     }
 }

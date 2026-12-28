@@ -26,7 +26,7 @@ class FilterMetadataProvider
     use AssociationFilterConfigTrait;
 
     public function __construct(
-        private EntityManagerInterface $em
+        private EntityManagerInterface $em,
     ) {}
 
     protected function getEntityManager(): EntityManagerInterface
@@ -55,7 +55,7 @@ class FilterMetadataProvider
 
             // Collection associations require explicit ColumnFilter attribute
             if ($metadata->isCollectionValuedAssociation($associationName)) {
-                if (empty($property->getAttributes(ColumnFilter::class))) {
+                if (!AttributeHelper::hasColumnFilterAttribute($entityClass, $associationName)) {
                     continue;
                 }
             }
@@ -97,7 +97,7 @@ class FilterMetadataProvider
 
         // Collection associations are opt-in only — require explicit #[ColumnFilter]
         if ($metadata->isCollectionValuedAssociation($property)) {
-            if (empty($propertyReflection->getAttributes(ColumnFilter::class))) {
+            if (!AttributeHelper::hasColumnFilterAttribute($entityClass, $property)) {
                 return null;
             }
         }
@@ -161,9 +161,10 @@ class FilterMetadataProvider
      */
     private function getColumnFilterAttribute(ReflectionProperty $property): ?ColumnFilter
     {
-        $attributes = $property->getAttributes(ColumnFilter::class);
-
-        return !empty($attributes) ? $attributes[0]->newInstance() : null;
+        return AttributeHelper::getColumnFilterAttribute(
+            $property->getDeclaringClass()->getName(),
+            $property->getName(),
+        );
     }
 
     /**

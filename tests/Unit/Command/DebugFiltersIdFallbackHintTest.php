@@ -40,7 +40,10 @@ final class DebugFiltersIdFallbackHintTest extends TestCase
     private function executeCommand(bool $verbose): string
     {
         $em = EntityManagerFactory::create();
-        $tester = new CommandTester(new DebugFiltersCommand($em, new FilterMetadataProvider($em)));
+        $tester = new CommandTester(new DebugFiltersCommand(
+            $em,
+            new FilterMetadataProvider($em),
+        ));
         $tester->execute(
             ['entityClass' => CastTextChild::class],
             $verbose ? ['verbosity' => \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_VERBOSE] : [],

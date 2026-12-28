@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service;
 
-use Kachnitel\AdminBundle\Attribute\ColumnPermission;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
@@ -81,14 +80,10 @@ class ColumnPermissionService
         $reflection = new ReflectionClass($entityClass);
 
         foreach (PropertyReflection::all($reflection) as $property) {
-            $attributes = $property->getAttributes(ColumnPermission::class);
-
-            if (empty($attributes)) {
-                continue;
+            $permission = AttributeHelper::getColumnPermissionAttribute($entityClass, $property->getName());
+            if ($permission !== null) {
+                $map[$property->getName()] = $permission->getPermissions();
             }
-
-            $permission = $attributes[0]->newInstance();
-            $map[$property->getName()] = $permission->getPermissions();
         }
 
         $this->permissionMapCache[$entityClass] = $map;

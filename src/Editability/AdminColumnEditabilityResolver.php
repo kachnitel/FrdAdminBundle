@@ -83,7 +83,6 @@ use PHPMD\Rule\UnusedFormalParameter;
 final class AdminColumnEditabilityResolver implements FieldEditabilityResolverInterface
 {
     public function __construct(
-        private readonly AttributeHelper $attributeHelper,
         private readonly AdminColumnEditableEvaluator $editableEvaluator,
         private readonly ColumnPermissionService $columnPermissions,
     ) {}
@@ -172,7 +171,7 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
      */
     private function isExcluded(string $entityClass, string $property): bool
     {
-        $admin = $this->attributeHelper->getAttribute($entityClass, Admin::class);
+        $admin = AttributeHelper::getAdminAttribute($entityClass);
 
         return in_array($property, $admin?->getExcludeColumns() ?? [], true);
     }
@@ -185,7 +184,7 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
     {
         try {
             /** @var AdminColumn|null $attr */
-            $attr = $this->attributeHelper->getPropertyAttribute($entityClass, $property, AdminColumn::class);
+            $attr = AttributeHelper::getAdminColumnAttribute($entityClass, $property);
 
             return $attr;
         } catch (\Throwable) {

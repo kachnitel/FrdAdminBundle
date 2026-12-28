@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Controller;
 
 use Kachnitel\AdminBundle\Controller\Trait\DeleteEntityTrait;
-use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
 use Kachnitel\AdminBundle\Utils\Text;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use PHPMD\Attribute\SuppressWarnings;
-use PHPMD\Rule\Design\CouplingBetweenObjects;
 use PHPMD\Rule\UnusedFormalParameter;
 
 /**
@@ -27,7 +27,6 @@ use PHPMD\Rule\UnusedFormalParameter;
  * - getFormNamespace(): string (optional, defaults to 'App\Form\')
  * - getFormSuffix(): string (optional, defaults to 'FormType')
  */
-#[SuppressWarnings(CouplingBetweenObjects::class)]
 abstract class AbstractAdminController extends AbstractController
 {
     use DeleteEntityTrait;
@@ -157,15 +156,15 @@ abstract class AbstractAdminController extends AbstractController
 
     /**
      * Get repository for entity class.
-     * @return \Doctrine\ORM\EntityRepository<object>
+     * @return EntityRepository<object>
      */
-    protected function getRepository(string $class): \Doctrine\ORM\EntityRepository
+    protected function getRepository(string $class): EntityRepository
     {
         $className = $this->getEntityNamespace() . $class;
         if (!class_exists($className)) {
             throw new \InvalidArgumentException(sprintf('Class "%s" does not exist.', $className));
         }
-        /** @var \Doctrine\ORM\EntityRepository<object> $repository */
+        /** @var EntityRepository<object> $repository */
         $repository = $this->em->getRepository($className);
         return $repository;
     }
@@ -243,12 +242,7 @@ abstract class AbstractAdminController extends AbstractController
     {
         /** @var class-string $entityClass */
         $entityClass = $this->getEntityNamespace() . $class;
-        $attributes = (new \ReflectionClass($entityClass))->getAttributes(Admin::class);
-        if ($attributes === []) {
-            return $class;
-        }
-
-        $label = $attributes[0]->newInstance()->getLabel();
+        $label = AttributeHelper::getAdminAttribute($entityClass)?->getLabel();
 
         return $label !== null && $label !== '' ? $label : $class;
     }

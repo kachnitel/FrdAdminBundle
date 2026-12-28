@@ -8,8 +8,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
 use ReflectionClass;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -72,14 +74,12 @@ class DebugFiltersCommand extends Command
         $entities = [];
         foreach ($allMetadata as $metadata) {
             $className = $metadata->getName();
-            $reflection = new ReflectionClass($className);
-
-            $isAdmin = !empty($reflection->getAttributes(Admin::class));
+            $isAdmin = AttributeHelper::hasAttribute($className, Admin::class);
 
             if ($showAll || $isAdmin) {
                 $entities[] = [
                     'class' => $className,
-                    'shortName' => $reflection->getShortName(),
+                    'shortName' => ObjectHelper::getClassName($className),
                     'isAdmin' => $isAdmin,
                 ];
             }
@@ -335,14 +335,12 @@ class DebugFiltersCommand extends Command
             return [false, null];
         }
 
-        $attributes = $property->getAttributes(ColumnFilter::class);
-
-        if (empty($attributes)) {
+        $attribute = AttributeHelper::getColumnFilterAttribute($entityClass, $column);
+        if ($attribute === null) {
             return [false, null];
         }
 
-        $instance = $attributes[0]->newInstance();
-        return [true, $instance->type];
+        return [true, $attribute->type];
     }
 
     /**
@@ -408,9 +406,9 @@ class DebugFiltersCommand extends Command
             return true;
         }
 
-        $attributes = $property->getAttributes(ColumnFilter::class);
+        $attribute = AttributeHelper::getColumnFilterAttribute($metadata->getName(), $column);
 
-        return $attributes === [] || $attributes[0]->newInstance()->searchFields === [];
+        return $attribute === null || $attribute->searchFields === [];
     }
 
     private static function getAssociationTypeName(mixed $assocType): string
@@ -480,7 +478,7 @@ class DebugFiltersCommand extends Command
         // Show auto-detection process
         $io->text(sprintf(
             '  <comment>○</comment> No explicit searchFields, checking target entity "%s"',
-            (new ReflectionClass($targetClass))->getShortName()
+            ObjectHelper::getClassName($targetClass)
         ));
         $io->text(sprintf('  <comment>○</comment> Available fields: %s', implode(', ', $targetFields)));
 
@@ -508,12 +506,12 @@ class DebugFiltersCommand extends Command
             return false;
         }
 
-        $attributes = $property->getAttributes(ColumnFilter::class);
-        if (empty($attributes)) {
+        $attribute = AttributeHelper::getColumnFilterAttribute($metadata->getName(), $column);
+        if ($attribute === null) {
             return false;
         }
 
-        $searchFields = $attributes[0]->newInstance()->searchFields;
+        $searchFields = $attribute->searchFields;
         if (empty($searchFields)) {
             return false;
         }
@@ -617,17 +615,20 @@ class DebugFiltersCommand extends Command
     {
         $reasons = [];
         $propertyName = $property->getName();
-        $attributes = $property->getAttributes(ColumnFilter::class);
+        $attribute = AttributeHelper::getColumnFilterAttribute(
+            $property->getDeclaringClass()->getName(),
+            $propertyName,
+        );
 
         if (!$metadata->hasField($propertyName) && !$metadata->hasAssociation($propertyName)) {
             $reasons[] = 'Not a Doctrine field or association';
         }
 
-        if (!empty($attributes) && !$attributes[0]->newInstance()->enabled) {
+        if ($attribute !== null && !$attribute->enabled) {
             $reasons[] = '#[ColumnFilter(enabled: false)]';
         }
 
-        if ($this->isUnfilteredCollectionAssociation($metadata, $propertyName, $attributes)) {
+        if ($this->isUnfilteredCollectionAssociation($metadata, $propertyName, $attribute !== null)) {
             $reasons[] = 'Collection association (OneToMany/ManyToMany) - add #[ColumnFilter] to enable';
         }
 
@@ -638,12 +639,11 @@ class DebugFiltersCommand extends Command
      * Check if property is a collection association without ColumnFilter attribute.
      *
      * @param ClassMetadata<object> $metadata
-     * @param array<\ReflectionAttribute<ColumnFilter>> $attributes
      */
     private function isUnfilteredCollectionAssociation(
         ClassMetadata $metadata,
         string $propertyName,
-        array $attributes
+        bool $hasAttribute,
     ): bool {
         if (!$metadata->hasAssociation($propertyName)) {
             return false;
@@ -652,7 +652,7 @@ class DebugFiltersCommand extends Command
         $assocType = $metadata->getAssociationMapping($propertyName)['type'] ?? 0;
         $isCollection = $assocType === ClassMetadata::ONE_TO_MANY || $assocType === ClassMetadata::MANY_TO_MANY;
 
-        return $isCollection && empty($attributes);
+        return $isCollection && !$hasAttribute;
     }
 
     /**
@@ -670,9 +670,7 @@ class DebugFiltersCommand extends Command
 
         foreach ($allMetadata as $metadata) {
             $className = $metadata->getName();
-            $reflection = new ReflectionClass($className);
-
-            if ($reflection->getShortName() === $entityClass) {
+            if (ObjectHelper::getClassName($className) === $entityClass) {
                 return $className;
             }
         }

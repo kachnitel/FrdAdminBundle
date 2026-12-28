@@ -20,7 +20,6 @@ class AdminEntityInfoRuntime
     private const UNSUPPORTED_INLINE_TYPES = ['json', 'json_array', 'array', 'simple_array', 'object'];
 
     public function __construct(
-        private AttributeHelper $attributeHelper,
         private EntityManagerInterface $em
     ) {}
 
@@ -182,7 +181,7 @@ class AdminEntityInfoRuntime
     public function getColumnAttribute(object $entity, string $column): ?AdminColumn
     {
         try {
-            return $this->attributeHelper->getPropertyAttribute($entity, $column, AdminColumn::class);
+            return AttributeHelper::getAdminColumnAttribute($entity, $column);
         } catch (\ReflectionException) {
             return null;
         }

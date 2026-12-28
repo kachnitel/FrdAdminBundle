@@ -150,12 +150,11 @@ class ColumnPathResolver
         $reflection = new \ReflectionClass($class);
         $sortFields = [];
 
-        foreach ($reflection->getAttributes(AdminCustomColumn::class) as $attribute) {
-            $column = $attribute->newInstance();
+        foreach (AttributeHelper::getAttributes($class, AdminCustomColumn::class) as $column) {
             $sortFields[$column->name] = $column->sortField;
         }
 
-        return [($reflection->getAttributes(Admin::class)[0] ?? null)?->newInstance(), $sortFields];
+        return [AttributeHelper::getAdminAttribute($class), $sortFields];
     }
 
     /**
@@ -167,9 +166,7 @@ class ColumnPathResolver
             return false;
         }
 
-        $attribute = (new \ReflectionClass($class))->getAttributes(Admin::class)[0] ?? null;
-
-        return $attribute?->newInstance()->isEnableObjectAuth() ?? false;
+        return AttributeHelper::getAdminAttribute($class)?->isEnableObjectAuth() ?? false;
     }
 
     private function invalid(string $class, string $path, string $reason): InvalidColumnPathException

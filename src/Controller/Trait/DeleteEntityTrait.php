@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Controller\Trait;
 
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +23,7 @@ trait DeleteEntityTrait
         Response $successResponse
     ): Response {
         $this->validateCsrfEntityRequest($request, $entity);
-        $shortName = (new \ReflectionClass($entity))->getShortName();
+        $shortName = ObjectHelper::getClassName($entity);
         $entityId = method_exists($entity, 'getId') ? $entity->getId() : null;
         $entityIdLabel = is_int($entityId) || is_string($entityId) ? (string) $entityId : '?';
 

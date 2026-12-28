@@ -10,7 +10,6 @@ use Kachnitel\AdminBundle\Tests\Fixtures\PathLineItem;
 use Kachnitel\AdminBundle\Tests\Fixtures\PathOrder;
 use Kachnitel\AdminBundle\Twig\Components\EntityList;
 use PHPUnit\Framework\Attributes as PHPUnit;
-use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\ColumnPathQuery;
 use Kachnitel\AdminBundle\Service\ColumnPathResolver;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
@@ -174,7 +173,7 @@ final class RelatedColumnTest extends ComponentTestCase
         $runtime = new AdminColumnPathRuntime(
             $this->em,
             $this->nestedResolver(),
-            new AdminEntityInfoRuntime(new AttributeHelper(), $this->em),
+            new AdminEntityInfoRuntime($this->em),
         );
 
         $cell = $runtime->getPathCell($item, EntityWithNestedFilter::class, 'middle.deep');

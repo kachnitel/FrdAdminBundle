@@ -20,7 +20,9 @@ use Kachnitel\AdminBundle\Service\Preferences\AdminPreferencesStorageInterface;
 use Kachnitel\AdminBundle\Service\Preferences\ColumnVisibilityPreferenceTrait;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\CollectionScopeResolver;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\DataSourceContracts\PaginatedResult;
 use Kachnitel\DataSourceContracts\PaginationInfo;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -275,11 +277,10 @@ class EntityList
     {
         $class = new \ReflectionClass(static::class);
         do {
-            foreach ($class->getAttributes(AsLiveComponent::class) as $attribute) {
-                $arguments = $attribute->getArguments();
+            foreach (AttributeHelper::getAttributeArguments($class->getName(), AsLiveComponent::class) as $arguments) {
                 $name = $arguments['name'] ?? $arguments[0] ?? null;
 
-                return is_string($name) ? $name : $class->getShortName();
+                return is_string($name) ? $name : ObjectHelper::getClassName($class->getName());
             }
         } while (($class = $class->getParentClass()) !== false);
 

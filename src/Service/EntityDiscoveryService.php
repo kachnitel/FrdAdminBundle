@@ -47,18 +47,9 @@ class EntityDiscoveryService
             $className = $metadata->getName();
 
             // Check if entity has #[Admin] attribute
-            try {
-                $reflectionClass = new \ReflectionClass($className);
-                $attributes = $reflectionClass->getAttributes(Admin::class);
-
-                if (count($attributes) > 0) {
-                    /** @var Admin $adminAttribute */
-                    $adminAttribute = $attributes[0]->newInstance();
-                    $this->adminEntities[$className] = $adminAttribute;
-                }
-            } catch (\ReflectionException) {
-                // Skip entities that can't be reflected
-                continue;
+            $adminAttribute = AttributeHelper::getAdminAttribute($className);
+            if ($adminAttribute !== null) {
+                $this->adminEntities[$className] = $adminAttribute;
             }
         }
 

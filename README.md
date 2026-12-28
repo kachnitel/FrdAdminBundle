@@ -1,13 +1,13 @@
 # Kachnitel Admin Bundle
 
 <!-- BADGES -->
-![Tests](<https://img.shields.io/badge/tests-2180%20passed-brightgreen>)
-![Coverage](<https://img.shields.io/badge/coverage-98%25-brightgreen>)
-![Assertions](<https://img.shields.io/badge/assertions-5121-blue>)
+![Tests](<https://img.shields.io/badge/tests-2182%20passed-red>)
+![Coverage](<https://img.shields.io/badge/coverage-95%25-brightgreen>)
+![Assertions](<https://img.shields.io/badge/assertions-5077-blue>)
 ![PHPStan](<https://img.shields.io/badge/PHPStan-10-brightgreen>)
-![PHPMD](<https://img.shields.io/badge/PHPMD-clean-brightgreen>)
+![PHPMD](<https://img.shields.io/badge/PHPMD-1%20issues-yellow>)
 ![Code Style](<https://img.shields.io/badge/code%20style-clean-brightgreen>)
-![jscpd](<https://img.shields.io/badge/jscpd-0.4%25-brightgreen>)
+![jscpd](<https://img.shields.io/badge/jscpd-0.1%25-brightgreen>)
 ![Vitest](<https://img.shields.io/badge/vitest-37%20passed-brightgreen>)
 ![PHP](<https://img.shields.io/badge/PHP-&gt;=8.4-777BB4?logo=php&logoColor=white>)
 ![Symfony](<https://img.shields.io/badge/Symfony-^7.4|^8.0-000000?logo=symfony&logoColor=white>)

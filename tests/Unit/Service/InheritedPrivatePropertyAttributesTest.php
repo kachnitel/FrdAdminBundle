@@ -24,7 +24,9 @@ final class InheritedPrivatePropertyAttributesTest extends TestCase
 {
     private function permissions(): ColumnPermissionService
     {
-        return new ColumnPermissionService($this->createStub(AuthorizationCheckerInterface::class));
+        return new ColumnPermissionService(
+            $this->createStub(AuthorizationCheckerInterface::class),
+        );
     }
 
     #[PHPUnit\Test]
@@ -57,7 +59,7 @@ final class InheritedPrivatePropertyAttributesTest extends TestCase
     #[PHPUnit\Test]
     public function propertyAttributeOnAParentsPrivatePropertyIsFound(): void
     {
-        $attr = (new AttributeHelper())->getPropertyAttribute(InheritedPrivateChild::class, 'locked', AdminColumn::class);
+        $attr = AttributeHelper::getPropertyAttribute(InheritedPrivateChild::class, 'locked', AdminColumn::class);
 
         self::assertInstanceOf(AdminColumn::class, $attr);
         self::assertFalse($attr->editable);
@@ -68,13 +70,14 @@ final class InheritedPrivatePropertyAttributesTest extends TestCase
     {
         $this->expectException(\ReflectionException::class);
 
-        (new AttributeHelper())->getPropertyAttribute(InheritedPrivateChild::class, 'nope', AdminColumn::class);
+        AttributeHelper::getPropertyAttribute(InheritedPrivateChild::class, 'nope', AdminColumn::class);
     }
 
     #[PHPUnit\Test]
     public function columnAttributeProviderSeesInheritedPrivateProperties(): void
     {
-        $attributes = (new DoctrineColumnAttributeProvider())->getColumnAttributes(InheritedPrivateChild::class);
+        $attributes = (new DoctrineColumnAttributeProvider())
+            ->getColumnAttributes(InheritedPrivateChild::class);
 
         self::assertArrayHasKey('locked', $attributes);
     }

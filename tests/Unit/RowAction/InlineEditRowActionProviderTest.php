@@ -7,10 +7,8 @@ namespace Kachnitel\AdminBundle\Tests\Unit\RowAction;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\RowAction\DefaultRowActionProvider;
 use Kachnitel\AdminBundle\RowAction\InlineEditRowActionProvider;
-use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 use PHPUnit\Framework\Attributes as PHPUnit;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[PHPUnit\Group('inline-edit')]
@@ -18,40 +16,27 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class InlineEditRowActionProviderTest extends TestCase
 {
-    /** @var AttributeHelper&MockObject */
-    private AttributeHelper $attributeHelper;
-
     private InlineEditRowActionProvider $provider;
 
     protected function setUp(): void
     {
-        $this->attributeHelper = $this->createMock(AttributeHelper::class);
-        $this->provider = new InlineEditRowActionProvider($this->attributeHelper);
+        $this->provider = new InlineEditRowActionProvider();
     }
 
     // ── supports() — feature flag ─────────────────────────────────────────────
 
     public function testSupportsReturnsFalseByDefault(): void
     {
-        // Admin attribute with enableInlineEdit: false (the default)
-        $admin = new Admin(label: 'Items');
-        $this->attributeHelper->method('getAttribute')->willReturn($admin);
-
-        $this->assertFalse($this->provider->supports(\stdClass::class));
+        $this->assertFalse($this->provider->supports(InlineEditDisabledEntity::class));
     }
 
     public function testSupportsReturnsTrueWhenEnableInlineEditIsTrue(): void
     {
-        $admin = new Admin(enableInlineEdit: true);
-        $this->attributeHelper->method('getAttribute')->willReturn($admin);
-
-        $this->assertTrue($this->provider->supports(\stdClass::class));
+        $this->assertTrue($this->provider->supports(InlineEditEnabledEntity::class));
     }
 
     public function testSupportsReturnsFalseWhenNoAdminAttribute(): void
     {
-        $this->attributeHelper->method('getAttribute')->willReturn(null);
-
         $this->assertFalse($this->provider->supports(\stdClass::class));
     }
 
@@ -141,3 +126,9 @@ final class InlineEditRowActionProviderTest extends TestCase
         }
     }
 }
+
+#[Admin(label: 'Disabled')]
+final class InlineEditDisabledEntity {}
+
+#[Admin(label: 'Enabled', enableInlineEdit: true)]
+final class InlineEditEnabledEntity {}

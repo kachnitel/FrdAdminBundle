@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\RowAction;
 use Kachnitel\AdminBundle\Attribute\AdminAction;
 use Kachnitel\AdminBundle\Attribute\AdminActionsConfig;
 use Kachnitel\AdminBundle\Service\AbstractAttributeActionProvider;
+use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\ValueObject\RowAction;
 
 /**
@@ -46,17 +47,7 @@ class AttributeRowActionProvider extends AbstractAttributeActionProvider impleme
 
         $config = null;
 
-        try {
-            $reflectionClass = new \ReflectionClass($entityClass);
-            $attributes = $reflectionClass->getAttributes(AdminActionsConfig::class);
-
-            if (!empty($attributes)) {
-                /** @var AdminActionsConfig $config */
-                $config = $attributes[0]->newInstance();
-            }
-        } catch (\ReflectionException) {
-            // Class not found
-        }
+        $config = AttributeHelper::getAttribute($entityClass, AdminActionsConfig::class);
 
         $this->configCache[$entityClass] = $config;
         return $config;
