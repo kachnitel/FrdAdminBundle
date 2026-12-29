@@ -43,7 +43,7 @@
         "brianium/paratest": "^7.24",
         "doctrine/dbal": "^4.2",
         "friendsofphp/php-cs-fixer": "^3.51",
-        "marcocesarato/php-conventional-changelog": "dev-main",
+        "marcocesarato/php-conventional-changelog": "^1.20",
         "phpmd/phpmd": "^3.0",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan-phpunit": "^2.0",
