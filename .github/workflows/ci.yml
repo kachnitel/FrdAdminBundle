@@ -6,8 +6,39 @@ on:
   pull_request:
     branches: [ master, develop ]
   workflow_dispatch:
+  # No lock file: a weekly run catches breaking upstream releases
+  schedule:
+    - cron: '0 14 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  js-tests:
+    name: Vitest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+        working-directory: assets
+
+      - name: Run Vitest
+        run: npm test
+        working-directory: assets
+
   code-quality:
     name: Code Quality Checks
     runs-on: ubuntu-latest
@@ -56,6 +87,11 @@ jobs:
         php: ['8.4', '8.5', '8.6']
         symfony: ['7.*', '8.*']
         dependency-version: ['prefer-stable']
+        include:
+          # Catches version floors in composer.json that no longer work
+          - php: '8.4'
+            symfony: '7.4.*'  # 7.* would allow transitive packages below composer.json's ^7.4
+            dependency-version: 'prefer-lowest'
 
     steps:
       - name: Checkout code
