@@ -31,6 +31,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  *   4. onFormStateChanged() updates $saving/$valid here.
  *
  * @see \Kachnitel\AdminBundle\Twig\Components\AdminEntityForm
+ *
+ * @internal
  */
 #[AsLiveComponent('K:Admin:Action:Save', template: '@KachnitelAdmin/components/AdminAction/SaveButton.html.twig')]
 class SaveButton

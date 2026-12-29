@@ -8,6 +8,9 @@ use Kachnitel\AdminBundle\Twig\Runtime\BatchActionRuntime;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
+/**
+ * @internal
+ */
 class BatchActionExtension extends AbstractExtension
 {
     public function getFunctions(): array

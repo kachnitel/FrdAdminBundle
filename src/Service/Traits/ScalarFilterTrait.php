@@ -9,6 +9,8 @@ use Kachnitel\AdminBundle\Service\LikeExpressionBuilder;
 
 /**
  * Handles scalar filter types: text, number, boolean, enum.
+ *
+ * @internal
  */
 trait ScalarFilterTrait
 {

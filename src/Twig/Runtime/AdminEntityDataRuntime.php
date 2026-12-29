@@ -17,6 +17,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 
 /**
  * Runtime for entity data access in templates.
+ *
+ * @internal
  */
 class AdminEntityDataRuntime implements RuntimeExtensionInterface
 {

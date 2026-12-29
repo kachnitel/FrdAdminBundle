@@ -17,6 +17,8 @@ use Doctrine\ORM\EntityRepository;
  *
  *   $resolved = $this->resolveByIds($repository, $selectedIds);
  *   $granted  = $this->filterAuthorizedEntities($this->objectAuthChecker, $attribute, $resolved);
+ *
+ * @internal
  */
 trait ResolvesEntitiesByIdsTrait
 {

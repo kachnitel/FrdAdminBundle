@@ -6,6 +6,8 @@ namespace Kachnitel\AdminBundle\ColumnPath;
 
 /**
  * A validated path from a root entity through to-one associations to a leaf property.
+ *
+ * @internal
  */
 final readonly class ColumnPath
 {

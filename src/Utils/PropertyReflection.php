@@ -14,6 +14,8 @@ use ReflectionProperty;
  * declared on a parent (e.g. a #[ORM\MappedSuperclass]), so attributes such as
  * #[ColumnPermission] or #[AdminColumn] placed there would be silently ignored. Here the
  * hierarchy is walked and the most-derived declaration of a name wins.
+ *
+ * @internal
  */
 final class PropertyReflection
 {

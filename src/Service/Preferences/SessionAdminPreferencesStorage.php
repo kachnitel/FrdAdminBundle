@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * For persistent preferences, consuming applications should implement
  * AdminPreferencesStorageInterface and alias it in their services configuration.
+ *
+ * @internal
  */
 class SessionAdminPreferencesStorage implements AdminPreferencesStorageInterface
 {

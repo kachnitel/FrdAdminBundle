@@ -7,6 +7,9 @@ namespace Kachnitel\AdminBundle\Service;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Symfony\Component\Form\FormRegistryInterface;
 
+/**
+ * @internal
+ */
 class AdminFormTypeResolver
 {
     public function __construct(

@@ -12,6 +12,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
+/**
+ * @internal
+ */
 class AdminColumnEditabilityConditionEvaluator
 {
     private LoggerInterface $logger;

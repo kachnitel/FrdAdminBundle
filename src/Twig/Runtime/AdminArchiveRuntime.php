@@ -13,6 +13,8 @@ use Twig\Extension\RuntimeExtensionInterface;
  *
  * Provides `admin_is_archived(entity)` used by show/edit page templates
  * to display the archive warning banner.
+ *
+ * @internal
  */
 class AdminArchiveRuntime implements RuntimeExtensionInterface
 {

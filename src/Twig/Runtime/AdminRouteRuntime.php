@@ -17,6 +17,8 @@ use Twig\Extension\RuntimeExtensionInterface;
  *
  * Handles route name resolution and URL generation for admin entity actions.
  * Permission and form-availability checks are delegated to ActionAccessibilityChecker.
+ *
+ * @internal
  */
 class AdminRouteRuntime implements RuntimeExtensionInterface
 {

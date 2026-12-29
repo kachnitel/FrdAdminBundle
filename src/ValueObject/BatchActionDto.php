@@ -19,6 +19,8 @@ namespace Kachnitel\AdminBundle\ValueObject;
  *       $ids = $request->request->all('ids');
  *       // ... process $ids
  *   }
+ *
+ * @internal
  */
 final readonly class BatchActionDto
 {

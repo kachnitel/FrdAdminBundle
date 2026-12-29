@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Provides safe entity deletion with foreign key constraint handling and CSRF protection.
+ *
+ * @internal
  */
 trait DeleteEntityTrait
 {

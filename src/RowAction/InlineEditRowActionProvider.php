@@ -23,6 +23,8 @@ use Kachnitel\AdminBundle\ValueObject\RowAction;
  *
  * Priority 15 sits between DefaultRowActionProvider (0) and AttributeRowActionProvider (50).
  * priority is omitted (DEFAULT_PRIORITY) so merge() preserves DefaultRowActionProvider's explicit 20.
+ *
+ * @internal
  */
 class InlineEditRowActionProvider implements RowActionProviderInterface
 {

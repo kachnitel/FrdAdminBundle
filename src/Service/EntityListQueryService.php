@@ -19,6 +19,8 @@ use PHPMD\Rule\Design\ExcessiveParameterList;
  *
  * Columns the current user may not see (#[ColumnPermission] ADMIN_SHOW denied) are kept out
  * of search, filters and sorting; that policy lives in ListQueryColumnGuard.
+ *
+ * @internal
  */
 class EntityListQueryService
 {

@@ -8,6 +8,9 @@ use Kachnitel\AdminBundle\Twig\Runtime\RowActionRuntime;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
+/**
+ * @internal
+ */
 class RowActionExtension extends AbstractExtension
 {
     public function getFunctions(): array

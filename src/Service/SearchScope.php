@@ -6,6 +6,8 @@ namespace Kachnitel\AdminBundle\Service;
 
 /**
  * What global search covers for one entity, for the current user.
+ *
+ * @internal
  */
 final readonly class SearchScope
 {

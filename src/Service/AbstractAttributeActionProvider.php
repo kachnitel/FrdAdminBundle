@@ -14,6 +14,8 @@ use Kachnitel\AdminBundle\ValueObject\RowAction;
  * Subclasses decide which attributes they handle and what each one is mapped to.
  *
  * @template T of RowAction|BatchAction
+ *
+ * @internal
  */
 abstract class AbstractAttributeActionProvider
 {

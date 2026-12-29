@@ -11,6 +11,8 @@ namespace Kachnitel\AdminBundle\Archive;
  * #[Admin(archiveExpression: ...)] overrides.
  *
  * Null means archive filtering is not configured for this entity.
+ *
+ * @internal
  */
 final readonly class ArchiveConfig
 {

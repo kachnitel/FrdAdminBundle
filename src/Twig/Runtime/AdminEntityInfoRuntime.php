@@ -11,6 +11,9 @@ use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\PropertyReflection;
 
+/**
+ * @internal
+ */
 class AdminEntityInfoRuntime
 {
     /**

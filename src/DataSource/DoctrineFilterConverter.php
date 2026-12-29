@@ -10,6 +10,8 @@ use Kachnitel\DataSourceContracts\FilterMetadata;
 /**
  * Converts the legacy array filter configuration produced by FilterMetadataProvider
  * into a typed FilterMetadata value object.
+ *
+ * @internal
  */
 class DoctrineFilterConverter
 {

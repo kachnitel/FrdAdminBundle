@@ -10,6 +10,8 @@ use Doctrine\ORM\Mapping\ClassMetadata;
  * Maps Doctrine field/association types to admin column type strings.
  *
  * @see DoctrineDataSource
+ *
+ * @internal
  */
 class DoctrineColumnTypeMapper
 {

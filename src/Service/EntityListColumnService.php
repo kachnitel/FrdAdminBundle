@@ -14,6 +14,8 @@ use Kachnitel\AdminBundle\Security\AdminEntityVoter;
  * Combines data source column/filter metadata with per-column permission
  * checks to produce the set of columns and filters a user is allowed to see.
  * Uses the ADMIN_SHOW action to determine column visibility in list views.
+ *
+ * @internal
  */
 class EntityListColumnService
 {

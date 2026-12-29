@@ -15,6 +15,8 @@ use Kachnitel\AdminBundle\ValueObject\BatchAction;
  * or `AdminAction::ACTION_TYPE_BOTH`.
  *
  * @extends AbstractAttributeActionProvider<BatchAction>
+ *
+ * @internal
  */
 class AttributeBatchActionProvider extends AbstractAttributeActionProvider implements BatchActionProviderInterface
 {

@@ -18,6 +18,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * Debug output requires conditional formatting; methods delegate to helpers.
+ *
+ * @internal
  */
 #[AsCommand(
     name: 'debug:datasource',

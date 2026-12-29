@@ -8,6 +8,9 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
+/**
+ * @internal
+ */
 #[AsLiveComponent('K:Admin:ColumnFilter', template: '@KachnitelAdmin/components/ColumnFilter.html.twig')]
 class ColumnFilter
 {

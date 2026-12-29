@@ -15,6 +15,8 @@ use Kachnitel\AdminBundle\ColumnPath\InvalidColumnPathException;
  *
  * Only to-one associations may be traversed, and never into an entity using
  * object-level authorization: its rows cannot be restricted from here.
+ *
+ * @internal
  */
 class ColumnPathResolver
 {

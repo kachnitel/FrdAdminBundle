@@ -13,6 +13,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
  *
  * Actions from all providers that support the entity class are merged and sorted
  * by priority (lower = earlier).
+ *
+ * @internal
  */
 class BatchActionRegistry
 {

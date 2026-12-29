@@ -12,6 +12,8 @@ use Twig\TwigFunction;
 
 /**
  * Twig extension for entity routing functions.
+ *
+ * @internal
  */
 class AdminRouteExtension extends AbstractExtension
 {

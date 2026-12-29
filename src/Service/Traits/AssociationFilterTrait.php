@@ -11,6 +11,8 @@ use Kachnitel\AdminBundle\Service\LikeExpressionBuilder;
 
 /**
  * Handles association filter types: relation and collection.
+ *
+ * @internal
  */
 trait AssociationFilterTrait
 {

@@ -19,6 +19,8 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
  * collection.
  *
  * @see EntityList
+ *
+ * @internal
  */
 #[AsLiveComponent('K:Admin:EntityListEmbedded', template: '@KachnitelAdmin/components/EntityList.html.twig')]
 class EntityListEmbedded extends EntityList

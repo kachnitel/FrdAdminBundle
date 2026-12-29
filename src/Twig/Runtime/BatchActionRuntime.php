@@ -12,6 +12,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 
 /**
  * Twig runtime for batch action rendering.
+ *
+ * @internal
  */
 class BatchActionRuntime implements RuntimeExtensionInterface
 {

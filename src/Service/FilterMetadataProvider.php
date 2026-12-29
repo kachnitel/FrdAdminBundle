@@ -19,6 +19,8 @@ use ReflectionProperty;
  *
  * Automatically detects appropriate filter types from Doctrine metadata
  * and respects ColumnFilter attribute overrides.
+ *
+ * @internal
  */
 class FilterMetadataProvider
 {

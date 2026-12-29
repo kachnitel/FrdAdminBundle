@@ -24,6 +24,8 @@ use Kachnitel\AdminBundle\ValueObject\RowAction;
  * Permission enforcement also happens at controller level.
  *
  * Priority 25/26 places these between the default Edit (20) and custom actions.
+ *
+ * @internal
  */
 class ArchiveRowActionProvider implements RowActionProviderInterface
 {

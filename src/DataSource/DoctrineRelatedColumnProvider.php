@@ -15,6 +15,8 @@ use Kachnitel\DataSourceContracts\FilterMetadata;
 /**
  * Columns, values and filters that reach outside the listed entity's own properties:
  * related columns ("order.status") and custom columns with a sortField.
+ *
+ * @internal
  */
 class DoctrineRelatedColumnProvider
 {

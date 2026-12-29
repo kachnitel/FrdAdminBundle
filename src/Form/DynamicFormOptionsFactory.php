@@ -14,6 +14,8 @@ use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
  *
  * @see \Kachnitel\AdminBundle\Twig\Components\AdminEntityForm
  * @see \Kachnitel\AdminBundle\Twig\Components\InlineEntityForm
+ *
+ * @internal
  */
 final class DynamicFormOptionsFactory
 {

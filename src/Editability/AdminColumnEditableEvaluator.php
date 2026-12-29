@@ -13,6 +13,8 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  *
  * Shared by the inline-edit resolver so it depends on one collaborator instead of
  * the expression language, the condition evaluator and the authorization checker.
+ *
+ * @internal
  */
 class AdminColumnEditableEvaluator
 {

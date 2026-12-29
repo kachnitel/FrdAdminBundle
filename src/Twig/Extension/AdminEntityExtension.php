@@ -12,6 +12,8 @@ use Twig\TwigFunction;
 
 /**
  * Twig extension providing entity data access functions.
+ *
+ * @internal
  */
 class AdminEntityExtension extends AbstractExtension
 {

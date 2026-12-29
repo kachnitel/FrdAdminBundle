@@ -101,6 +101,8 @@ use Symfony\UX\LiveComponent\Attribute\LiveAction;
  *
  * @template TData of object|null
  * @property ?string $saveError
+ *
+ * @internal
  */
 #[AsLiveComponent(
     name: 'K:Admin:EntityType:InlineForm',

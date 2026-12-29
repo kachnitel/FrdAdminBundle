@@ -17,6 +17,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Extracted from GenericAdminController, which keeps the routes and delegates here.
  * Expects the host to provide resolveEntityName(), checkEntityPermission(),
  * getEntityNamespace(), getRepository() and $objectAuthChecker.
+ *
+ * @internal
  */
 trait ArchiveActionTrait
 {

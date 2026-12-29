@@ -8,6 +8,8 @@ use Doctrine\ORM\QueryBuilder;
 
 /**
  * Handles date and daterange filter types.
+ *
+ * @internal
  */
 trait DateFilterTrait
 {

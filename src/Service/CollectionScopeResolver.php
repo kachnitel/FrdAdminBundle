@@ -29,6 +29,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * ManyToMany alike, and cannot be confused with the LIKE-based relation filter.
  *
  * @see \Kachnitel\AdminBundle\Tests\Service\CollectionScopeResolverTest
+ *
+ * @internal
  */
 class CollectionScopeResolver
 {

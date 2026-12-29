@@ -13,6 +13,8 @@ use Kachnitel\AdminBundle\ValueObject\RowAction;
  *
  * Both attribute providers delegate here so a field added to AdminAction (icon, cssClass, …)
  * only has to be mapped once per target type instead of once per provider.
+ *
+ * @internal
  */
 final class AdminActionMapper
 {

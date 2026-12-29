@@ -16,6 +16,8 @@ use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
  * `entity.isFieldName()`. Complex expressions are supported for per-entity
  * row evaluation but cannot be translated to a DQL WHERE clause —
  * in that case resolveConfig() returns null.
+ *
+ * @internal
  */
 class ArchiveService
 {

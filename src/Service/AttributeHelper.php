@@ -15,6 +15,8 @@ use ReflectionClass;
 
 /**
  * Static helper for working with PHP attributes on entities.
+ *
+ * @internal
  */
 final class AttributeHelper
 {

@@ -27,6 +27,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  *
  * @see https://symfony.com/doc/current/components/dependency_injection/compilation.html
  * @see https://symfony.com/doc/current/service_container/tags.html#register-the-pass-with-the-container
+ *
+ * @internal
  */
 final class OverrideEditabilityResolversPass implements CompilerPassInterface
 {

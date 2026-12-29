@@ -12,6 +12,8 @@ use Kachnitel\AdminBundle\ValueObject\RowAction;
  *
  * These replace the actions that were previously hardcoded in _RowActions.html.twig.
  * Priority 0 (lowest) means custom providers can extend or merge on top of these.
+ *
+ * @internal
  */
 class DefaultRowActionProvider implements RowActionProviderInterface
 {

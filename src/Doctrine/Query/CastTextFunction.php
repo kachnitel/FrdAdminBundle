@@ -17,6 +17,8 @@ use Doctrine\ORM\Query\TokenType;
  *
  * Registered lazily by LikeExpressionBuilder::text() on the EntityManager's
  * Configuration, so no bundle or app configuration is needed.
+ *
+ * @internal
  */
 final class CastTextFunction extends FunctionNode
 {

@@ -34,6 +34,8 @@ use Symfony\Component\Validator\ConstraintViolationInterface;
  * column role. In debug a warning is logged; production behaviour is unchanged.
  * "Creating" means the form was built with no data (null), as AdminEntityForm and
  * InlineEntityForm do for new entities. Only the root form is inspected.
+ *
+ * @internal
  */
 final class ColumnPermissionFormExtension extends AbstractTypeExtension
 {

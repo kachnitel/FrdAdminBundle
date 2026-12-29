@@ -19,6 +19,8 @@ use Twig\Extension\RuntimeExtensionInterface;
  * delegate to the checker.
  *
  * @see RowActionVisibilityChecker
+ *
+ * @internal
  */
 class RowActionRuntime implements RuntimeExtensionInterface
 {

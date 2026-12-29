@@ -6,6 +6,8 @@ namespace Kachnitel\AdminBundle\Config;
 
 /**
  * Configuration value object for EntityList component.
+ *
+ * @internal
  */
 final readonly class EntityListConfig
 {

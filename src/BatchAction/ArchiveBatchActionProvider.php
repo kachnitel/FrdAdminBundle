@@ -20,6 +20,8 @@ use Kachnitel\AdminBundle\ValueObject\BatchAction;
  *
  * Priority 12 mirrors ArchiveRowActionProvider (the row-level archive buttons)
  * so the two features appear at a consistent priority level.
+ *
+ * @internal
  */
 class ArchiveBatchActionProvider implements BatchActionProviderInterface
 {

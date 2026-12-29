@@ -15,6 +15,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
  * 1. Doctrine entities with #[Admin] attribute (via DoctrineDataSourceFactory)
  * 2. Custom DataSourceInterface implementations (auto-discovered)
  * 3. DataSourceProviderInterface implementations (auto-discovered)
+ *
+ * @internal
  */
 class DataSourceRegistry
 {

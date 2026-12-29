@@ -10,6 +10,8 @@ use Kachnitel\AdminBundle\Service\Traits\AssociationFilterConfigTrait;
 
 /**
  * What global search covers: only what the list shows and the user may see.
+ *
+ * @internal
  */
 class SearchableFields
 {

@@ -66,6 +66,8 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  * It cannot be fixed from this class — the check/write ordering is fixed inside
  * entity-components-bundle's AbstractEditableField::save(), a separate package.
  * See docs/OBJECT_AUTHORIZATION.md#inline-editing for the full explanation.
+ *
+ * @internal
  */
 final class AdminEditabilityResolver implements EditabilityResolverInterface
 {

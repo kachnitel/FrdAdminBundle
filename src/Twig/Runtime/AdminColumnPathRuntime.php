@@ -13,6 +13,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 /**
  * Resolves what a related column ("order.status") renders: the related object and
  * the templates that would render that property in its own entity's list.
+ *
+ * @internal
  */
 class AdminColumnPathRuntime implements RuntimeExtensionInterface
 {

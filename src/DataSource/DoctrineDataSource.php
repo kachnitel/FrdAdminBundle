@@ -21,6 +21,8 @@ use PHPMD\Rule\Design\ExcessiveParameterList;
 
 /**
  * Data source for Doctrine entities.
+ *
+ * @internal
  */
 #[SuppressWarnings(CouplingBetweenObjects::class)]
 class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceInterface

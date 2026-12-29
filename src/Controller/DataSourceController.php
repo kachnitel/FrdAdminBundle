@@ -44,6 +44,8 @@ use Symfony\Component\Routing\Attribute\Route;
  * isGranted()/denyAccessUnlessGranted(), which need a real container —
  * consistent with this bundle's existing convention, they're intended to
  * be covered by functional/route-level tests rather than unit tests.
+ *
+ * @internal
  */
 class DataSourceController extends AbstractController
 {

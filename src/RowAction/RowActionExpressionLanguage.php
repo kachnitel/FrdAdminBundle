@@ -28,6 +28,8 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  *   - kernel.debug: a RuntimeException naming the expression and entity is thrown
  *     so misconfiguration surfaces immediately instead of a silently missing button.
  *   - otherwise: a warning is logged and the expression evaluates to false.
+ *
+ * @internal
  */
 class RowActionExpressionLanguage
 {

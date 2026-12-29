@@ -48,6 +48,8 @@ use PHPMD\Rule\Design\CouplingBetweenObjects;
  * Permissions are checked using the AdminEntityVoter which respects:
  * 1. Entity-specific permissions from #[Admin(permissions: [...])]
  * 2. Global required_role configuration (fallback)
+ *
+ * @internal
  */
 #[SuppressWarnings(CouplingBetweenObjects::class)]
 class GenericAdminController extends AbstractAdminController

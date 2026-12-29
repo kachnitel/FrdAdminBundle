@@ -9,6 +9,8 @@ use Kachnitel\AdminBundle\Doctrine\Query\CastTextFunction;
 
 /**
  * Builds the case-insensitive LIKE conditions shared by column filters and global search.
+ *
+ * @internal
  */
 class LikeExpressionBuilder
 {

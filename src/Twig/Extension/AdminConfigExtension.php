@@ -9,6 +9,8 @@ use Twig\Extension\GlobalsInterface;
 
 /**
  * Provides admin bundle configuration as Twig globals.
+ *
+ * @internal
  */
 class AdminConfigExtension extends AbstractExtension implements GlobalsInterface
 {

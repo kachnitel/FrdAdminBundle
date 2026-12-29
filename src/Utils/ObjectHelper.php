@@ -6,6 +6,9 @@ namespace Kachnitel\AdminBundle\Utils;
 
 use Doctrine\Persistence\Proxy;
 
+/**
+ * @internal
+ */
 class ObjectHelper
 {
     /**

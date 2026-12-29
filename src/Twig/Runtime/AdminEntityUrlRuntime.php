@@ -20,6 +20,8 @@ use Twig\Extension\RuntimeExtensionInterface;
  * Collection links carry a CollectionScopeParameter (`?collection=Owner:id:property`)
  * rather than a column filter, so the index page lists exactly the rows the collection
  * dialog shows — CollectionScopeResolver authorizes and applies the same scope for both.
+ *
+ * @internal
  */
 class AdminEntityUrlRuntime implements RuntimeExtensionInterface
 {

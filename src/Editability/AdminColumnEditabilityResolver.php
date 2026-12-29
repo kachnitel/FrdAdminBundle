@@ -79,6 +79,8 @@ use PHPMD\Rule\UnusedFormalParameter;
  *
  * @see \Kachnitel\AdminBundle\Field\AdminEditabilityResolver the sibling resolver
  *      for list-view inline editing — same underlying attribute, different defaults
+ *
+ * @internal
  */
 final class AdminColumnEditabilityResolver implements FieldEditabilityResolverInterface
 {

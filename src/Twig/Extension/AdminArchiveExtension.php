@@ -10,6 +10,8 @@ use Twig\TwigFunction;
 
 /**
  * Twig extension providing archive-related functions.
+ *
+ * @internal
  */
 class AdminArchiveExtension extends AbstractExtension
 {

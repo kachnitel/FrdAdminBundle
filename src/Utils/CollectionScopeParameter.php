@@ -14,6 +14,8 @@ namespace Kachnitel\AdminBundle\Utils;
  * every query, so a hand-edited URL can never widen access.
  *
  * @see \Kachnitel\AdminBundle\Service\CollectionScopeResolver
+ *
+ * @internal
  */
 final class CollectionScopeParameter
 {

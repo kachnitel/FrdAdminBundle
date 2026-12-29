@@ -13,6 +13,8 @@ use Kachnitel\AdminBundle\RowAction\RowActionProviderInterface;
  * Shared by RowActionRegistry and BatchActionRegistry; each registry keeps its own
  * memoization. usort() is stable on PHP 8+, so providers with equal priority keep
  * their registration order.
+ *
+ * @internal
  */
 final class PrioritySorter
 {

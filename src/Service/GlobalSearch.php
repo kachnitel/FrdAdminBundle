@@ -10,6 +10,8 @@ use Doctrine\ORM\QueryBuilder;
 /**
  * Adds the global search box to a list query: every word of the term must match, each in
  * any field of the entity's SearchScope. `%` and `_` are taken literally.
+ *
+ * @internal
  */
 class GlobalSearch
 {

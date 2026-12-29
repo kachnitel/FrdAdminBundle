@@ -20,6 +20,8 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  * instance: class-level voter/route access, object-level authorization,
  * direct permission/role checks, and visibility conditions (string
  * expression or [ServiceClass::class, 'method'] DI tuple).
+ *
+ * @internal
  */
 class RowActionVisibilityChecker
 {

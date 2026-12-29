@@ -16,6 +16,8 @@ use Kachnitel\AdminBundle\Security\AdminEntityVoter;
  * EntityListQueryService consults: global search skips denied columns, filters on them are
  * dropped, sorting by them falls back to the identifier, and relation/collection filters are
  * checked against the TARGET entity's own permissions.
+ *
+ * @internal
  */
 class ListQueryColumnGuard
 {

@@ -9,6 +9,8 @@ namespace Kachnitel\AdminBundle\Utils;
  *
  * Used by breadcrumbs, the admin_entity_label() Twig function (show/edit pages,
  * previews, collections) and the inline-add auto-select label.
+ *
+ * @internal
  */
 class EntityHelper
 {

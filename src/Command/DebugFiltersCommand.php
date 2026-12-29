@@ -27,6 +27,8 @@ use PHPMD\Rule\Design\ExcessiveClassComplexity;
 
 /**
  * Debug commands require comprehensive output formatting and access to multiple domain objects.
+ *
+ * @internal
  */
 #[SuppressWarnings(ExcessiveClassComplexity::class)]
 #[SuppressWarnings(CouplingBetweenObjects::class)]

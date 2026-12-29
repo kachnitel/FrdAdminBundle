@@ -10,6 +10,8 @@ use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * Service for checking permissions and capabilities for entity lists.
+ *
+ * @internal
  */
 class EntityListPermissionService
 {

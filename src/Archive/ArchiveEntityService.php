@@ -21,6 +21,8 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
  *
  * Uses Symfony's PropertyAccessor so the entity only needs a conventional
  * setter (e.g. setDeletedAt(), setArchived()), no direct property access required.
+ *
+ * @internal
  */
 class ArchiveEntityService
 {

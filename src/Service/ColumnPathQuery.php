@@ -10,6 +10,8 @@ use Doctrine\ORM\QueryBuilder;
 
 /**
  * The list query's knowledge of dotted column paths: joins, filter targets and search fields.
+ *
+ * @internal
  */
 class ColumnPathQuery
 {

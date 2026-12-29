@@ -20,6 +20,8 @@ use Kachnitel\DataSourceContracts\ColumnMetadata;
  * used by EntityList's header and body rendering.
  *
  * @see DoctrineCustomColumnProvider for the parallel service that reads #[AdminCustomColumn]
+ *
+ * @internal
  */
 class DoctrineColumnAttributeProvider
 {

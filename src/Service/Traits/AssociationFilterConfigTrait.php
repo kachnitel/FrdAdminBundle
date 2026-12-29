@@ -12,6 +12,8 @@ use Kachnitel\AdminBundle\Utils\ObjectHelper;
 
 /**
  * Handles filter configuration for associations (relations and collections).
+ *
+ * @internal
  */
 trait AssociationFilterConfigTrait
 {

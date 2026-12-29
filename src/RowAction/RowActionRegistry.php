@@ -22,6 +22,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
  * default action registered for other contexts.
  *
  * Final filtering is applied via #[AdminActionsConfig] (disableDefaults, exclude, include).
+ *
+ * @internal
  */
 class RowActionRegistry
 {

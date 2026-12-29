@@ -10,6 +10,9 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Attribute\PostHydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
+/**
+ * @internal
+ */
 #[AsLiveComponent('K:Admin:DateRangeFilter', template: '@KachnitelAdmin/components/DateRangeFilter.html.twig')]
 class DateRangeFilter
 {

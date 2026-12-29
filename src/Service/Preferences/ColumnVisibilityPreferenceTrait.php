@@ -27,6 +27,8 @@ namespace Kachnitel\AdminBundle\Service\Preferences;
  *     }
  * }
  * ```
+ *
+ * @internal
  */
 trait ColumnVisibilityPreferenceTrait
 {

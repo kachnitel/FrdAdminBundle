@@ -18,6 +18,8 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
  *
  * Moved from Twig/Components/RowAction/ to Twig/Components/AdminAction/ to sit
  * alongside DeleteButton and ArchiveButton under the shared AdminAction namespace.
+ *
+ * @internal
  */
 #[AsTwigComponent('K:Admin:Action:InlineEdit', template: '@KachnitelAdmin/components/AdminAction/InlineEditButton.html.twig')]
 class InlineEditButton implements RowActionComponentInterface

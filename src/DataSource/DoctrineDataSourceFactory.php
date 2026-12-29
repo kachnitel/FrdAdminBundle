@@ -12,6 +12,8 @@ use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
 
 /**
  * Factory for creating DoctrineDataSource instances.
+ *
+ * @internal
  */
 class DoctrineDataSourceFactory
 {

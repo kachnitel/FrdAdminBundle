@@ -10,6 +10,8 @@ use ReflectionProperty;
 
 /**
  * Handles filter configuration for regular fields (non-associations).
+ *
+ * @internal
  */
 trait FieldFilterConfigTrait
 {

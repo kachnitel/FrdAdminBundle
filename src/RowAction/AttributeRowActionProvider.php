@@ -17,6 +17,8 @@ use Kachnitel\AdminBundle\ValueObject\RowAction;
  * Batch-only actions (ACTION_TYPE_BATCH) are handled by AttributeBatchActionProvider.
  *
  * @extends AbstractAttributeActionProvider<RowAction>
+ *
+ * @internal
  */
 class AttributeRowActionProvider extends AbstractAttributeActionProvider implements RowActionProviderInterface
 {

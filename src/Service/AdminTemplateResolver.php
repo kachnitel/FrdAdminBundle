@@ -22,6 +22,8 @@ use Twig\Environment;
  *
  * The `views/` subfolder keeps page overrides apart from partials and from any
  * property-named files, so an entity with a `show` property cannot collide.
+ *
+ * @internal
  */
 class AdminTemplateResolver
 {

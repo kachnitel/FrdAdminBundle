@@ -37,6 +37,8 @@ use Symfony\Component\Form\FormTypeGuesserChain;
  * dynamic-form-bundle's own extension also sets $typeGuesser in its
  * services.yaml, so a plain override in services.yaml would lose a load-order
  * race. Compiler passes run after all extensions.
+ *
+ * @internal
  */
 final class OverrideTypeGuesserPass implements CompilerPassInterface
 {

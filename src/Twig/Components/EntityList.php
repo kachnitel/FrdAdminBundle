@@ -66,7 +66,11 @@ use PHPMD\Rule\ExcessivePublicCount;
 #[SuppressWarnings(CouplingBetweenObjects::class)]
 /** the LiveProps alone fill the limit, before any dependency. */
 #[SuppressWarnings(TooManyFields::class)]
-/** spread across many small methods; extracting the largest ones would not be enough. */
+/**
+ * spread across many small methods; extracting the largest ones would not be enough.
+ *
+ * @internal
+ */
 #[SuppressWarnings(ExcessiveClassComplexity::class)]
 #[SuppressWarnings(TooManyMethods::class)]
 #[AsLiveComponent('K:Admin:EntityList', template: '@KachnitelAdmin/components/EntityList.html.twig')]

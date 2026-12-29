@@ -7,6 +7,9 @@ namespace Kachnitel\AdminBundle\RowAction;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
+/**
+ * @internal
+ */
 final class DiConditionEvaluator
 {
     /**

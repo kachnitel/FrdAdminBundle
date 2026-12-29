@@ -12,6 +12,8 @@ use Kachnitel\DataSourceContracts\ColumnMetadata;
 /**
  * Reads #[AdminCustomColumn] attributes from an entity class and converts them
  * to ColumnMetadata objects ready for use in DoctrineDataSource::getColumns().
+ *
+ * @internal
  */
 class DoctrineCustomColumnProvider
 {
