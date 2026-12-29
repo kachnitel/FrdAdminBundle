@@ -59,7 +59,7 @@ jobs:
         include:
           # Catches version floors in composer.json that no longer work
           - php: '8.4'
-            symfony: '7.*'
+            symfony: '7.4.*'  # 7.* would allow transitive packages below composer.json's ^7.4
             dependency-version: 'prefer-lowest'
 
     steps:
