@@ -8,9 +8,9 @@ namespace Kachnitel\AdminBundle\RowAction;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\ExpressionLanguage\CompiledExpressionLanguage;
+use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
+use Symfony\Component\ExpressionLanguage\Node\Node;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
-use Symfony\Component\Security\Core\Authorization\ExpressionLanguage;
 
 /**
  * Evaluates admin expressions (row-action conditions, `editable:` expressions,
@@ -19,6 +19,10 @@ use Symfony\Component\Security\Core\Authorization\ExpressionLanguage;
  * Expressions use Symfony's native evaluator: call getters explicitly
  * (`entity.getStatus()`); property-style access to private properties
  * (`entity.status`) is not supported.
+ *
+ * Reading a missing property or array key only raises a PHP warning and yields
+ * null, so `entity.typo != "locked"` would be true. Such warnings from the
+ * evaluator are therefore treated as failures.
  *
  * Failure policy mirrors RowActionVisibilityChecker's DI conditions:
  *   - kernel.debug: a RuntimeException naming the expression and entity is thrown
@@ -30,7 +34,8 @@ class RowActionExpressionLanguage
     private LoggerInterface $logger;
 
     public function __construct(
-        private readonly ExpressionLanguage|CompiledExpressionLanguage $expressionLanguage, // REVIEW:
+        // Base class: Symfony 8.2+ wraps `security.expression_language` in CompiledExpressionLanguage
+        private readonly ExpressionLanguage $expressionLanguage,
         #[Autowire('%kernel.debug%')]
         private readonly bool $debug = false,
         ?LoggerInterface $logger = null,
@@ -47,7 +52,7 @@ class RowActionExpressionLanguage
         ?AuthorizationCheckerInterface $authChecker = null,
     ): bool {
         try {
-            return (bool) $this->expressionLanguage->evaluate($expression, [
+            return (bool) $this->evaluateStrictly($expression, [
                 'entity'       => $entity,
                 'item'         => $entity,      // alias
                 'auth_checker' => $authChecker, // used by the built-in is_granted()
@@ -75,6 +80,36 @@ class RowActionExpressionLanguage
             );
 
             return false;
+        }
+    }
+
+    /**
+     * Evaluates with warnings raised by the expression nodes thrown as ErrorException.
+     * Everything else, including warnings from inside entity methods, goes to the
+     * previous error handler.
+     *
+     * @param array<string, mixed> $values
+     *
+     * @throws \Throwable
+     */
+    private function evaluateStrictly(string $expression, array $values): mixed
+    {
+        $nodeDirectory = \dirname((string) (new \ReflectionClass(Node::class))->getFileName()) . \DIRECTORY_SEPARATOR;
+
+        $previous = set_error_handler(
+            static function (int $type, string $message, string $file = '', int $line = 0) use (&$previous, $nodeDirectory): bool {
+                if (\E_WARNING === $type && str_starts_with($file, $nodeDirectory)) {
+                    throw new \ErrorException($message, 0, $type, $file, $line);
+                }
+
+                return null !== $previous && false !== $previous($type, $message, $file, $line);
+            },
+        );
+
+        try {
+            return $this->expressionLanguage->evaluate($expression, $values);
+        } finally {
+            restore_error_handler();
         }
     }
 }

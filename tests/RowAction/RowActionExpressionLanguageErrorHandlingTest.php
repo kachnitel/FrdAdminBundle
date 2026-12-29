@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\ExpressionLanguage\ExpressionLanguage as BaseExpressionLanguage;
 use Symfony\Component\Security\Core\Authorization\ExpressionLanguage;
 
 #[PHPUnit\CoversClass(RowActionExpressionLanguage::class)]
@@ -19,9 +20,11 @@ final class RowActionExpressionLanguageErrorHandlingTest extends TestCase
     private function entity(): object
     {
         return new class {
+            private string $status = 'pending';
+
             public function getStatus(): string
             {
-                return 'pending';
+                return $this->status;
             }
         };
     }
@@ -82,5 +85,106 @@ final class RowActionExpressionLanguageErrorHandlingTest extends TestCase
         $language = new RowActionExpressionLanguage(new ExpressionLanguage());
 
         $this->assertFalse($language->evaluate('entity.nope()', $this->entity()));
+    }
+
+    #[PHPUnit\Test]
+    public function nonDebugModeTreatsMissingPropertyAsFailureInsteadOfNull(): void
+    {
+        /** @var LoggerInterface&MockObject $logger */
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning');
+
+        $language = new RowActionExpressionLanguage(new ExpressionLanguage(), debug: false, logger: $logger);
+
+        // Read as null, the typo would make this comparison true and expose the action
+        $this->assertFalse($language->evaluate('entity.statuz != "archived"', $this->entity()));
+    }
+
+    #[PHPUnit\Test]
+    public function debugModeThrowsOnMissingProperty(): void
+    {
+        $language = new RowActionExpressionLanguage(new ExpressionLanguage(), debug: true);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('statuz');
+
+        $language->evaluate('entity.statuz != "archived"', $this->entity());
+    }
+
+    #[PHPUnit\Test]
+    public function warningsRaisedInsideEntityMethodsDoNotFailTheExpression(): void
+    {
+        $entity = new class {
+            public function isActive(): bool
+            {
+                trigger_error('from the entity', \E_USER_WARNING);
+
+                return true;
+            }
+        };
+
+        $seen = [];
+        set_error_handler(static function (int $type, string $message) use (&$seen): bool {
+            $seen[] = $message;
+
+            return true;
+        });
+
+        try {
+            $language = new RowActionExpressionLanguage(new ExpressionLanguage(), debug: true);
+            $result = $language->evaluate('entity.isActive()', $entity);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertTrue($result);
+        $this->assertSame(['from the entity'], $seen);
+    }
+
+    #[PHPUnit\Test]
+    public function restoresTheErrorHandlerAfterAFailedEvaluation(): void
+    {
+        $language = new RowActionExpressionLanguage(new ExpressionLanguage());
+        $handler = static fn (): bool => true;
+
+        set_error_handler($handler);
+
+        try {
+            $language->evaluate('entity.statuz', $this->entity());
+            $current = set_error_handler(null);
+            restore_error_handler();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame($handler, $current);
+    }
+
+    #[PHPUnit\Test]
+    public function acceptsTheBaseExpressionLanguage(): void
+    {
+        $language = new RowActionExpressionLanguage(new BaseExpressionLanguage());
+
+        $this->assertTrue($language->evaluate('entity.getStatus() == "pending"', $this->entity()));
+    }
+
+    /**
+     * Symfony 8.2+ wraps `security.expression_language` in this class, which
+     * does not extend the Security component's ExpressionLanguage.
+     */
+    #[PHPUnit\Test]
+    public function acceptsTheCompiledExpressionLanguageDecorator(): void
+    {
+        $class = 'Symfony\\Component\\ExpressionLanguage\\CompiledExpressionLanguage';
+        if (!class_exists($class)) {
+            $this->markTestSkipped('CompiledExpressionLanguage requires symfony/expression-language 8.2+.');
+        }
+
+        $compiled = new $class(new ExpressionLanguage());
+        $this->assertInstanceOf(BaseExpressionLanguage::class, $compiled);
+
+        $language = new RowActionExpressionLanguage($compiled, debug: true);
+
+        $this->assertTrue($language->evaluate('entity.getStatus() == "pending"', $this->entity()));
     }
 }
