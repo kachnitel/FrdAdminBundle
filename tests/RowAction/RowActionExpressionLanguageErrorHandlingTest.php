@@ -17,6 +17,15 @@ use Symfony\Component\Security\Core\Authorization\ExpressionLanguage;
 #[PHPUnit\Group('expression-language')]
 final class RowActionExpressionLanguageErrorHandlingTest extends TestCase
 {
+    /**
+     * Typed as a plain string so PHPStan gives the same result whether or not
+     * the installed Symfony version has the class.
+     */
+    private function compiledExpressionLanguageClass(): string
+    {
+        return 'Symfony\\Component\\ExpressionLanguage\\CompiledExpressionLanguage';
+    }
+
     private function entity(): object
     {
         return new class {
@@ -175,7 +184,7 @@ final class RowActionExpressionLanguageErrorHandlingTest extends TestCase
     #[PHPUnit\Test]
     public function acceptsTheCompiledExpressionLanguageDecorator(): void
     {
-        $class = 'Symfony\\Component\\ExpressionLanguage\\CompiledExpressionLanguage';
+        $class = $this->compiledExpressionLanguageClass();
         if (!class_exists($class)) {
             $this->markTestSkipped('CompiledExpressionLanguage requires symfony/expression-language 8.2+.');
         }
