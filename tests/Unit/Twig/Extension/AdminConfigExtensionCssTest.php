@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Extension;
 
 use Kachnitel\AdminBundle\Twig\Extension\AdminConfigExtension;
+use Kachnitel\AdminBundle\Twig\Runtime\AdminCssRuntime;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
+use Twig\RuntimeLoader\FactoryRuntimeLoader;
 
 #[PHPUnit\CoversClass(AdminConfigExtension::class)]
+#[PHPUnit\CoversClass(AdminCssRuntime::class)]
 #[PHPUnit\Group('theme')]
 final class AdminConfigExtensionCssTest extends TestCase
 {
@@ -43,7 +46,7 @@ final class AdminConfigExtensionCssTest extends TestCase
 
     public function testRejectsInvalidMacroName(): void
     {
-        $this->expectExceptionMessage('Invalid theme macro name');
+        $this->expectExceptionMessageIsOrContains('Invalid theme macro name');
 
         $this->render('scratch', 'old() }}{{ 1');
     }
@@ -117,7 +120,10 @@ final class AdminConfigExtensionCssTest extends TestCase
             'child' => "{% extends 'base' %}{% macro old() %}child-old{% endmacro %}",
             'page' => $source,
         ]));
-        $twig->addExtension(new AdminConfigExtension(null, $theme, $logger, $debug));
+        $twig->addExtension(new AdminConfigExtension(null, $theme));
+        $twig->addRuntimeLoader(new FactoryRuntimeLoader([
+            AdminCssRuntime::class => static fn (): AdminCssRuntime => new AdminCssRuntime($theme, $logger, $debug),
+        ]));
 
         return $twig->render('page', $context);
     }

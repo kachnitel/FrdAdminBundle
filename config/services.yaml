@@ -77,7 +77,6 @@ services:
         arguments:
             $baseLayout: '%kachnitel_admin.base_layout%'
             $theme: '%kachnitel_admin.theme%'
-            $debug: '%kernel.debug%'
         tags: ['twig.extension']
 
     # Twig Runtimes
@@ -104,6 +103,13 @@ services:
         arguments:
             $accessibilityChecker: '@Kachnitel\AdminBundle\Twig\Runtime\ActionAccessibilityChecker'
             $authChecker: '@?security.authorization_checker'
+        tags: ['twig.runtime']
+
+    # AdminCssRuntime — provides theme macros for CSS and JS includes
+    Kachnitel\AdminBundle\Twig\Runtime\AdminCssRuntime:
+        arguments:
+            $theme: '%kachnitel_admin.theme%'
+            $debug: '%kernel.debug%'
         tags: ['twig.runtime']
 
     # LiveComponents
