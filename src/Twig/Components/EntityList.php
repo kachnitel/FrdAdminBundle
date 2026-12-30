@@ -69,6 +69,9 @@ use PHPMD\Rule\ExcessivePublicCount;
 /**
  * spread across many small methods; extracting the largest ones would not be enough.
  *
+ * The component name and embedding props are public API (docs/PUBLIC_API.md);
+ * this class is not.
+ *
  * @internal
  */
 #[SuppressWarnings(ExcessiveClassComplexity::class)]

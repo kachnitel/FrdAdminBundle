@@ -87,8 +87,6 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * the same commit.
  *
  * @see AdminEntityVoter
- *
- * @internal
  */
 class ObjectAuthorizationChecker
 {

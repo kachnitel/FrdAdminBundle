@@ -130,7 +130,7 @@ kachnitel_admin:
 
 ### Creating a Custom Theme
 
-Create a Twig file with macros for each CSS class category:
+To change only some classes, [extend a built-in theme](#extending-a-built-in-theme) instead. A theme written from scratch must define every macro, including ones added in later releases:
 
 ```twig
 {# templates/admin/theme.html.twig #}
@@ -163,22 +163,23 @@ kachnitel_admin:
 
 ### Extending a Built-in Theme
 
-You can start from an existing theme and override specific macros:
+This is the recommended way to customize a theme. `{% extends %}` a built-in theme and define only the macros you want to change. Every other macro is inherited, including macros added in later releases.
 
 ```twig
 {# templates/admin/theme.html.twig #}
-{# Import all macros from Bootstrap theme #}
-{% import '@KachnitelAdmin/theme/bootstrap.html.twig' as bootstrap %}
+{% extends '@KachnitelAdmin/theme/bootstrap.html.twig' %}
 
-{# Re-export with modifications #}
+{# replace a macro #}
 {% macro btn_primary() %}btn btn-lg btn-primary{% endmacro %}
-{% macro btn_danger() %}{{ bootstrap.btn_danger() }} text-uppercase{% endmacro %}
 
-{# Re-export unchanged macros #}
-{% macro form_input() %}{{ bootstrap.form_input() }}{% endmacro %}
-{% macro table() %}{{ bootstrap.table() }}{% endmacro %}
-{# ... etc #}
+{# append to the original #}
+{% macro btn_danger() %}
+    {%- import '@KachnitelAdmin/theme/bootstrap.html.twig' as base -%}
+    {{ base.btn_danger() }} text-uppercase
+{%- endmacro %}
 ```
+
+A theme that only `import`s a built-in theme and re-declares its macros does not inherit new ones. Switch it to `extends`.
 
 ### Available CSS Macros
 

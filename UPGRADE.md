@@ -1,6 +1,6 @@
 # Upgrade Guide
 
-**This bundle is pre-1.0.** Breaking changes are expected between minor versions. This guide covers migration paths for significant API changes.
+Migration paths for significant changes. What counts as a breaking change is defined in [Public API and Versioning](docs/PUBLIC_API.md).
 
 ## Table of Contents
 
@@ -10,11 +10,15 @@
 
 ## General Policy
 
-Until 1.0 is released:
+From 1.0:
 
-- **Minor version bumps** (`0.x` → `0.y`) may include breaking changes. Read the [CHANGELOG](../CHANGELOG.md) before upgrading.
-- **Patch releases** (`0.x.y` → `0.x.z`) are safe — only bug fixes and documentation.
-- Doctrine ORM 3.5+, PHP 8.4+, Symfony 7.4+/8.x required.
+- **Major releases** may break the [public API](docs/PUBLIC_API.md). Each break is listed here.
+- **Minor releases** add features without breaking the public API.
+- **Patch releases** contain bug fixes and documentation.
+- A security fix may change behaviour in a minor or patch release; the CHANGELOG says so.
+- Requires Doctrine ORM 3.5+, PHP 8.4+, Symfony 7.4+/8.x.
+
+The entries below marked `0.x` describe changes made before 1.0.
 
 ## Upgrading
 
@@ -307,6 +311,6 @@ The following are **not** breaking changes, just clarifications:
 
 ## Getting Help
 
-- Check the [CHANGELOG](../CHANGELOG.md) for detailed breaking change notes
+- Check the [CHANGELOG](CHANGELOG.md) for detailed breaking change notes
 - Review relevant feature guides (e.g., [Forms](FORMS.md), [Inline Editing](INLINE_EDIT.md))
 - Open an issue if you hit a migration blocker

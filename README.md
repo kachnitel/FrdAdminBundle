@@ -309,6 +309,7 @@ kachnitel_admin:
 |-------|-------------|
 | [Assets](docs/ASSETS.md) | AssetMapper and Webpack Encore setup |
 | [Development](docs/DEVELOPMENT.md) | Contributing and running tests |
+| [Public API](docs/PUBLIC_API.md) | What semantic versioning covers |
 | [Upgrade Guide](UPGRADE.md) | Migrating between major versions |
 
 <details>

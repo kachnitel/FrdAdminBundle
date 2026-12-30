@@ -38,8 +38,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  *     AdminEntityVoter::ADMIN_EDIT
  * );
  * ```
- *
- * @internal
  */
 class ColumnPermissionService
 {

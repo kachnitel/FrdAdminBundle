@@ -15,8 +15,6 @@ use Kachnitel\AdminBundle\Utils\ObjectHelper;
  * This service scans all Doctrine-managed entities and finds those
  * marked with the #[Admin] attribute, enabling auto-discovery of
  * admin-managed entities without YAML configuration.
- *
- * @internal
  */
 class EntityDiscoveryService
 {
