@@ -14,11 +14,10 @@
  #                                       rendered as "Details…" when nothing overflows
  # @var AdminColumn|null columnAttr    - The collection's AdminColumn attribute instance (optional, may be used for custom item rendering)
  #}
-{% import kachnitel_admin_theme as css %}
 
-<ul class="{{ css.collection_list() }}">
+<ul class="{{ admin_css('collection_list') }}">
     {% for item in items %}
-        <li class="{{ css.collection_list_item() }}">
+        <li class="{{ admin_css('collection_list_item') }}">
             {% set itemUrl = admin_entity_url(item, true) %}
             {% set itemLabel = admin_entity_label(item, columnAttr.collectionLabelMethod) %}
             {%- if itemUrl -%}
@@ -29,10 +28,10 @@
         </li>
     {% endfor %}
     {% if overflow > 0 or (dialogTrigger ?? false) %}
-        <li class="{{ css.collection_list_item() }} {{ css.text_muted() }}">
+        <li class="{{ admin_css('collection_list_item') }} {{ admin_css('text_muted') }}">
             {%- if dialogTrigger ?? false -%}
                 <button type="button"
-                        class="{{ css.btn_link() }}"
+                        class="{{ admin_css('btn_link') }}"
                         data-action="admin-collection-dialog#open">
                     {{- overflow > 0 ? '+ ' ~ overflow ~ ' more…' : 'Details…'|trans -}}
                 </button>

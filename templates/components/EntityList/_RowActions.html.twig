@@ -16,13 +16,11 @@
  # @var bool        isRowEditing     - Whether this specific row is in inline-edit mode
  #}
 
-{% import kachnitel_admin_theme as css %}
-
 <td class="actions">
     {% if isRowEditing %}
         <button
             type="button"
-            class="{{ css.btn_sm() }} {{ css.btn_secondary() }}"
+            class="{{ admin_css('btn_sm') }} {{ admin_css('btn_secondary') }}"
             data-action="live#update"
             data-model="editingRowId"
             data-value=""

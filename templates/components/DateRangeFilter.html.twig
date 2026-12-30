@@ -1,12 +1,10 @@
-{% import kachnitel_admin_theme as css %}
-
 <div {{ attributes }}>
     {% if compact %}
         {% set popoverId = 'daterange-popover-' ~ column ~ '-' ~ random() %}
         <button
             type="button"
             popovertarget="{{ popoverId }}"
-            class="{{ css.btn_outline_secondary() }} {{ css.btn_sm() }}"
+            class="{{ admin_css('btn_outline_secondary') }} {{ admin_css('btn_sm') }}"
         >
             📅
             {% if from or to %}
@@ -26,12 +24,12 @@
             {% endif %}
         </button>
         <div popover id="{{ popoverId }}" style="position-area: top; margin: 1em;">
-            <label for="{{ popoverId }}-from" class="{{ css.form_label_sm() }}">{{ column }}</label>
-            <div class="{{ css.float_end() }}">
+            <label for="{{ popoverId }}-from" class="{{ admin_css('form_label_sm') }}">{{ column }}</label>
+            <div class="{{ admin_css('float_end') }}">
                 {% if from or to %}
                     <button
                         type="button"
-                        class="{{ css.btn_link() }} {{ css.btn_sm() }}"
+                        class="{{ admin_css('btn_link') }} {{ admin_css('btn_sm') }}"
                         data-action="live#action"
                         data-live-action-param="clear"
                     >
@@ -39,23 +37,23 @@
                     </button>
                 {% endif %}
 
-                <button type="button" class="{{ css.btn_close() }}" aria-label="Close" popovertarget="{{ popoverId }}"></button>
+                <button type="button" class="{{ admin_css('btn_close') }}" aria-label="Close" popovertarget="{{ popoverId }}"></button>
             </div>
 
-            <div class="{{ css.flex_center() }} {{ css.gap_sm() }}">
+            <div class="{{ admin_css('flex_center') }} {{ admin_css('gap_sm') }}">
                 <input
                     id="{{ popoverId }}-from"
                     type="date"
-                    class="{{ css.form_input_sm() }}"
+                    class="{{ admin_css('form_input_sm') }}"
                     data-model="from"
                     value="{{ from|default('') }}"
                     placeholder="From"
                 >
-                <span class="{{ css.text_muted() }}">–</span>
+                <span class="{{ admin_css('text_muted') }}">–</span>
                 <input
                     id="{{ popoverId }}-to"
                     type="date"
-                    class="{{ css.form_input_sm() }}"
+                    class="{{ admin_css('form_input_sm') }}"
                     data-model="to"
                     value="{{ to|default('') }}"
                     placeholder="To"
@@ -64,19 +62,19 @@
         </div>
     {% else %}
         <div
-            class="{{ css.flex_center() }} {{ css.gap_sm() }}"
+            class="{{ admin_css('flex_center') }} {{ admin_css('gap_sm') }}"
         >
             <input
                 type="date"
-                class="{{ css.form_input_sm() }}"
+                class="{{ admin_css('form_input_sm') }}"
                 data-model="from"
                 value="{{ from|default('') }}"
                 placeholder="From"
             >
-            <span class="{{ css.text_muted() }}">–</span>
+            <span class="{{ admin_css('text_muted') }}">–</span>
             <input
                 type="date"
-                class="{{ css.form_input_sm() }}"
+                class="{{ admin_css('form_input_sm') }}"
                 data-model="to"
                 value="{{ to|default('') }}"
                 placeholder="To"

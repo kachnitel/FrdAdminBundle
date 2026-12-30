@@ -1,5 +1,3 @@
-{% import kachnitel_admin_theme as css %}
-
 {% if columnMeta and columnMeta.template %}
     {# Custom template specified in ColumnMetadata — highest priority #}
     {{ include(columnMeta.template, {
@@ -51,7 +49,7 @@
         hover-CSS upgrade path (see theme/bootstrap.html.twig). #}
     {% set fieldComponent = admin_field_component_name(entity, slot) %}
     {% if fieldComponent %}
-        <span class="{{ css.field_editable_cell() }}">
+        <span class="{{ admin_css('field_editable_cell') }}">
             {{ component(fieldComponent, {
                 entity: entity,
                 property: slot,

@@ -15,8 +15,6 @@
  # not here. This partial renders whatever it receives.
  #}
 
-{% import kachnitel_admin_theme as css %}
-
 {% set entityId = entity.id is defined and entity.id is not null ? entity.id : null %}
 
 {% if action.template %}
@@ -37,7 +35,7 @@
           {% if action.confirmMessage %}onsubmit="return confirm('{{ action.confirmMessage|e('js') }}');"{% endif %}>
         <input type="hidden" name="_method" value="{{ action.method }}">
         <input type="hidden" name="_token" value="{{ csrf_token(action.name ~ '_' ~ (entityId ?? '')) }}">
-        <button type="submit" class="{{ action.cssClass|default(css.btn_outline_primary() ~ ' ' ~ css.btn_sm()) }}"
+        <button type="submit" class="{{ action.cssClass|default(admin_css('btn_outline_primary') ~ ' ' ~ admin_css('btn_sm')) }}"
                 title="{{ action.label }}">
             {% if action.icon %}{{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: action.icon}) }}{% else %}{{ action.label }}{% endif %}
         </button>
@@ -45,7 +43,7 @@
 {% else %}
     {# Link-based action #}
     <a href="{% if action.route %}{{ path(action.route, action.routeParams|merge(entityId is not null ? {id: entityId} : {})) }}{% elseif action.url %}{{ action.url }}{% else %}{{ admin_object_path(entity, action.name) }}{% endif %}"
-       class="{{ action.cssClass|default(css.btn_outline_primary() ~ ' ' ~ css.btn_sm()) }}"
+       class="{{ action.cssClass|default(admin_css('btn_outline_primary') ~ ' ' ~ admin_css('btn_sm')) }}"
        title="{{ action.label }}"
        {% if action.openInNewTab %}target="_blank" rel="noopener"{% endif %}
        {% if action.confirmMessage %}onclick="return confirm('{{ action.confirmMessage|e('js') }}');"{% endif %}>

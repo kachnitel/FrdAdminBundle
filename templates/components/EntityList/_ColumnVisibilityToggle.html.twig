@@ -9,11 +9,9 @@
  # @var array columnLabels - Map of column name => label
  #}
 
-{% import kachnitel_admin_theme as css %}
-
 <div class="admin-column-visibility">
-    <details class="{{ css.inline_block() }}" style="position: relative;">
-        <summary class="{{ css.btn_outline_secondary() }} {{ css.btn_sm() }}" style="cursor: pointer; list-style: none;">
+    <details class="{{ admin_css('inline_block') }}" style="position: relative;">
+        <summary class="{{ admin_css('btn_outline_secondary') }} {{ admin_css('btn_sm') }}" style="cursor: pointer; list-style: none;">
             Columns
         </summary>
         <div style="position: absolute; z-index: 1000; min-width: 200px; background: white; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.15); margin-top: 4px; right: 0;">
@@ -21,7 +19,7 @@
                 <label style="display: block; padding: 4px 16px; cursor: pointer; white-space: nowrap;" class="hover-bg-light">
                     <input
                         type="checkbox"
-                        class="{{ css.form_checkbox() }}"
+                        class="{{ admin_css('form_checkbox') }}"
                         value="{{ column }}"
                         {% if column not in hiddenColumns %}checked{% endif %}
                         data-action="live#action"

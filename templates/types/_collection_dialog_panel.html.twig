@@ -6,7 +6,6 @@
  #
  # Variables (from the including template): entity, property, dialogId, ownerClass, targetClass
  #}
-{% import kachnitel_admin_theme as css %}
 
 {% set targetClass = admin_get_association_type(entity, property) %}
 {# Owner class is part of the id: two owner classes sharing an id and a property name (e.g. in
@@ -17,24 +16,24 @@
 
 {# Theme macros provide the wide layout and shared backdrop hook. #}
 <dialog id="{{ dialogId }}"
-        class="{{ css.dialog_wide() }} admin-inline-dialog"
+        class="{{ admin_css('dialog_wide') }} admin-inline-dialog"
         aria-labelledby="{{ dialogId }}-title"
         aria-modal="true"
         data-admin-collection-dialog-target="dialog"
         data-action="click->admin-collection-dialog#backdrop turbo:before-cache@window->admin-collection-dialog#close">
-    <div class="{{ css.dialog_header() }}">
-        <span id="{{ dialogId }}-title" class="{{ css.dialog_title() }}">
+    <div class="{{ admin_css('dialog_header') }}">
+        <span id="{{ dialogId }}-title" class="{{ admin_css('dialog_title') }}">
             {{ property|humanize }}
             <a href="{{ collectionUrl }}"
-               class="{{ css.btn_link() }}"
+               class="{{ admin_css('btn_link') }}"
                title="View all in list">↗</a>
         </span>
         <button type="button"
-                class="{{ css.btn_close() }}"
+                class="{{ admin_css('btn_close') }}"
                 data-action="admin-collection-dialog#close">{{ 'Close'|trans }}</button>
     </div>
 
-    <div class="{{ css.dialog_body() }}">
+    <div class="{{ admin_css('dialog_body') }}">
         {# loading: "lazy" is REQUIRED inside a closed <dialog> — eager mounting breaks silently.
             See InlineEntityForm's docblock. `key` keeps one stable instance per cell. #}
         {{ component('K:Admin:EntityListEmbedded', {

@@ -9,11 +9,9 @@
  # @var bool showArchived - Current toggle state
  #}
 
-{% import kachnitel_admin_theme as css %}
-
 <button
     type="button"
-    class="{{ css.btn_outline_secondary() }} {{ css.btn_sm() }}"
+    class="{{ admin_css('btn_outline_secondary') }} {{ admin_css('btn_sm') }}"
     data-action="live#action"
     data-live-action-param="toggleArchive"
     title="{{ showArchived ? 'Hide archived' : 'Show archived' }}"

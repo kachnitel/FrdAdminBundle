@@ -10,13 +10,12 @@
  # Stimulus controller; the list itself is K:Admin:EntityListEmbedded with a signed
  # `scope` prop that CollectionScopeResolver authorizes on every query.
  #}
-{% import kachnitel_admin_theme as css %}
 {% set count = value|length %}
 
 <span data-controller="admin-collection-dialog"
       data-admin-collection-dialog-dialog-id-value="{{ dialogId }}">
     <button type="button"
-            class="{{ css.btn_outline_primary() }} {{ css.btn_sm() }}"
+            class="{{ admin_css('btn_outline_primary') }} {{ admin_css('btn_sm') }}"
             data-action="admin-collection-dialog#open"
             {% if count == 0 %}disabled{% endif %}>{{ count }} {{ property|humanize|lower }}</button>
 

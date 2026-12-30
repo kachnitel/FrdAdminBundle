@@ -17,7 +17,6 @@
  # @var bool|null  embedded - True inside an EntityListEmbedded; collectionDialog then falls back
  #                            to the plain count/link cell (dialogs don't nest)
  #}
-{% import kachnitel_admin_theme as css %}
 
 {% set collectionUrl    = admin_collection_url(entity, property, true) %}
 {% set columnAttr       = admin_column_attribute(entity, property) %}
@@ -35,7 +34,7 @@
 
 {% if count == 0 %}
 
-    <span class="{{ css.text_muted() }}">-</span>
+    <span class="{{ admin_css('text_muted') }}">-</span>
 
 {% elseif columnAttr is not null and columnAttr.collectionDisplay %}
 
@@ -50,13 +49,13 @@
     {% if columnAttr.collectionCollapsible %}
 
         {% if overflowDialog %}<div data-controller="admin-collection-dialog" data-admin-collection-dialog-dialog-id-value="{{ dialogId }}">{% endif %}
-        <details class="{{ css.collection_details() }}">
-            <summary class="{{ css.collection_summary() }}">
+        <details class="{{ admin_css('collection_details') }}">
+            <summary class="{{ admin_css('collection_summary') }}">
                 <span>{{ countLabel }}</span>
                 {% if collectionUrl %}
                     {# stopPropagation prevents the click from toggling the <details> #}
                     <a href="{{ collectionUrl }}"
-                       class="{{ css.btn_link() }} {{ css.collection_view_all() }}"
+                       class="{{ admin_css('btn_link') }} {{ admin_css('collection_view_all') }}"
                        onclick="event.stopPropagation()"
                        title="View all in list">↗</a>
                 {% endif %}
@@ -80,12 +79,12 @@
 
     {% else %}
 
-        <div class="{{ css.collection_inline() }}"{% if overflowDialog %} data-controller="admin-collection-dialog" data-admin-collection-dialog-dialog-id-value="{{ dialogId }}"{% endif %}>
-            <div class="{{ css.collection_inline_header() }}">
+        <div class="{{ admin_css('collection_inline') }}"{% if overflowDialog %} data-controller="admin-collection-dialog" data-admin-collection-dialog-dialog-id-value="{{ dialogId }}"{% endif %}>
+            <div class="{{ admin_css('collection_inline_header') }}">
                 <span>{{ countLabel }}</span>
                 {% if collectionUrl %}
                     <a href="{{ collectionUrl }}"
-                       class="{{ css.btn_link() }} {{ css.collection_view_all() }}"
+                       class="{{ admin_css('btn_link') }} {{ admin_css('collection_view_all') }}"
                        title="View all in list">↗</a>
                 {% endif %}
             </div>

@@ -8,8 +8,6 @@
  #}
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
-{% import kachnitel_admin_theme as css %}
-
 {% block title %}{{ entityLabel|default(entityClass|split('\\')|last) }} · {{ admin_entity_label(entity) }}{% endblock %}
 
 {% block headerTitle %}
@@ -35,7 +33,7 @@
 {% block content %}
   {{ include('@KachnitelAdmin/admin/_archive_banner.html.twig') }}
 
-  <table class="{{ css.table_simple() }}">
+  <table class="{{ admin_css('table_simple') }}">
     <tbody>
       {% for property, value in admin_get_entity_data(entity) %}
         <tr>

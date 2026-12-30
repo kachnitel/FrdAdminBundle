@@ -8,14 +8,12 @@
  # @var object entity - The entity row (provides entity.id for the LiveArg)
  #}
 
-{% import kachnitel_admin_theme as css %}
-
 {% set entityId = entity.id is defined and entity.id is not null ? entity.id : null %}
 
 {% if entityId is not null %}
     <button
         type="button"
-        class="{{ css.btn_sm() }} {{ css.btn_outline_primary() }}"
+        class="{{ admin_css('btn_sm') }} {{ admin_css('btn_outline_primary') }}"
         data-action="live#action"
         data-live-action-param="editRow"
         data-live-id-param="{{ entityId }}"

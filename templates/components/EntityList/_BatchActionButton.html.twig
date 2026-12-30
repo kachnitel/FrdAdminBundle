@@ -13,8 +13,6 @@
  # @var string|null       listComponent   - Component name of the owning list (scopes emitted events)
  #}
 
-{% import kachnitel_admin_theme as css %}
-
 {% if action.liveComponent %}
     {# Component actions receive the full selection as LiveProps.
        The component (BatchActionComponentInterface) handles its own rendering,
@@ -44,7 +42,7 @@
         <input type="hidden" name="_token" value="{{ csrf_token('batch_' ~ action.name) }}">
         <button
             type="submit"
-            class="{{ action.cssClass|default(css.btn_outline_primary() ~ ' ' ~ css.btn_sm()) }}"
+            class="{{ action.cssClass|default(admin_css('btn_outline_primary') ~ ' ' ~ admin_css('btn_sm')) }}"
             data-batch-action="{{ action.name }}"
             {% if selectedIds|length == 0 %}disabled{% endif %}
         >

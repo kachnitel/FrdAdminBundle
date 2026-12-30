@@ -8,16 +8,14 @@
  # @var int itemsPerPage - Current items per page
  #}
 
-{% import kachnitel_admin_theme as css %}
-
 {% if paginationInfo.totalPages > 0 %}
-    <div class="pagination-wrapper {{ css.flex_between() }} {{ css.mt_3() }}">
+    <div class="pagination-wrapper {{ admin_css('flex_between') }} {{ admin_css('mt_3') }}">
         {# Items per page selector #}
         <div class="items-per-page">
-            <label for="items-per-page" class="{{ css.form_label() }} {{ css.me_2() }}">Items per page:</label>
+            <label for="items-per-page" class="{{ admin_css('form_label') }} {{ admin_css('me_2') }}">Items per page:</label>
             <select
                 id="items-per-page"
-                class="{{ css.form_select_sm() }} {{ css.inline_block() }}"
+                class="{{ admin_css('form_select_sm') }} {{ admin_css('inline_block') }}"
                 data-model="itemsPerPage"
             >
                 {% for option in allowedItemsPerPage %}
@@ -29,9 +27,9 @@
         </div>
 
         {# Pagination info and controls #}
-        <div class="pagination-info-controls {{ css.flex_center() }} {{ css.gap_lg() }}">
+        <div class="pagination-info-controls {{ admin_css('flex_center') }} {{ admin_css('gap_lg') }}">
             {# Showing X-Y of Z #}
-            <span class="{{ css.text_muted() }}">
+            <span class="{{ admin_css('text_muted') }}">
                 {% if paginationInfo.totalItems > 0 %}
                     Showing {{ paginationInfo.startItem }}-{{ paginationInfo.endItem }} of {{ paginationInfo.totalItems }}
                 {% else %}
@@ -41,11 +39,11 @@
 
             {# Page navigation #}
             <nav aria-label="Page navigation">
-                <ul class="{{ css.pagination() }}">
+                <ul class="{{ admin_css('pagination') }}">
                     {# Previous button #}
-                    <li class="{{ page <= 1 ? css.page_item_disabled() : css.page_item() }}">
+                    <li class="{{ page <= 1 ? admin_css('page_item_disabled') : admin_css('page_item') }}">
                         <button
-                            class="{{ css.page_link() }}"
+                            class="{{ admin_css('page_link') }}"
                             data-action="live#action"
                             data-live-action-param="previousPage"
                             {% if page <= 1 %}disabled{% endif %}
@@ -55,16 +53,16 @@
                     </li>
 
                     {# Page number display #}
-                    <li class="{{ css.page_item_disabled() }}">
-                        <span class="{{ css.page_link() }}">
+                    <li class="{{ admin_css('page_item_disabled') }}">
+                        <span class="{{ admin_css('page_link') }}">
                             Page {{ page }} of {{ paginationInfo.totalPages }}
                         </span>
                     </li>
 
                     {# Next button #}
-                    <li class="{{ page >= paginationInfo.totalPages ? css.page_item_disabled() : css.page_item() }}">
+                    <li class="{{ page >= paginationInfo.totalPages ? admin_css('page_item_disabled') : admin_css('page_item') }}">
                         <button
-                            class="{{ css.page_link() }}"
+                            class="{{ admin_css('page_link') }}"
                             data-action="live#action"
                             data-live-action-param="nextPage"
                             {% if page >= paginationInfo.totalPages %}disabled{% endif %}

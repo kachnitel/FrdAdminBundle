@@ -12,9 +12,7 @@
  # @var string|null       listComponent  - Component name of the owning list (scopes emitted events)
  #}
 
-{% import kachnitel_admin_theme as css %}
-
-<div class="admin-batch-actions {{ css.flex_center() }} {{ css.gap_md() }}">
+<div class="admin-batch-actions {{ admin_css('flex_center') }} {{ admin_css('gap_md') }}">
     {# Built-in batch delete — always present when batch actions bar is shown #}
     <twig:K:Admin:Action:Delete
         :selectedIds="selectedIds"

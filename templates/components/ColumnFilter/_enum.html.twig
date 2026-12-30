@@ -1,4 +1,3 @@
-{% import kachnitel_admin_theme as css %}
 {% if filterMetadata.multiple|default(false) %}
     <twig:K:Admin:EnumMultiFilter
         :column="column"
@@ -10,7 +9,7 @@
     />
 {% else %}
     <select
-        class="{{ css.form_input_sm() }}"
+        class="{{ admin_css('form_input_sm') }}"
         data-model="value"
     >
         {% if filterMetadata.showAllOption ?? true %}

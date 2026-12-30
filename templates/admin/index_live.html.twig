@@ -10,8 +10,6 @@
  #}
 {% extends kachnitel_admin_base_layout ?: '@KachnitelAdmin/admin/base.html.twig' %}
 
-{% import kachnitel_admin_theme as css %}
-
 {% block title %}
     {{ title|default(entityLabel|default(entityShortClass)) }}
 {% endblock %}
@@ -22,7 +20,7 @@
 
 {% block headerButtons %}
     {% if admin_action_accessible(entityShortClass, 'new') %}
-        <a href="{{ admin_object_path(entityClass, 'new', { class: entityShortClass }) }}" class="{{ css.btn_primary() }}">
+        <a href="{{ admin_object_path(entityClass, 'new', { class: entityShortClass }) }}" class="{{ admin_css('btn_primary') }}">
             {% block newButtonLabel %}
                 ➕ New
             {% endblock %}

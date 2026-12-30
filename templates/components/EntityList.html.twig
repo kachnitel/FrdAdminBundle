@@ -11,7 +11,6 @@
  # @var bool showArchived - Whether archived rows are shown
  #}
 
-{% import kachnitel_admin_theme as css %}
 {% set dataSource = this.dataSource %}
 {% set isDoctrineEntity = this.isDoctrineEntity() %}
 {% set showBatchColumn = this.canBatchDelete() %}
@@ -29,10 +28,10 @@
     {% block tableControls %}
         {# Global Search + Archive Toggle #}
         {% set searchColumnLabels = this.globalSearchColumnLabels %}
-        <div class="admin-global-search {{ css.mb_3() }}" style="display:flex;align-items:center;gap:0.5rem;">
+        <div class="admin-global-search {{ admin_css('mb_3') }}" style="display:flex;align-items:center;gap:0.5rem;">
             <input
                 type="text"
-                class="{{ css.form_input() }}"
+                class="{{ admin_css('form_input') }}"
                 placeholder="Search…"
                 data-model="search"
                 value="{{ this.search }}"
@@ -78,15 +77,15 @@
         {% endblock %}
     </div>
 
-    <div class="{{ css.overflow_x_auto() }}">
-    <table class="{{ css.table() }}">
-        <thead class="{{ css.table_header() }}">
+    <div class="{{ admin_css('overflow_x_auto') }}">
+    <table class="{{ admin_css('table') }}">
+        <thead class="{{ admin_css('table_header') }}">
             <tr>
                 {% if showBatchColumn %}
                     <th>
                         <input
                             type="checkbox"
-                            class="{{ css.form_checkbox() }}"
+                            class="{{ admin_css('form_checkbox') }}"
                             data-batch-select-target="master"
                             data-action="change->batch-select#toggleAll"
                         >
@@ -146,12 +145,12 @@
                 {% set entityId = this.getEntityId(entity) %}
                 {% set rowEditing = isDoctrineEntity and this.isRowEditing(entity) %}
                 {% set isArchived = archiveConfig is not null and this.isArchivedRow(entity) %}
-                <tr {% if isArchived %}class="{{ css.row_archived() }}"{% endif %}>
+                <tr {% if isArchived %}class="{{ admin_css('row_archived') }}"{% endif %}>
                     {% if showBatchColumn %}
                         <td>
                             <input
                                 type="checkbox"
-                                class="{{ css.form_checkbox() }}"
+                                class="{{ admin_css('form_checkbox') }}"
                                 value="{{ entityId }}"
                                 {% if entityId in this.selectedIds %}checked{% endif %}
                                 data-model="selectedIds[]"
@@ -203,7 +202,7 @@
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="{{ this.columnSlots|length + (showBatchColumn ? 2 : 1) }}" class="{{ css.text_center() }} {{ css.text_muted() }} {{ css.py_4() }}">
+                    <td colspan="{{ this.columnSlots|length + (showBatchColumn ? 2 : 1) }}" class="{{ admin_css('text_center') }} {{ admin_css('text_muted') }} {{ admin_css('py_4') }}">
                         No {{ dataSource.label }} found.
                     </td>
                 </tr>

@@ -18,26 +18,25 @@
  # Variables (injected by LiveCollectionTrait / ComponentWithFormTrait):
  # @var \Symfony\Component\Form\FormView form - The current form view
  #}
-{% import kachnitel_admin_theme as css %}
 
 <div {{ attributes }}>
   {% form_theme form '@KachnitelAdmin/form/admin_compact.html.twig' %}
   {% if saveError %}
-    <div role="alert" class="{{ css.alert_danger() }}">{{ saveError|trans }}</div>
+    <div role="alert" class="{{ admin_css('alert_danger') }}">{{ saveError|trans }}</div>
   {% endif %}
   {{ form(form) }}
 
-  <div class="{{ css.mt_3() }} {{ css.flex_between() }}">
+  <div class="{{ admin_css('mt_3') }} {{ admin_css('flex_between') }}">
     <button type="button"
             data-action="live#action"
             data-live-action-param="save"
-            class="{{ css.btn_primary() }}">
+            class="{{ admin_css('btn_primary') }}">
       {{ 'Save & Close'|trans }}
     </button>
 
     <button type="button"
             data-action="admin-inline-add#close"
-            class="{{ css.btn_secondary() }}">
+            class="{{ admin_css('btn_secondary') }}">
       {{ 'Cancel'|trans }}
     </button>
   </div>

@@ -23,11 +23,6 @@
  #
  #   {% use '@KachnitelAdmin/form/admin_compact.html.twig' %}
  #   {% block checkbox_row %}...{% endblock %}
- #
- # NOTE: the `{% import kachnitel_admin_theme as css %}` is placed inside the
- # block rather than at the template level. Symfony's FormRenderer calls
- # displayBlock() directly, bypassing template-level code, so top-level imports
- # would not be available inside blocks when rendered by the form engine.
  #}
 
 {#-
@@ -40,7 +35,6 @@
 {%- endblock hidden_row -%}
 
 {%- block form_row -%}
-  {%- import kachnitel_admin_theme as css -%}
 
   {%- if compound -%}
     {#-
@@ -56,7 +50,7 @@
       See: https://symfony.com/bundles/ux-live-component/current/index.html#rendering-quirks-with-list-of-elements
     -#}
     <div id="{{ form.vars.id }}" key="{{ form.vars.id }}">
-      {{- form_label(form, null, {label_attr: {class: css.form_section_heading()}}) -}}
+      {{- form_label(form, null, {label_attr: {class: admin_css('form_section_heading')}}) -}}
       {{- form_widget(form) -}}
       {{- form_errors(form) -}}
     </div>
@@ -67,12 +61,12 @@
       input column of all other rows, then render the native checkbox and its
       descriptive label side-by-side inside that column.
     -#}
-    <div id="{{ form.vars.id }}" class="{{ css.form_row_compact() }}">
-      <span class="{{ css.form_label_compact() }}"></span>
-      <div class="{{ css.form_col_compact() }}">
-        <div class="{{ css.form_check_compact() }}">
+    <div id="{{ form.vars.id }}" class="{{ admin_css('form_row_compact') }}">
+      <span class="{{ admin_css('form_label_compact') }}"></span>
+      <div class="{{ admin_css('form_col_compact') }}">
+        <div class="{{ admin_css('form_check_compact') }}">
           {{- form_widget(form) -}}
-          {{- form_label(form, null, {label_attr: {class: css.form_check_label()}}) -}}
+          {{- form_label(form, null, {label_attr: {class: admin_css('form_check_label')}}) -}}
         </div>
         {{- form_errors(form) -}}
         {{- form_help(form) -}}
@@ -92,9 +86,9 @@
       widget, giving users a "+" shortcut to create the related entity inline
       without leaving the current form.
     -#}
-    <div id="{{ form.vars.id }}" class="{{ css.form_row_compact() }}">
-      {{- form_label(form, null, {label_attr: {class: css.form_label_compact()}}) -}}
-      <div class="{{ css.form_col_compact() }}">
+    <div id="{{ form.vars.id }}" class="{{ admin_css('form_row_compact') }}">
+      {{- form_label(form, null, {label_attr: {class: admin_css('form_label_compact')}}) -}}
+      <div class="{{ admin_css('form_col_compact') }}">
         {{- form_widget(form) -}}
         {{- form_errors(form) -}}
         {{- form_help(form) -}}
