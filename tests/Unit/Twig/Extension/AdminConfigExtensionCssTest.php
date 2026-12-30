@@ -14,27 +14,20 @@ use Twig\Loader\ArrayLoader;
 #[PHPUnit\Group('theme')]
 final class AdminConfigExtensionCssTest extends TestCase
 {
-    private const DEFAULT_THEME = '@KachnitelAdmin/theme/bootstrap.html.twig';
-
     public function testUsesMacroFromConfiguredTheme(): void
     {
         $this->assertSame('mine-old', $this->render('scratch', 'old'));
     }
 
-    public function testFallsBackToDefaultThemeForMissingMacro(): void
+    public function testMacroMissingFromConfiguredThemeRendersEmpty(): void
     {
-        $this->assertSame('default-new', $this->render('scratch', 'new'));
+        $this->assertSame('', $this->render('scratch', 'new'));
     }
 
     public function testMacroInheritedThroughExtendsIsUsed(): void
     {
         $this->assertSame('child-old', $this->render('child', 'old'));
-        $this->assertSame('default-new', $this->render('child', 'new'));
-    }
-
-    public function testMacroUnknownToBothThemesRendersEmpty(): void
-    {
-        $this->assertSame('', $this->render('scratch', 'nope'));
+        $this->assertSame('base-new', $this->render('child', 'new'));
     }
 
     public function testMacroMarkupIsNotEscaped(): void
@@ -65,9 +58,9 @@ final class AdminConfigExtensionCssTest extends TestCase
     private function renderSource(string $theme, string $source, array $context = []): string
     {
         $twig = new Environment(new ArrayLoader([
-            self::DEFAULT_THEME => '{% macro old() %}default-old{% endmacro %}{% macro new() %}default-new{% endmacro %}',
+            'base' => '{% macro old() %}base-old{% endmacro %}{% macro new() %}base-new{% endmacro %}',
             'scratch' => '{% macro old() %}mine-old{% endmacro %}{% macro marker() %}<b>x</b>{% endmacro %}',
-            'child' => "{% extends '" . self::DEFAULT_THEME . "' %}{% macro old() %}child-old{% endmacro %}",
+            'child' => "{% extends 'base' %}{% macro old() %}child-old{% endmacro %}",
             'page' => $source,
         ]));
         $twig->addExtension(new AdminConfigExtension(null, $theme));

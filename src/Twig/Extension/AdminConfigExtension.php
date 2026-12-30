@@ -17,9 +17,6 @@ use Twig\TwigFunction;
  */
 class AdminConfigExtension extends AbstractExtension implements GlobalsInterface
 {
-    /** Source of any macro the configured theme does not define. */
-    private const DEFAULT_THEME = '@KachnitelAdmin/theme/bootstrap.html.twig';
-
     /** @var array<string, TemplateWrapper> */
     private array $macroTemplates = [];
 
@@ -44,8 +41,8 @@ class AdminConfigExtension extends AbstractExtension implements GlobalsInterface
     }
 
     /**
-     * Output of the theme macro $macro: from the configured theme, else from the
-     * default theme, else an empty string.
+     * Output of the configured theme's macro $macro, or an empty string when the
+     * theme does not define it, so that new macros never break a custom theme.
      *
      * @throws \InvalidArgumentException when $macro is not a valid macro name
      */
@@ -57,11 +54,10 @@ class AdminConfigExtension extends AbstractExtension implements GlobalsInterface
         }
 
         $this->macroTemplates[$macro] ??= $twig->createTemplate(sprintf(
-            '{%% import theme as configured %%}{%% import fallback as default_theme %%}'
-            . '{{ configured.%1$s is defined ? configured.%1$s() : (default_theme.%1$s is defined ? default_theme.%1$s() : \'\') }}',
+            '{%% import theme as configured %%}{{ configured.%1$s is defined ? configured.%1$s() : \'\' }}',
             $macro,
         ));
 
-        return $this->macroTemplates[$macro]->render(['theme' => $this->theme, 'fallback' => self::DEFAULT_THEME]);
+        return $this->macroTemplates[$macro]->render(['theme' => $this->theme]);
     }
 }

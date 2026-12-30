@@ -130,7 +130,7 @@ kachnitel_admin:
 
 ### Creating a Custom Theme
 
-To change only some classes, [extend a built-in theme](#extending-a-built-in-theme) instead. A theme written from scratch gets the Bootstrap classes for any macro it does not define:
+To change only some classes, [extend a built-in theme](#extending-a-built-in-theme) instead. A theme written from scratch must supply every class itself; a macro it does not define renders as empty:
 
 ```twig
 {# templates/admin/theme.html.twig #}
@@ -179,7 +179,7 @@ This is the recommended way to customize a theme. `{% extends %}` a built-in the
 {%- endmacro %}
 ```
 
-A theme that only `import`s a built-in theme and re-declares its macros does not inherit new ones, so they fall back to Bootstrap. Prefer `extends`, especially for Tailwind.
+A theme that only `import`s a built-in theme and re-declares its macros does not inherit new ones, so those elements stay unstyled until you add them. Prefer `extends`.
 
 ### Available CSS Macros
 
@@ -209,7 +209,7 @@ Templates read theme macros through the `admin_css()` function:
 <table class="{{ admin_css('table') }}">...</table>
 ```
 
-It returns the macro from the configured theme (`kachnitel_admin_theme`), including macros the theme inherits through `extends`. If the theme has no such macro, it returns the Bootstrap theme's version, or an empty string when neither defines it. A theme that lacks a newly added macro therefore never breaks a page.
+It returns the macro from the configured theme (`kachnitel_admin_theme`), including macros the theme inherits through `extends`. If the theme has no such macro, it returns an empty string: the element renders without those classes and the page still works. After upgrading, check the CHANGELOG for new macros you may want to add.
 
 Use `admin_css()` in your template overrides too. Importing the theme and calling `css.btn_primary()` still works, but has no fallback.
 

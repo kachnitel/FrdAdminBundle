@@ -69,7 +69,7 @@ You can also override component templates and partials under `components/`, but 
 
 ## Themes
 
-Macro names are public. New macros may be added in minor releases: a theme that does not define one gets the Bootstrap theme's version through `admin_css()`, so nothing breaks. Renaming or removing a macro is a breaking change. The CSS classes a macro returns and the surrounding HTML are not covered.
+Macro names are public. New macros may be added in minor releases: a theme that does not define one gets an empty string from `admin_css()`, so the element is unstyled but nothing breaks. Renaming or removing a macro is a breaking change. The CSS classes a macro returns and the surrounding HTML are not covered.
 
 Custom themes should [extend a built-in theme](TEMPLATE_OVERRIDES.md#extending-a-built-in-theme), so that new macros match their styling.
 
