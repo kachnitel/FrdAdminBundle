@@ -211,7 +211,7 @@ Templates read theme macros through the `admin_css()` function:
 
 It returns the macro from the configured theme (`kachnitel_admin_theme`), including macros the theme inherits through `extends`. If the theme has no such macro, it returns an empty string: the element renders without those classes and the page still works. After upgrading, check the CHANGELOG for new macros you may want to add.
 
-Use `admin_css()` in your template overrides too. Importing the theme and calling `css.btn_primary()` still works, but has no fallback.
+Use `admin_css()` in your template overrides too. Importing the theme and calling `css.btn_primary()` still works, but fails with an error if the theme lacks that macro.
 
 ## Template Hierarchy
 
