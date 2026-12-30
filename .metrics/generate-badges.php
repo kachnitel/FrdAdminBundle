@@ -62,6 +62,13 @@ $coverage = $coverageMatches[1] ?? '0.00';
 $coverageInt = (int)round((float)$coverage);
 $coverageColor = $coverageInt >= 80 ? 'brightgreen' : ($coverageInt >= 60 ? 'yellow' : 'red');
 
+// If risky/failed, dump a list of failures/warnings to a file
+if ($hasIssues) {
+    $issuesFile = $projectRoot . '/.metrics/test-issues.log';
+    file_put_contents($issuesFile, $phpunitOutput);
+    echo "\n⚠️  Test issues found. See .metrics/test-issues.log\n";
+}
+
 // ── PHPStan ──────────────────────────────────────────────────────────────
 
 echo "Running PHPStan...\n";
