@@ -40,6 +40,8 @@ Functions:
 - Entity data: `admin_get_entity_data`, `admin_get_entity_columns`, `admin_get_property_type`, `admin_get_association_type`, `admin_is_association`, `admin_is_collection`, `admin_entity_label`, `admin_real_class`, `admin_is_archived`
 - Columns: `admin_column_attribute`, `admin_column_templates`, `admin_entity_column_templates`, `admin_field_component_name`, `admin_is_path_column`, `admin_path_cell`
 
+- Theme: `admin_css`
+
 Filters: `admin_get_route`, `admin_has_route`.
 
 ## Twig components
@@ -67,9 +69,9 @@ You can also override component templates and partials under `components/`, but 
 
 ## Themes
 
-A custom theme should [extend a built-in theme](TEMPLATE_OVERRIDES.md#extending-a-built-in-theme). Macro names are public: new macros may be added in minor releases, while renaming or removing one is a breaking change. The CSS classes a macro returns and the surrounding HTML are not covered.
+Macro names are public. New macros may be added in minor releases: a theme that does not define one gets the Bootstrap theme's version through `admin_css()`, so nothing breaks. Renaming or removing a macro is a breaking change. The CSS classes a macro returns and the surrounding HTML are not covered.
 
-A theme written from scratch must define every macro the templates call, so add new ones when you upgrade; the CHANGELOG lists them.
+Custom themes should [extend a built-in theme](TEMPLATE_OVERRIDES.md#extending-a-built-in-theme), so that new macros match their styling.
 
 ## Front end and console
 

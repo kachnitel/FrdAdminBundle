@@ -130,7 +130,7 @@ kachnitel_admin:
 
 ### Creating a Custom Theme
 
-To change only some classes, [extend a built-in theme](#extending-a-built-in-theme) instead. A theme written from scratch must define every macro, including ones added in later releases:
+To change only some classes, [extend a built-in theme](#extending-a-built-in-theme) instead. A theme written from scratch gets the Bootstrap classes for any macro it does not define:
 
 ```twig
 {# templates/admin/theme.html.twig #}
@@ -179,7 +179,7 @@ This is the recommended way to customize a theme. `{% extends %}` a built-in the
 {%- endmacro %}
 ```
 
-A theme that only `import`s a built-in theme and re-declares its macros does not inherit new ones. Switch it to `extends`.
+A theme that only `import`s a built-in theme and re-declares its macros does not inherit new ones, so they fall back to Bootstrap. Prefer `extends`, especially for Tailwind.
 
 ### Available CSS Macros
 
@@ -201,17 +201,17 @@ See `templates/theme/bootstrap.html.twig` for the complete list.
 
 ### How Templates Use Themes
 
-Templates import the theme and call macros:
+Templates read theme macros through the `admin_css()` function:
 
 ```twig
-{% import kachnitel_admin_theme as css %}
-
-<button class="{{ css.btn_primary() }}">Save</button>
-<input type="text" class="{{ css.form_input() }}">
-<table class="{{ css.table() }}">...</table>
+<button class="{{ admin_css('btn_primary') }}">Save</button>
+<input type="text" class="{{ admin_css('form_input') }}">
+<table class="{{ admin_css('table') }}">...</table>
 ```
 
-The `kachnitel_admin_theme` global variable contains the configured theme path.
+It returns the macro from the configured theme (`kachnitel_admin_theme`), including macros the theme inherits through `extends`. If the theme has no such macro, it returns the Bootstrap theme's version, or an empty string when neither defines it. A theme that lacks a newly added macro therefore never breaks a page.
+
+Use `admin_css()` in your template overrides too. Importing the theme and calling `css.btn_primary()` still works, but has no fallback.
 
 ## Template Hierarchy
 
