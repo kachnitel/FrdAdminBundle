@@ -77,6 +77,7 @@ services:
         arguments:
             $baseLayout: '%kachnitel_admin.base_layout%'
             $theme: '%kachnitel_admin.theme%'
+            $debug: '%kernel.debug%'
         tags: ['twig.extension']
 
     # Twig Runtimes

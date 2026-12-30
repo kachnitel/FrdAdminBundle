@@ -209,7 +209,7 @@ Templates read theme macros through the `admin_css()` function:
 <table class="{{ admin_css('table') }}">...</table>
 ```
 
-It returns the macro from the configured theme (`kachnitel_admin_theme`), including macros the theme inherits through `extends`. If the theme has no such macro, it returns an empty string: the element renders without those classes and the page still works. After upgrading, check the CHANGELOG for new macros you may want to add.
+It returns the macro from the configured theme (`kachnitel_admin_theme`), including macros the theme inherits through `extends`. If the theme has no such macro, it returns an empty string: the element renders without those classes and the page still works. In debug mode the missing macro is logged as a warning (`Theme "…" has no macro "…"`), so check your logs or the profiler after upgrading.
 
 Use `admin_css()` in your template overrides too. Importing the theme and calling `css.btn_primary()` still works, but fails with an error if the theme lacks that macro.
 

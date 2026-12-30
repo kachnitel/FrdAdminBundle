@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Extension;
 use Kachnitel\AdminBundle\Twig\Extension\AdminConfigExtension;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -47,6 +48,54 @@ final class AdminConfigExtensionCssTest extends TestCase
         $this->render('scratch', 'old() }}{{ 1');
     }
 
+    public function testDebugModeWarnsOnceAboutMissingMacro(): void
+    {
+        $logger = $this->logger();
+
+        $this->renderSource('scratch', "{{ admin_css('new') }}{{ admin_css('new') }}", logger: $logger, debug: true);
+
+        $this->assertSame(['warning: Theme "scratch" has no macro "new".'], $logger->records);
+    }
+
+    public function testDebugModeDoesNotWarnAboutDefinedMacro(): void
+    {
+        $logger = $this->logger();
+
+        $this->renderSource('scratch', "{{ admin_css('old') }}{{ admin_css('empty') }}", logger: $logger, debug: true);
+
+        $this->assertSame([], $logger->records);
+    }
+
+    public function testNoWarningOutsideDebugMode(): void
+    {
+        $logger = $this->logger();
+
+        $this->renderSource('scratch', "{{ admin_css('new') }}", logger: $logger);
+
+        $this->assertSame([], $logger->records);
+    }
+
+    /**
+     * @return AbstractLogger&object{records: list<string>}
+     */
+    private function logger(): AbstractLogger
+    {
+        return new class extends AbstractLogger {
+            /** @var list<string> */
+            public array $records = [];
+
+            public function log(mixed $level, string|\Stringable $message, array $context = []): void
+            {
+                $replacements = [];
+                foreach ($context as $key => $value) {
+                    $replacements['{' . $key . '}'] = is_string($value) ? $value : get_debug_type($value);
+                }
+
+                $this->records[] = sprintf('%s: %s', is_string($level) ? $level : '', strtr((string) $message, $replacements));
+            }
+        };
+    }
+
     private function render(string $theme, string $macro): string
     {
         return $this->renderSource($theme, '{{ admin_css(macro) }}', ['macro' => $macro]);
@@ -55,15 +104,20 @@ final class AdminConfigExtensionCssTest extends TestCase
     /**
      * @param array<string, string> $context
      */
-    private function renderSource(string $theme, string $source, array $context = []): string
-    {
+    private function renderSource(
+        string $theme,
+        string $source,
+        array $context = [],
+        ?AbstractLogger $logger = null,
+        bool $debug = false,
+    ): string {
         $twig = new Environment(new ArrayLoader([
             'base' => '{% macro old() %}base-old{% endmacro %}{% macro new() %}base-new{% endmacro %}',
-            'scratch' => '{% macro old() %}mine-old{% endmacro %}{% macro marker() %}<b>x</b>{% endmacro %}',
+            'scratch' => '{% macro old() %}mine-old{% endmacro %}{% macro marker() %}<b>x</b>{% endmacro %}{% macro empty() %}{% endmacro %}',
             'child' => "{% extends 'base' %}{% macro old() %}child-old{% endmacro %}",
             'page' => $source,
         ]));
-        $twig->addExtension(new AdminConfigExtension(null, $theme));
+        $twig->addExtension(new AdminConfigExtension(null, $theme, $logger, $debug));
 
         return $twig->render('page', $context);
     }
