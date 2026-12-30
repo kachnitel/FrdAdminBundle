@@ -123,7 +123,7 @@ The mechanism is not specific to `AdminColumn`. Any template can embed a scoped 
 
 Use `K:Admin:EntityList` for index pages; use `K:Admin:EntityListEmbedded` for anything nested or shown in a dialog.
 
-For a custom embedded list, extend `EntityListEmbedded` and preserve its non-URL-bound LiveProps and scope handling.
+The component name and its `entityShortClass` and `scope` props are [public API](PUBLIC_API.md). The PHP class is internal, so embed the component rather than extending the class.
 
 ## Styling
 

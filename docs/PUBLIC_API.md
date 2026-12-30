@@ -52,10 +52,11 @@ The component name and the listed props are public. A component's PHP class is i
 |-----------|-------|
 | `K:Admin:EntityList` | `entityClass`, `entityShortClass`, `dataSourceId`, `repositoryMethod`, `itemsPerPage` |
 | `K:Admin:EntityForm` | `entityClass`, `entityId`, `formTypeClass` |
+| `K:Admin:EntityListEmbedded` | `entityShortClass`, `scope` (see [Collection Dialog](COLLECTION_DIALOG.md#embedding-a-scoped-list-yourself)) |
 
 Forms dispatch the `toast.show` browser event after a save.
 
-Other bundled components are implementation details of these two.
+Other bundled components are implementation details of these.
 
 ## Templates
 
