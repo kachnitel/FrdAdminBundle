@@ -7,6 +7,66 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
+## [0.21.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.20.2...v0.21.0) (2026-12-31)
+
+### Features
+
+
+##### Docs
+
+* Describe public api contract ([7f72b8](https://github.com/kachnitel/FrdAdminBundle/commit/7f72b8eebbed0eceb61fe6410033a82c9d62f80b))
+
+##### Theme
+
+* Add admin_css() with fallback to the default theme ([b9b66a](https://github.com/kachnitel/FrdAdminBundle/commit/b9b66ad7ac850b3df67f66a328bdc0cc3d1d9f56))
+* Warn in debug mode when the theme lacks a macro ([7475c6](https://github.com/kachnitel/FrdAdminBundle/commit/7475c6ce46797b4713dd2bce6d3cda6c94f29402))
+
+### Bug Fixes
+
+
+##### Tests
+
+* Keep test logger compatible with psr/log 1.x ([cc520d](https://github.com/kachnitel/FrdAdminBundle/commit/cc520d5217a36eac3a539ef888d7708a464fef67))
+
+### Code Refactoring
+
+* Move CSS runtime out of AdminConfigExtension ([e00fa0](https://github.com/kachnitel/FrdAdminBundle/commit/e00fa0b40ca418e09bbced348331d28c44506719))
+
+##### Templates
+
+* Read theme macros through admin_css() ([636321](https://github.com/kachnitel/FrdAdminBundle/commit/6363218dbe8cd445b7aa12511350d7d5d92bdba4))
+
+##### Theme
+
+* Render missing macros as empty instead of using Bootstrap ([99510a](https://github.com/kachnitel/FrdAdminBundle/commit/99510a3c747c165b470c0c3efc11594b0fdcb461))
+
+### Tests
+
+
+##### Theme
+
+* Cover admin_css() fallback and template macro usage ([e36648](https://github.com/kachnitel/FrdAdminBundle/commit/e3664898214403ca679a96a5407cec6ffa859ce9))
+
+### Documentation
+
+
+##### Api
+
+* Define public API and 1.x versioning policy ([8fac85](https://github.com/kachnitel/FrdAdminBundle/commit/8fac8543f987a9c96d091cf757d4c86cf233ed02)) *[*[*@internal*](https://github.com/internal)*]*
+
+##### Theme
+
+* Clarify direct macro calls fail on a missing macro ([4c4f85](https://github.com/kachnitel/FrdAdminBundle/commit/4c4f85c8a493b85014e0ef667dcef029c90711e2))
+* Document admin_css() and theme compatibility ([7bc063](https://github.com/kachnitel/FrdAdminBundle/commit/7bc06320c3ebf62476e54ba607175e3fecce75d7))
+
+
+---
+
+## [0.20.2](https://github.com/kachnitel/FrdAdminBundle/compare/v0.20.1...v0.20.2) (2026-12-29)
+
+
+---
+
 ## [0.20.1](https://github.com/kachnitel/FrdAdminBundle/compare/v0.20.0...v0.20.1) (2026-12-28)
 
 ### Tests
