@@ -87,7 +87,14 @@ final class AdminConfigExtensionCssTest extends TestCase
             /** @var list<string> */
             public array $records = [];
 
-            public function log(mixed $level, string|\Stringable $message, array $context = []): void
+            /**
+             * Untyped on purpose: psr/log 1.x declares no parameter types (prefer-lowest).
+             *
+             * @param mixed $level
+             * @param string|\Stringable $message
+             * @param array<array-key, mixed> $context
+             */
+            public function log($level, $message, array $context = []): void
             {
                 $replacements = [];
                 foreach ($context as $key => $value) {
