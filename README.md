@@ -78,26 +78,26 @@ kachnitel_admin:
 
 </details>
 
-## What's Next?
+## Configuration
 
 <details>
 <summary><strong>Control Your Columns</strong></summary>
 
-**Level 1:** Auto-detection (zero config) - all properties shown automatically
+**Default:** Auto-detection (zero config) - all properties shown automatically
 
-**Level 2:** Specify columns and order:
+**Basic configuration:** Specify columns and order:
 ```php
 #[Admin(columns: ['id', 'name', 'price'])]
 ```
 Or exclude: `excludeColumns: ['costPrice']`
 
-**Level 3:** Role-based visibility:
+**Advanced — role-based visibility:**
 ```php
 #[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_HR'])]
 private float $salary;
 ```
 
-**Level 4:** User-toggleable:
+**Advanced — user-toggleable columns:**
 ```php
 #[Admin(enableColumnVisibility: true)]
 ```
@@ -109,24 +109,24 @@ private float $salary;
 <details>
 <summary><strong>Customize the Look</strong></summary>
 
-**Level 1:** Use your layout:
+**Basic configuration:** Use your layout:
 ```yaml
 kachnitel_admin:
     base_layout: 'base.html.twig'
 ```
 
-**Level 2:** Switch theme (Bootstrap/Tailwind):
+**Theme:** Switch between Bootstrap and Tailwind:
 ```yaml
 kachnitel_admin:
     theme: '@KachnitelAdmin/theme/tailwind.html.twig'
 ```
 
-**Level 3:** Override type templates:
+**Advanced — override type templates:**
 ```
 templates/bundles/KachnitelAdminBundle/types/datetime/_preview.html.twig
 ```
 
-**Level 4:** Entity-specific:
+**Advanced — entity-specific templates:**
 ```
 templates/bundles/KachnitelAdminBundle/types/App/Entity/Product/price.html.twig
 ```
@@ -138,17 +138,17 @@ templates/bundles/KachnitelAdminBundle/types/App/Entity/Product/price.html.twig
 <details>
 <summary><strong>Add Custom Row Actions</strong></summary>
 
-**Level 1:** Route-based link, always visible:
+**Basic configuration:** Route-based link, always visible:
 ```php
 #[AdminAction(name: 'duplicate', label: 'Duplicate', route: 'app_product_duplicate')]
 ```
 
-**Level 2:** With a condition (expression):
+**Conditional:** Show based on an expression:
 ```php
 #[AdminAction(name: 'approve', label: 'Approve', condition: 'entity.getStatus() == "pending"')]
 ```
 
-**Level 3:** With a condition (service logic) and confirmation:
+**Advanced — service condition with confirmation:**
 ```php
 #[AdminAction(
     name: 'refund',
@@ -159,7 +159,7 @@ templates/bundles/KachnitelAdminBundle/types/App/Entity/Product/price.html.twig
 )]
 ```
 
-**Level 4:** Remove or replace default Show/Edit:
+**Advanced — remove or replace the default Show/Edit:**
 ```php
 #[AdminActionsConfig(exclude: ['edit'])]
 #[AdminAction(name: 'show', label: 'Preview', icon: '🔍', override: true)]
@@ -172,26 +172,31 @@ templates/bundles/KachnitelAdminBundle/types/App/Entity/Product/price.html.twig
 <details>
 <summary><strong>Auto-Generated Forms</strong></summary>
 
-**Level 1:** Zero config — every `#[Admin]` entity gets New/Edit forms automatically, powered by [`kachnitel/dynamic-form-bundle`](https://github.com/kachnitel/dynamic-form-bundle):
+**Default:** Zero config — every `#[Admin]` entity gets New/Edit forms automatically, powered by [`kachnitel/dynamic-form-bundle`](https://github.com/kachnitel/dynamic-form-bundle):
 ```php
 #[Admin(label: 'Products')]
 class Product { }
 // Visit /admin/product/new — fields generated from Doctrine metadata, no FormType written
 ```
 
-**Level 2:** Hand-written FormType (conventional naming, auto-discovered):
+**Custom FormType:** Hand-written (conventional naming, auto-discovered):
 ```php
 // src/Form/ProductFormType.php
 class ProductFormType extends AbstractType { /* ... */ }
 ```
 
-**Level 3:** Custom LiveComponent for extra behaviour (collection management, computed fields):
+**Advanced — custom LiveComponent** for extra behaviour (collection management, computed fields):
 ```php
 #[AsLiveComponent(name: 'App:Form:PurchaseOrder')]
-final class PurchaseOrderForm extends AdminEntityForm { /* ... */ }
+final class PurchaseOrderForm extends AbstractController
+{
+    use AdminFormComponentTrait;
+    use AdminFormSaveTrait;
+    // ...
+}
 ```
 
-**Level 4:** Control which fields can be edited (use `ColumnPermission` to hide them):
+**Field-level control:** Choose which fields can be edited (use `ColumnPermission` to hide them):
 ```php
 #[AdminColumn(editable: false)]                         // read-only (disabled) on the form
 #[AdminColumn(editable: 'entity.getStatus() != "locked"')]   // read-only when the expression is false
@@ -206,7 +211,7 @@ The condition service implements `RowActionConditionInterface` and its method ac
 <details>
 <summary><strong>Archive / Soft-Delete Filtering</strong></summary>
 
-**Level 1:** Point at a boolean field — the list hides archived rows by default, with a toggle to reveal them:
+**Basic configuration:** Point at a boolean field — the list hides archived rows by default, with a toggle to reveal them:
 ```php
 #[Admin(label: 'Products', archiveExpression: 'item.isArchived()')]
 class Product
@@ -220,7 +225,7 @@ class Product
 }
 ```
 
-**Level 2:** Nullable-datetime (soft-delete pattern):
+**Soft-delete:** Nullable-datetime pattern:
 ```php
 #[Admin(archiveExpression: 'item.getDeletedAt()')]
 class Order
@@ -234,7 +239,7 @@ class Order
 }
 ```
 
-**Level 3:** Global default for all entities + role-gate the toggle:
+**Advanced — global default** for all entities, with a role-gated toggle:
 ```yaml
 kachnitel_admin:
     archive:
@@ -242,7 +247,7 @@ kachnitel_admin:
         role: 'ROLE_ADMIN'
 ```
 
-**Level 4:** Opt out per entity when a global is configured:
+**Advanced — per-entity opt-out** when a global default is configured:
 ```php
 #[Admin(label: 'Categories', archiveDisabled: true)]
 ```
@@ -254,20 +259,26 @@ kachnitel_admin:
 ## Features
 
 **Core**
-- **Easy start** - Add `#[Admin]` to entity, auto-detects columns
-- **Auto-Generated Forms** - Zero-config create/edit forms from Doctrine metadata via [`kachnitel/dynamic-form-bundle`](https://github.com/kachnitel/dynamic-form-bundle), including associations and collections; drop in a hand-written FormType any time you need more control
-- **Highly Customizable** - From [cell level templates](docs/TEMPLATE_OVERRIDES.md#common-override-scenarios) to entire layout overrides using [Symfony's Twig inheritance](https://symfony.com/doc/current/bundles/override.html#templates)
-- **LiveComponent-Powered** - Real-time search, filters, and updates without full page reloads
+- **Easy start** - Add `#[Admin]` to entity, auto-detects columns ([Configuration](docs/CONFIGURATION.md))
+- **Auto-Generated Forms** - Zero-config create/edit forms from Doctrine metadata via [`kachnitel/dynamic-form-bundle`](https://github.com/kachnitel/dynamic-form-bundle), including associations and [collections](docs/DYNAMIC_FORM_COLLECTIONS.md); drop in a hand-written FormType any time you need more control ([Forms](docs/FORMS.md))
+- **Highly Customizable** - From [cell level templates](docs/TEMPLATE_OVERRIDES.md#common-override-scenarios) to entire layout overrides using [Symfony's Twig inheritance](https://symfony.com/doc/current/bundles/override.html#templates) ([Template Overrides](docs/TEMPLATE_OVERRIDES.md))
+- **LiveComponent-Powered** - Real-time search, filters, and updates without full page reloads ([Filters](docs/FILTERS.md))
 
 **Advanced** — opt in per entity
-- **Multi-Layer Permissions** - Entity, action, and column-level control
-- **Row Actions** — Per-row buttons with conditions, permissions, and priority ordering; extend defaults or replace them
-- **Inline Editing** - Edit any field in-place, with type-aware inputs and per-column permission guards
-- **Archive / Soft-Delete** — Hide archived rows by default with a live toggle; works with boolean flags and nullable-datetime fields; no Doctrine filter needed
-- **Column Visibility** - Show/hide columns with session or database-backed preferences
-- **Composite Columns** — Group related properties into a single stacked table cell with `#[AdminColumn(group: '...')]`
-- **Object-Level Authorization** — Instance-level checks (not just class-level) for show/edit/new/delete/archive via a plain Symfony voter — e.g. let `ROLE_SALES` edit customer contacts and `ROLE_PURCHASING` edit vendor contacts
-- **DataSource Abstraction** - Display data from external APIs, audit logs, or any source via [`kachnitel/datasource-contracts`](https://github.com/kachnitel/datasource-contracts)
+- **Multi-Layer Permissions** - Entity, action, and column-level control ([Object-Level Authorization](docs/OBJECT_AUTHORIZATION.md), [Column Visibility](docs/COLUMN_VISIBILITY.md))
+- **Row Actions** — Per-row buttons with conditions, permissions, and priority ordering; extend defaults or replace them ([Row Actions](docs/ROW_ACTIONS.md))
+- **Batch Actions** — Multi-select and bulk operations ([Batch Actions](docs/BATCH_ACTIONS.md))
+- **Inline Editing** - Edit any field in-place, with type-aware inputs and per-column permission guards ([Inline Editing](docs/INLINE_EDIT.md))
+- **Inline Add** — Create related entities without leaving the current form ([Inline Add](docs/INLINE_ADD.md))
+- **Collection Dialog** — Browse collection items in a scoped, searchable dialog ([Collection Dialog](docs/COLLECTION_DIALOG.md))
+- **Archive / Soft-Delete** — Hide archived rows by default with a live toggle; works with boolean flags and nullable-datetime fields; no Doctrine filter needed ([Archive](docs/ARCHIVE.md))
+- **Column Visibility** - Show/hide columns with session or database-backed preferences ([Column Visibility](docs/COLUMN_VISIBILITY.md), [Preferences Storage](docs/PREFERENCES_STORAGE.md))
+- **Custom Columns** — Virtual, template-driven columns not backed by a Doctrine field ([Custom Columns](docs/CUSTOM_COLUMNS.md))
+- **Related Columns** — Show, sort and filter a related entity's property, such as `order.status` ([Related Columns](docs/RELATED_COLUMNS.md))
+- **Composite Columns** — Group related properties into a single stacked table cell with `#[AdminColumn(group: '...')]` ([Composite Columns](docs/COMPOSITE_COLUMNS.md))
+- **Object-Level Authorization** — Instance-level checks (not just class-level) for show/edit/new/delete/archive via a plain Symfony voter — e.g. let `ROLE_SALES` edit customer contacts and `ROLE_PURCHASING` edit vendor contacts ([Object-Level Authorization](docs/OBJECT_AUTHORIZATION.md))
+- **Entity URLs** — Link to related entities' admin pages from your own templates ([Entity URLs](docs/ENTITY_URLS.md))
+- **DataSource Abstraction** - Display data from external APIs, audit logs, or any source via [`kachnitel/datasource-contracts`](https://github.com/kachnitel/datasource-contracts) ([DataSource](docs/DATASOURCE.md))
 
 ## Documentation
 
@@ -300,6 +311,8 @@ kachnitel_admin:
 | [Object-Level Authorization](docs/OBJECT_AUTHORIZATION.md) | Instance-level (not just class-level) permission checks via a plain Symfony voter |
 | [Composite Columns](docs/COMPOSITE_COLUMNS.md) | Group related properties into one stacked table cell |
 | [Column Visibility](docs/COLUMN_VISIBILITY.md) | Permissions and user preferences |
+| [Preferences Storage](docs/PREFERENCES_STORAGE.md) | Persist user preferences beyond the session |
+| [Dynamic Form Collections](docs/DYNAMIC_FORM_COLLECTIONS.md) | Collection associations in auto-generated forms |
 | [DataSource](docs/DATASOURCE.md) | Non-Doctrine data sources |
 | [Entity URLs](docs/ENTITY_URLS.md) | Link to related entities' admin pages from your own templates |
 
