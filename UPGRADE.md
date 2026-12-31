@@ -15,7 +15,7 @@ Migration paths for significant changes. What counts as a breaking change is def
 
 Until 1.0 is released:
 
-- **Minor version bumps** (`0.x` → `0.y`) may include breaking changes. Read the [CHANGELOG](../CHANGELOG.md) before upgrading.
+- **Minor version bumps** (`0.x` → `0.y`) may include breaking changes. Read the [CHANGELOG](CHANGELOG.md) before upgrading.
 - **Patch releases** (`0.x.y` → `0.x.z`) are safe — only bug fixes and documentation.
 - Doctrine ORM 3.5+, PHP 8.4+, Symfony 7.4+/8.x required.
 
