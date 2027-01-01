@@ -9,7 +9,7 @@
  #}
 
 <td class="actions">
-    {% if dataSource.supportsAction('show') %}
+    {% if dataSource.supportsAction('show') and permissionService.canShowDataSourceItem(dataSource) %}
         <a href="#" class="btn btn-sm btn-outline-primary">
             View
         </a>

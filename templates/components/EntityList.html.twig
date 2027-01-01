@@ -188,7 +188,8 @@
                         {% include '@KachnitelAdmin/components/EntityList/_DataSourceRowActions.html.twig' with {
                             dataSourceId: this.dataSourceId,
                             dataSource: dataSource,
-                            entityId: entityId
+                            entityId: entityId,
+                            permissionService: this.permissionService
                         } only %}
                     {% else %}
                         {% include '@KachnitelAdmin/components/EntityList/_RowActions.html.twig' with {

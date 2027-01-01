@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
+use Kachnitel\AdminBundle\Service\EntityListPermissionService;
 use Kachnitel\AdminBundle\Tests\Fixtures\CustomTemplateDataSource;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestDataSourceProvider;
+use Twig\Environment;
 
 /**
  * Tests for custom column template rendering in EntityList component.
@@ -63,6 +65,24 @@ final class EntityListColumnTemplateTest extends ComponentTestCase
 
         // Verify status template content
         $this->assertStringContainsString('status-active', $rendered);
+    }
+
+    public function testNonDoctrineDataSourceRendersRowActions(): void
+    {
+        /** @var Environment $twig */
+        $twig = static::getContainer()->get('twig');
+        $rendered = $twig->render(
+            '@!KachnitelAdmin/components/EntityList/_DataSourceRowActions.html.twig',
+            [
+                'dataSourceId' => 'custom-template-test',
+                'dataSource' => $this->dataSource,
+                'entityId' => 1,
+                'permissionService' => static::getContainer()->get(EntityListPermissionService::class),
+            ],
+        );
+
+        $this->assertStringContainsString('View', $rendered);
+        $this->assertStringContainsString('/admin/data/custom-template-test/1', $rendered);
     }
 
     public function testCustomTemplateReceivesEntityAndItemVariables(): void
