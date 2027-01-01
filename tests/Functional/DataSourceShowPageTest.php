@@ -40,7 +40,7 @@ final class DataSourceShowPageTest extends ComponentTestCase
 
         yield 'array' => ['array', ['a', 'b'], '2 related items'];
         yield 'empty array' => ['array', [], '-'];
-        yield 'collection' => ['collection', new ArrayCollection([new \stdClass(), new \stdClass()]), '2 related items'];
+        yield 'collection' => ['collection', new ArrayCollection([new \stdClass(), new \stdClass()]), '2 items'];
         yield 'empty collection' => ['collection', new ArrayCollection(), '-'];
         // The test kernel overrides the boolean preview
         yield 'boolean' => ['boolean', false, '✗ False'];
@@ -93,11 +93,45 @@ final class DataSourceShowPageTest extends ComponentTestCase
         $this->assertSame('7', trim($html));
     }
 
+    #[PHPUnit\Test]
+    public function rendersColumnTemplateWithRowContext(): void
+    {
+        $column = new ColumnMetadata(name: 'field', label: 'Field', type: 'string', template: 'test/column_context.html.twig');
+
+        $this->assertSame('field=abc entity=item cell=no', trim($this->renderCell($column, 'abc')));
+    }
+
+    #[PHPUnit\Test]
+    public function columnTemplateReceivesNull(): void
+    {
+        $column = new ColumnMetadata(name: 'field', label: 'Field', type: 'string', template: 'test/column_status.html.twig');
+
+        $this->assertStringContainsString('status-unknown', $this->renderCell($column, null));
+    }
+
+    #[PHPUnit\Test]
+    public function usesPerSourceOverride(): void
+    {
+        $column = ColumnMetadata::create('overridden', 'Overridden', 'boolean');
+
+        $this->assertSame('source-override:yes', trim($this->renderCell($column, true)));
+        $this->assertSame('source-override:null', trim($this->renderCell($column, null)));
+    }
+
+    #[PHPUnit\Test]
+    public function prettyPrintsJsonWithoutOverride(): void
+    {
+        $html = $this->renderCell(ColumnMetadata::create('field', 'Field', 'json'), ['a' => 1]);
+
+        $this->assertStringContainsString('<pre', $html);
+        $this->assertStringContainsString("{\n    &quot;a&quot;: 1\n}", $html);
+    }
+
     private function renderCell(ColumnMetadata $column, mixed $value): string
     {
         $dataSource = $this->createStub(DataSourceInterface::class);
         $dataSource->method('getIdentifier')->willReturn('show-test');
-        $dataSource->method('getColumns')->willReturn(['field' => $column]);
+        $dataSource->method('getColumns')->willReturn([$column->name => $column]);
         $dataSource->method('getItemValue')->willReturn($value);
 
         /** @var Environment $twig */

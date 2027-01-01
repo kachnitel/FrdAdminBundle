@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Tests\Unit\Twig\Runtime;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\ClassMetadataFactory;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\TagEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
@@ -384,5 +385,18 @@ class AdminEntityUrlRuntimeTest extends TestCase
         $this->router->expects($this->never())->method('generate');
 
         $this->assertNull($this->createRuntime($this->entityDiscovery)->getEntityAdminUrl(new TestEntity()));
+    }
+
+    #[PHPUnit\Test]
+    public function getCollectionAdminUrlReturnsNullForNonDoctrineOwner(): void
+    {
+        $metadataFactory = $this->createStub(ClassMetadataFactory::class);
+        $metadataFactory->method('isTransient')->willReturn(true);
+        $this->em->method('getMetadataFactory')->willReturn($metadataFactory);
+        $this->em->expects($this->never())->method('getClassMetadata');
+
+        $runtime = $this->createRuntime($this->entityDiscovery, $this->em);
+
+        $this->assertNull($runtime->getCollectionAdminUrl(new \stdClass(), 'tags'));
     }
 }

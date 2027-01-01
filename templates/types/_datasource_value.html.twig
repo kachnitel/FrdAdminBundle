@@ -1,0 +1,24 @@
+{#
+ # One data source column value, shared by the list cell and the show page.
+ #
+ # Resolution: ColumnMetadata::template, then the data source column template hierarchy.
+ #
+ # Variables:
+ # @var string             dataSourceId
+ # @var ColumnMetadata|null columnMeta
+ # @var object             entity       - The row item
+ # @var mixed              value
+ # @var string             property     - Column name
+ # @var bool               cell         - True in a table cell of the list
+ # @var string|null        jsonTemplate - Optional built-in for `json` columns, ranked just above the default fallback
+ #}
+{% if columnMeta and columnMeta.template %}
+    {{ include(columnMeta.template, { item: entity }) }}
+{% else %}
+    {% set columnType = columnMeta ? columnMeta.type : 'string' %}
+    {% set templates = admin_column_templates(dataSourceId, null, property, columnType, columnType == 'collection') %}
+    {% if columnType == 'json' and (jsonTemplate ?? null) %}
+        {% set templates = templates|slice(0, -1)|merge([jsonTemplate, templates|last]) %}
+    {% endif %}
+    {{ include(templates, ignore_missing = true) }}
+{% endif %}

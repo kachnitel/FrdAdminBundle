@@ -9,15 +9,15 @@
     }) }}
 
 {% elseif not isDoctrineEntity %}
-    {# Custom DataSource: template hierarchy for datasource columns #}
-    {% set columnType = columnMeta ? columnMeta.type : 'string' %}
-    {% set isCollection = columnType == 'collection' %}
-    {{ include(admin_column_templates(component.dataSourceId, null, slot, columnType, isCollection), {
+    {# Custom DataSource: shared with the show page #}
+    {{ include('@KachnitelAdmin/types/_datasource_value.html.twig', {
+        dataSourceId: component.dataSourceId,
+        columnMeta: columnMeta,
         entity: entity,
         value: value,
         property: slot,
         cell: true
-    }, ignore_missing = true) }}
+    }) }}
 
 {% elseif admin_is_path_column(component.entityClass, slot) %}
     {# Related column ("order.status"): rendered as the related entity's own cell, never editable #}

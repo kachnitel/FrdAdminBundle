@@ -241,6 +241,9 @@ The **source-specific path** differs based on configuration:
 
 **Note:** If a column has a custom `template` property set in its `ColumnMetadata`, that template takes highest priority and bypasses the hierarchy entirely.
 
+The data source show page resolves templates in the same order, with `cell` set to `false`.
+Without an override, `json` columns are pretty-printed there, and empty output renders as `-`.
+
 ### Related columns
 
 A column such as `order.status` first looks for a template named after the whole path

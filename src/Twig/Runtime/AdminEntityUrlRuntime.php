@@ -143,7 +143,13 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
         }
 
         $entityClass = ObjectHelper::getRealClass($entity);
-        $metadata    = $this->em->getClassMetadata($entityClass);
+
+        // Data source rows need not be Doctrine entities
+        if ($this->em->getMetadataFactory()->isTransient($entityClass)) {
+            return null;
+        }
+
+        $metadata = $this->em->getClassMetadata($entityClass);
 
         if (!$metadata->isCollectionValuedAssociation($property)) {
             return null;
