@@ -39,7 +39,8 @@ final class AdminEntityVoterTest extends TestCase
             $this->entityDiscovery,
             $defaultRole,
             'App\\Entity\\',
-            $this->decisionManager
+            $this->decisionManager,
+            $this->createStub(\Kachnitel\AdminBundle\DataSource\DataSourceRegistry::class)
         );
     }
 
@@ -61,6 +62,41 @@ final class AdminEntityVoterTest extends TestCase
             ->willReturnCallback(fn($token, array $attributes): bool => count(
                 array_intersect(array_filter($attributes, 'is_string'), $roles)
             ) > 0);
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('datasource-permissions')]
+    public function dataSourcePermissionsDecideAccess(): void
+    {
+        $registry = $this->createStub(\Kachnitel\AdminBundle\DataSource\DataSourceRegistry::class);
+        $registry->method('get')->willReturn(new \Kachnitel\AdminBundle\Tests\Fixtures\RestrictedDataSource());
+        $this->stubAuthenticatedUser('ROLE_TEST_VIEW');
+        $voter = new AdminEntityVoter($this->entityDiscovery, 'ROLE_ADMIN', 'App\\Entity\\', $this->decisionManager, $registry);
+
+        $vote = fn (string $attribute): int => $voter->vote($this->token, 'restricted', [$attribute]);
+
+        $this->assertSame(VoterInterface::ACCESS_GRANTED, $vote(AdminEntityVoter::ADMIN_INDEX));
+        // false disables the action
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $vote(AdminEntityVoter::ADMIN_SHOW));
+        // unlisted actions fall back to the global role
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $vote(AdminEntityVoter::ADMIN_DELETE));
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('datasource-permissions')]
+    public function unknownDataSourcePermissionKeyThrows(): void
+    {
+        $source = $this->createStubForIntersectionOfInterfaces([
+            \Kachnitel\DataSourceContracts\DataSourceInterface::class,
+            \Kachnitel\AdminBundle\DataSource\PermissionAwareDataSourceInterface::class,
+        ]);
+        $source->method('getPermissions')->willReturn(['index' => 'ROLE_AUDITOR']);
+        $registry = $this->createStub(\Kachnitel\AdminBundle\DataSource\DataSourceRegistry::class);
+        $registry->method('get')->willReturn($source);
+        $voter = new AdminEntityVoter($this->entityDiscovery, 'ROLE_ADMIN', 'App\\Entity\\', $this->decisionManager, $registry);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $voter->vote($this->token, 'audit', [AdminEntityVoter::ADMIN_INDEX]);
     }
 
     // -------------------------------------------------------------------------
@@ -322,17 +358,5 @@ final class AdminEntityVoterTest extends TestCase
         $result = $this->makeVoter()->vote($this->token, 'UnknownEntity', [AdminEntityVoter::ADMIN_INDEX]);
 
         $this->assertSame(VoterInterface::ACCESS_DENIED, $result);
-    }
-
-    public function testChecksTokenRolesWithoutADecisionManager(): void
-    {
-        $this->stubDiscovery();
-        $this->stubAuthenticatedUser('ROLE_ADMIN');
-        $voter = new AdminEntityVoter($this->entityDiscovery, 'ROLE_ADMIN');
-
-        $this->assertSame(
-            VoterInterface::ACCESS_GRANTED,
-            $voter->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_INDEX]),
-        );
     }
 }

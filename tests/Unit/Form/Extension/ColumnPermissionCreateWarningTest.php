@@ -108,6 +108,23 @@ final class ColumnPermissionCreateWarningTest extends TestCase
         $form->submit(['name' => 'x']);
     }
 
+    #[PHPUnit\Test]
+    public function ignoresViolationsWithInvalidCause(): void
+    {
+        // FormError::cause != ConstraintViolationInterface (e.g. a custom validator)
+        $this->grant([]);
+        $this->logger->expects($this->never())->method('warning');
+
+        $form = $this->buildForm(debug: true, data: null);
+        $form->addError(new FormError('Custom error', null, [], null, new class() {
+            public function getPropertyPath(): string
+            {
+                return 'data.ssn';
+            }
+        }));
+        $form->submit(['name' => 'x']);
+    }
+
     /** @param list<string> $actions actions granted for every protected column */
     private function grant(array $actions): void
     {

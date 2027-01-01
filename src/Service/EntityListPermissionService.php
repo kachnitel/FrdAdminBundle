@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Service;
 
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
+use Kachnitel\AdminBundle\DataSource\PermissionAwareDataSourceInterface;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
@@ -92,5 +94,14 @@ class EntityListPermissionService
     public function canViewList(string $identifier): bool
     {
         return $this->security->isGranted(AdminEntityVoter::ADMIN_INDEX, $identifier);
+    }
+
+    /**
+     * Whether rows of a custom data source may link to their show page.
+     */
+    public function canShowDataSourceItem(DataSourceInterface $dataSource): bool
+    {
+        return !$dataSource instanceof PermissionAwareDataSourceInterface
+            || $this->security->isGranted(AdminEntityVoter::ADMIN_SHOW, $dataSource->getIdentifier());
     }
 }

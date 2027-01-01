@@ -65,6 +65,8 @@ class Admin
      *   over the `views/` convention path. A listed template that does not exist throws.
      *   Templates should extend the bundle default and override the `content` block.
      *   See docs/TEMPLATE_OVERRIDES.md.
+     * @param bool $showOnDashboard Set false to leave this entity off the dashboard.
+     *   Its pages stay reachable; use $permissions to restrict access.
      */
     #[SuppressWarnings(ExcessiveParameterList::class)]
     public function __construct(
@@ -88,7 +90,13 @@ class Admin
         private bool $archiveDisabled = false,
         private bool $enableObjectAuth = false,
         private ?array $templates = null,
+        private bool $showOnDashboard = true,
     ) {}
+
+    public function isShowOnDashboard(): bool
+    {
+        return $this->showOnDashboard;
+    }
 
     public function getLabel(): ?string
     {

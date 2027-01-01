@@ -76,7 +76,7 @@
         "test": [
             "@phpstan",
             "@phpcs",
-            "@paratest",
+            "@coverage",
             "@phpmd",
             "@vitest"
         ],

@@ -37,8 +37,15 @@ final class CastTextFunction extends FunctionNode
     public function getSql(SqlWalker $sqlWalker): string
     {
         $type = $sqlWalker->getConnection()->getDatabasePlatform() instanceof AbstractMySQLPlatform
+            /**
+             *  Only MySQL supports casting to CHAR, PostgreSQL requires TEXT.
+             * So coverage can only be achieved on one or the other platform at a time.
+             * See https://www.postgresql.org/docs/current/sql-expressions.html#SQL-SYNTAX-TYPE-CASTS
+             */
+            // @codeCoverageIgnoreStart
             ? 'CHAR'
             : 'TEXT';
+            // @codeCoverageIgnoreEnd
 
         return sprintf('CAST(%s AS %s)', $this->expression->dispatch($sqlWalker), $type);
     }

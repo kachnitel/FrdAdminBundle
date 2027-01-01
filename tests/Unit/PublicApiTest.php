@@ -32,6 +32,8 @@ final class PublicApiTest extends TestCase
         'BatchAction/BatchActionComponentInterface',
         'BatchAction/BatchActionProviderInterface',
         'Controller/AbstractAdminController',
+        'DataSource/DashboardAwareDataSourceInterface',
+        'DataSource/PermissionAwareDataSourceInterface',
         'DataSource/TemplateAwareDataSourceInterface',
         'KachnitelAdminBundle',
         'RowAction/RowActionComponentInterface',

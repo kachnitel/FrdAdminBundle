@@ -169,7 +169,8 @@ services:
             $entityDiscovery: '@Kachnitel\AdminBundle\Service\EntityDiscoveryService'
             $defaultRequiredRole: '%kachnitel_admin.required_role%'
             $entityNamespace: '%kachnitel_admin.entity_namespace%'
-            $decisionManager: '@?security.access.decision_manager'
+            $decisionManager: '@security.access.decision_manager'
+            $dataSourceRegistry: '@Kachnitel\AdminBundle\DataSource\DataSourceRegistry'
         tags: ['security.voter']
 
     # Row Action services

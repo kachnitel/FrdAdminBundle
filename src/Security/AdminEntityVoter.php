@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Security;
 
+use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
+use Kachnitel\AdminBundle\DataSource\PermissionAwareDataSourceInterface;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
@@ -17,9 +19,10 @@ use PHPMD\Rule\UnusedFormalParameter;
  * Security voter for admin entity access control.
  *
  * Supports attributes: ADMIN_INDEX, ADMIN_SHOW, ADMIN_NEW, ADMIN_EDIT, ADMIN_ARCHIVE, ADMIN_DELETE
- * Subject must be the entity short name (e.g., 'Product')
+ * Subject must be the entity short name (e.g., 'Product') or a data source identifier
  *
  * Permission resolution order:
+ * 0. PermissionAwareDataSourceInterface::getPermissions() for such a data source
  * 1. Entity-specific permission from #[Admin(permissions: ['action' => 'ROLE_X'])]
  * 2. Global required_role configuration (default: 'ROLE_ADMIN')
  * 3. If required_role is null, grants access (authentication disabled)
@@ -59,8 +62,9 @@ class AdminEntityVoter extends Voter
     public function __construct(
         private readonly EntityDiscoveryService $entityDiscovery,
         private readonly ?string $defaultRequiredRole,
-        private readonly string $entityNamespace = 'App\\Entity\\',
-        private readonly ?AccessDecisionManagerInterface $decisionManager = null
+        private readonly string $entityNamespace,
+        private readonly AccessDecisionManagerInterface $decisionManager,
+        private readonly DataSourceRegistry $dataSourceRegistry
     ) {}
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -73,11 +77,17 @@ class AdminEntityVoter extends Voter
     {
         $action = self::actionFor($attribute);
 
-        if ($this->isActionDisabled($subject, $action)) {
-            return false;
+        $dataSource = $this->dataSourceRegistry->get($subject);
+
+        if ($dataSource instanceof PermissionAwareDataSourceInterface) {
+            $requiredRole = $this->getDataSourcePermissions($dataSource)[$attribute] ?? $this->defaultRequiredRole;
+        } else {
+            $requiredRole = $this->isActionDisabled($subject, $action) ? false : $this->getRequiredRole($subject, $action);
         }
 
-        $requiredRole = $this->getRequiredRole($subject, $action);
+        if ($requiredRole === false) {
+            return false;
+        }
 
         if ($requiredRole === null) {
             return true;
@@ -90,6 +100,27 @@ class AdminEntityVoter extends Voter
         }
 
         return $this->hasRole($token, $requiredRole);
+    }
+
+    /**
+     * A mistyped key would otherwise fall back to the global role without any sign.
+     *
+     * @return array<string, string|false>
+     */
+    private function getDataSourcePermissions(PermissionAwareDataSourceInterface $dataSource): array
+    {
+        $permissions = $dataSource->getPermissions();
+        $unknown = array_diff_key($permissions, self::ACTION_MAP);
+
+        if ($unknown !== []) {
+            throw new \InvalidArgumentException(sprintf(
+                'Unknown permission key(s) "%s" in %s::getPermissions(), use the AdminEntityVoter::ADMIN_* constants.',
+                implode('", "', array_keys($unknown)),
+                $dataSource::class,
+            ));
+        }
+
+        return $permissions;
     }
 
     private function isActionDisabled(string $entityName, string $action): bool
@@ -134,9 +165,6 @@ class AdminEntityVoter extends Voter
 
     private function hasRole(TokenInterface $token, string $role): bool
     {
-        if (null !== $this->decisionManager) {
-            return $this->decisionManager->decide($token, [$role]);
-        }
-        return in_array($role, $token->getRoleNames(), true);
+        return $this->decisionManager->decide($token, [$role]);
     }
 }

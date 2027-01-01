@@ -25,7 +25,7 @@ class AdminColumnEditabilityConditionEvaluator
     public function __construct(
         #[AutowireLocator(RowActionConditionInterface::class)]
         private readonly ?ServiceLocator $conditionLocator = null,
-        #[Autowire('%kernel.debug%')]
+        #[Autowire(param: 'kernel.debug')]
         private readonly bool $debug = false,
         ?LoggerInterface $logger = null,
     ) {

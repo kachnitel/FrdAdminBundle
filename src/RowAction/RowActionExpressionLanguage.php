@@ -38,7 +38,7 @@ class RowActionExpressionLanguage
     public function __construct(
         // Base class: Symfony 8.2+ wraps `security.expression_language` in CompiledExpressionLanguage
         private readonly ExpressionLanguage $expressionLanguage,
-        #[Autowire('%kernel.debug%')]
+        #[Autowire(param: 'kernel.debug')]
         private readonly bool $debug = false,
         ?LoggerInterface $logger = null,
     ) {

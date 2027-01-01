@@ -8,7 +8,7 @@
  #}
 
 <td class="actions">
-    {% if dataSource.supportsAction('show') %}
+    {% if dataSource.supportsAction('show') and this.permissionService.canShowDataSourceItem(dataSource) %}
         <a href="{{ path('app_admin_datasource_show', { dataSourceId: dataSourceId, id: entityId }) }}" class="{{ admin_css('btn_outline_primary') }} {{ admin_css('btn_sm') }}">
             View
         </a>

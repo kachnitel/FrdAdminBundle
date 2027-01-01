@@ -16,6 +16,7 @@ use Kachnitel\DataSourceContracts\DataSourceInterface;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -187,7 +188,7 @@ final class DataSourceControllerTest extends TestCase
         $registry->expects($this->once())->method('get')->with('audit-log')->willReturn($dataSource);
 
         $controller = $this->makeController(requiredRole: null, dataSourceRegistry: $registry);
-        $controller->dataSourceIndex('audit-log');
+        $controller->dataSourceIndex(new Request(), 'audit-log');
 
         $this->assertNotNull($controller->lastRender);
         $this->assertSame('@KachnitelAdmin/admin/datasource_index.html.twig', $controller->lastRender['view']);
@@ -205,22 +206,21 @@ final class DataSourceControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('Data source "missing" not found.');
 
-        $controller->dataSourceIndex('missing');
+        $controller->dataSourceIndex(new Request(), 'missing');
     }
 
     #[PHPUnit\Test]
-    public function dataSourceIndexThrowsAccessDeniedBeforeLookingUpDataSourceWhenRoleRequired(): void
+    public function dataSourceIndexDeniesAccessBeforeReportingMissingDataSource(): void
     {
-        // Tripwire: if get() is ever called, this is misconfigured to fail loudly.
-        $this->dataSourceRegistry->method('get')
-            ->willThrowException(new \LogicException('should not be called'));
+        // An unknown id must give 403, not 404, so ids cannot be probed.
+        $this->dataSourceRegistry->method('get')->willReturn(null);
 
         $controller = $this->makeController(requiredRole: 'ROLE_ADMIN');
         $controller->denyAccess = true;
 
         $this->expectException(AccessDeniedException::class);
 
-        $controller->dataSourceIndex('audit-log');
+        $controller->dataSourceIndex(new Request(), 'audit-log');
     }
 
     // ── dataSourceShow() ─────────────────────────────────────────────────────
@@ -301,10 +301,10 @@ final class DataSourceControllerTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function dataSourceShowThrowsAccessDeniedBeforeLookingUpDataSourceWhenRoleRequired(): void
+    public function dataSourceShowDeniesAccessBeforeReportingMissingDataSource(): void
     {
-        $this->dataSourceRegistry->method('get')
-            ->willThrowException(new \LogicException('should not be called'));
+        // An unknown id must give 403, not 404, so ids cannot be probed.
+        $this->dataSourceRegistry->method('get')->willReturn(null);
 
         $controller = $this->makeController(requiredRole: 'ROLE_ADMIN');
         $controller->denyAccess = true;

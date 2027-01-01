@@ -57,7 +57,7 @@ class DebugFiltersCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $entityClass = $input->getArgument('entityClass');
-        $showAll = !!$input->getOption('all');
+        $showAll = (bool) $input->getOption('all');
         $verbose = $io->isVerbose();
 
         if (!$entityClass) {

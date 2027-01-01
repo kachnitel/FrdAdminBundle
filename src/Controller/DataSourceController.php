@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Controller;
 
+use Kachnitel\AdminBundle\DataSource\DashboardAwareDataSourceInterface;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
+use Kachnitel\AdminBundle\DataSource\PermissionAwareDataSourceInterface;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Utils\Text;
+use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
@@ -65,7 +69,10 @@ class DataSourceController extends AbstractController
     {
         $this->checkGlobalPermission();
 
-        $supportedEntities = $this->entityDiscovery->getAdminEntityShortNames();
+        $supportedEntities = array_filter(
+            $this->entityDiscovery->getAdminEntityShortNames(),
+            $this->isEntityOnDashboard(...),
+        );
 
         usort($supportedEntities, function ($a, $b): int {
             $entityClassA = $this->entityDiscovery->resolveEntityClass($a, $this->entityNamespace);
@@ -92,7 +99,7 @@ class DataSourceController extends AbstractController
 
         $dataSources = [];
         foreach ($this->dataSourceRegistry->all() as $identifier => $dataSource) {
-            if ($dataSource instanceof DoctrineDataSource) {
+            if ($dataSource instanceof DoctrineDataSource || !$this->isListable($identifier, $dataSource)) {
                 continue;
             }
             $dataSources[] = [
@@ -110,11 +117,19 @@ class DataSourceController extends AbstractController
     }
 
     #[Route('/admin/data/{dataSourceId}', name: 'app_admin_datasource_index', methods: ['GET'], priority: 10)]
-    public function dataSourceIndex(string $dataSourceId): Response
+    public function dataSourceIndex(Request $request, string $dataSourceId): Response
     {
-        $this->checkGlobalPermission();
-
         $dataSource = $this->dataSourceRegistry->get($dataSourceId);
+        // Entity routes own the permission and object-level checks.
+        if ($dataSource instanceof DoctrineDataSource) {
+            return $this->redirectToRoute('app_admin_entity_index', [
+                ...$request->query->all(),
+                'entitySlug' => Text::slugify($dataSource->getShortName()),
+            ]);
+        }
+
+        $this->checkDataSourcePermission(AdminEntityVoter::ADMIN_INDEX, $dataSourceId, $dataSource);
+
         if (!$dataSource) {
             throw new NotFoundHttpException(sprintf('Data source "%s" not found.', $dataSourceId));
         }
@@ -131,9 +146,21 @@ class DataSourceController extends AbstractController
     #[Route('/admin/data/{dataSourceId}/{id}', name: 'app_admin_datasource_show', methods: ['GET'], priority: 10)]
     public function dataSourceShow(string $dataSourceId, string $id): Response
     {
-        $this->checkGlobalPermission();
-
         $dataSource = $this->dataSourceRegistry->get($dataSourceId);
+        if ($dataSource instanceof DoctrineDataSource) {
+            // The entity show route only accepts integer ids.
+            if (!ctype_digit($id)) {
+                throw new NotFoundHttpException(sprintf('Entry "%s" not found in data source "%s".', $id, $dataSourceId));
+            }
+
+            return $this->redirectToRoute('app_admin_entity_show', [
+                'entitySlug' => Text::slugify($dataSource->getShortName()),
+                'id' => $id,
+            ]);
+        }
+
+        $this->checkDataSourcePermission(AdminEntityVoter::ADMIN_SHOW, $dataSourceId, $dataSource);
+
         if (!$dataSource) {
             throw new NotFoundHttpException(sprintf('Data source "%s" not found.', $dataSourceId));
         }
@@ -173,6 +200,36 @@ class DataSourceController extends AbstractController
             $entityNames,
             fn (string $name): bool => $this->isGranted(AdminEntityVoter::ADMIN_INDEX, $name)
         ));
+    }
+
+    private function isEntityOnDashboard(string $entityName): bool
+    {
+        $entityClass = $this->entityDiscovery->resolveEntityClass($entityName, $this->entityNamespace);
+
+        return $entityClass === null
+            || ($this->entityDiscovery->getAdminAttribute($entityClass)?->isShowOnDashboard() ?? true);
+    }
+
+    private function isListable(string $identifier, DataSourceInterface $dataSource): bool
+    {
+        if ($dataSource instanceof DashboardAwareDataSourceInterface && !$dataSource->isShownOnDashboard()) {
+            return false;
+        }
+
+        return !$dataSource instanceof PermissionAwareDataSourceInterface
+            || $this->isGranted(AdminEntityVoter::ADMIN_INDEX, $identifier);
+    }
+
+    /** Sources without their own permissions keep the global role check. */
+    private function checkDataSourcePermission(string $attribute, string $identifier, ?DataSourceInterface $dataSource): void
+    {
+        if ($dataSource instanceof PermissionAwareDataSourceInterface) {
+            $this->denyAccessUnlessGranted($attribute, $identifier);
+
+            return;
+        }
+
+        $this->checkGlobalPermission();
     }
 
     private function checkGlobalPermission(): void

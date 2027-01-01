@@ -42,6 +42,22 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
+### Entity data routes redirect to entity routes (0.x → 0.y)
+
+`/admin/data/{ShortName}` checked only `required_role`, ignoring the entity's `permissions`
+and `enableObjectAuth`. It now redirects to `/admin/{entitySlug}`, and `/{id}` likewise.
+
+**Action:** Move any `admin/data/{ShortName}/views/` template overrides to the entity's
+template paths. Non-integer ids on these URLs now return 404, as entity routes require integers.
+
+### `AdminEntityVoter` constructor arguments are all required (0.x → 0.y)
+
+`$entityNamespace` and `$decisionManager` lost their defaults, and `$dataSourceRegistry`
+was added. Without a decision manager the voter used to compare token role names itself.
+
+**Action:** None if the container builds the voter. If you subclass or instantiate it,
+pass all five arguments.
+
 ### Expressions reading a missing property now fail (0.x → 0.y)
 
 A missing property or array key used to read as `null`, so a mistyped

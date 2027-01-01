@@ -376,6 +376,17 @@ Default sort direction: `'ASC'` or `'DESC'`.
 #[Admin(sortBy: 'name', sortDirection: 'ASC')]
 ```
 
+### Dashboard Visibility
+
+#### showOnDashboard
+**Type:** `bool` **Default:** `true`
+
+Set `false` to leave the entity off the dashboard. This is not access control: its pages stay reachable.
+
+```php
+#[Admin(showOnDashboard: false)]
+```
+
 ### Permissions
 
 #### permissions

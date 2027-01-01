@@ -8,6 +8,7 @@ Display data from any source (APIs, audit logs, external databases) in the admin
 - [Restricting Rows with `repositoryMethod`](#restricting-rows-with-repositorymethod)
 - [When to Use DataSources](#when-to-use-datasources)
 - [Creating a Custom Data Source](#creating-a-custom-data-source)
+- [Permissions and Dashboard Visibility](#permissions-and-dashboard-visibility)
 - [Value Objects](#value-objects)
 - [Using in Templates](#using-in-templates)
 - [DataSource Providers](#datasource-providers)
@@ -27,7 +28,7 @@ class Product { }  // Automatically discoverable as data source 'Product'
 <twig:K:Admin:EntityList entityClass="App\Entity\Product" entityShortClass="Product" />
 ```
 
-Doctrine entities are also registered under `dataSourceId` (the same value as `entityShortClass`) — that's what the dashboard and `/admin/data/{dataSourceId}` routes below use internally. When embedding the component in your own templates with Doctrine entities, pass `entityClass`/`entityShortClass` instead: archive toggling, inline editing, the batch-actions permission gate, and `#[ColumnPermission]` all key off `entityClass` being set and are silently skipped without it.
+Doctrine entities are also registered under `dataSourceId` (the same value as `entityShortClass`) — and `/admin/data/{dataSourceId}` redirects them to their entity routes, so entity permissions and object authorization apply. When embedding the component in your own templates with Doctrine entities, pass `entityClass`/`entityShortClass` instead: archive toggling, inline editing, the batch-actions permission gate, and `#[ColumnPermission]` all key off `entityClass` being set and are silently skipped without it.
 
 **For custom data sources**, implement `DataSourceInterface`:
 
@@ -317,6 +318,48 @@ class AuditDataSourceProvider implements DataSourceProviderInterface
 </details>
 
 Providers are also auto-discovered via `#[AutowireIterator]` — no manual tagging needed.
+
+## Permissions and Dashboard Visibility
+
+Both interfaces are optional and independent. Without them a source requires
+`kachnitel_admin.required_role` and appears on the dashboard.
+
+```php
+use Kachnitel\AdminBundle\DataSource\DashboardAwareDataSourceInterface;
+use Kachnitel\AdminBundle\DataSource\PermissionAwareDataSourceInterface;
+use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+
+class AuditDataSource implements DataSourceInterface, PermissionAwareDataSourceInterface, DashboardAwareDataSourceInterface
+{
+    // ...
+
+    public function getPermissions(): array
+    {
+        return [
+            AdminEntityVoter::ADMIN_INDEX => 'ROLE_AUDITOR',
+            AdminEntityVoter::ADMIN_SHOW => 'ROLE_AUDITOR',
+            AdminEntityVoter::ADMIN_DELETE => false,
+        ];
+    }
+
+    public function isShownOnDashboard(): bool
+    {
+        return false;
+    }
+}
+```
+
+Keys of `getPermissions()` are the `AdminEntityVoter::ADMIN_*` constants; any other key throws.
+This differs from `#[Admin(permissions: ...)]`, which is keyed by `'index'`, `'show'` and so on. The values mean the same:
+
+- A role **replaces** the global role, so `ROLE_AUDITOR` alone can open the source's pages. The dashboard itself still requires the global role.
+- `false` disables the action for everyone.
+- Unlisted actions use the global role.
+
+It controls the dashboard card (`ADMIN_INDEX`), both pages (`ADMIN_INDEX`, `ADMIN_SHOW`), the list component and the row's View link.
+`supportsAction()` still decides what the source can do at all.
+
+`isShownOnDashboard()` only hides the card. The pages stay reachable by URL.
 
 ## Value Objects
 
