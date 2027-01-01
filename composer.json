@@ -32,7 +32,7 @@
         "symfony/security-bundle": "^7.4|^8.0",
         "symfony/serializer": "^7.4|^8.0",
         "symfony/twig-bundle": "^7.4|^8.0",
-        "symfony/ux-live-component": "^2.21|^3.5",
+        "symfony/ux-live-component": "^2.36.4|^3.9",
         "symfony/ux-twig-component": "^2.21|^3.5",
         "twig/twig": "^3.15"
     },
