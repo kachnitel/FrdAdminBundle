@@ -359,6 +359,8 @@ This differs from `#[Admin(permissions: ...)]`, which is keyed by `'index'`, `'s
 It controls the dashboard card (`ADMIN_INDEX`), both pages (`ADMIN_INDEX`, `ADMIN_SHOW`), the list component and the row's View link.
 `supportsAction()` still decides what the source can do at all.
 
+Batch delete also needs the source to implement `BatchActionDataSourceInterface` (see [Batch actions](#batch-actions)). Without it the list shows no checkboxes or Delete button.
+
 `isShownOnDashboard()` only hides the card. The pages stay reachable by URL.
 
 ## Value Objects
@@ -527,3 +529,38 @@ FilterMetadata::collection($name, $searchFields, $label, ...)
 ```
 
 See the source files above for complete method signatures and constructor parameters.
+
+## Batch actions
+
+Implement `BatchActionDataSourceInterface` to run actions on selected rows, for example through an API. `DoctrineDataSource` already implements it for delete.
+
+For delete only, return `true` from `supportsAction('batch_delete')`, use the trait and write `executeBatchAction()`:
+
+```php
+final class OrderApiDataSource implements BatchActionDataSourceInterface
+{
+    use BatchDeleteActionTrait;
+
+    public function executeBatchAction(string $name, array $items): array
+    {
+        // $items is keyed by ID; return the IDs that were deleted
+        return $this->client->deleteOrders(array_keys($items));
+    }
+}
+```
+
+For more actions, write `getBatchActions()` and match on `$name`:
+
+```php
+public function getBatchActions(): array
+{
+    return [new BatchAction(name: 'sync', label: 'Sync Selected', permission: 'ROLE_ADMIN')];
+}
+```
+
+- The bundle loads each ID with `find()` and skips missing ones.
+- IDs you do not return stay selected.
+- `delete` requires `ADMIN_DELETE` on the source identifier. Other actions require their `permission` and `voterAttribute`, if set. An action with neither is available to anyone who can view the list.
+- Object authorization only covers `#[Admin(enableObjectAuth: true)]` classes, so enforce your own row rules in `executeBatchAction()`.
+- `route`, `url` and `liveComponent` are ignored here.
+- If your app overrides `_BatchActionsBar.html.twig`, copy the `showDelete`, `dataSourceActions` and `dataSourceId` handling into it.

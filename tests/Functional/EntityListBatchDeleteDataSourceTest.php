@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Kachnitel\AdminBundle\Tests\Functional;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Tests\Fixtures\BatchDeletableDataSource;
+use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
+use Kachnitel\AdminBundle\Twig\Components\EntityList;
+use PHPUnit\Framework\Attributes as PHPUnit;
+
+/** Batch delete is only offered where it can work: Doctrine data sources. */
+#[PHPUnit\Group('batch-actions')]
+final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
+{
+    protected static function getKernelClass(): string
+    {
+        return BatchDeleteDataSourceTestKernel::class;
+    }
+
+    public function testSourceWithoutInterfaceGetsNoBatchUi(): void
+    {
+        $testComponent = $this->createLiveComponent('K:Admin:EntityList', ['dataSourceId' => 'flag-only']);
+
+        $component = $testComponent->component();
+        $this->assertInstanceOf(EntityList::class, $component);
+        $this->assertFalse($component->canBatchDelete());
+        $this->assertFalse($component->canBatchSelect());
+        $this->assertStringNotContainsString('Delete Selected', (string) $testComponent->render());
+    }
+
+    public function testSourceWithInterfaceOffersItsActions(): void
+    {
+        $testComponent = $this->createLiveComponent('K:Admin:EntityList', ['dataSourceId' => 'batch-deletable']);
+
+        $rendered = (string) $testComponent->render();
+
+        $this->assertStringContainsString('Delete Selected', $rendered);
+        $this->assertStringContainsString('Sync Selected', $rendered);
+    }
+
+    public function testDeleteIsExecutedBySourceWithExistingRowsOnly(): void
+    {
+        BatchDeletableDataSource::$calls = [];
+
+        $this->createLiveComponent('K:Admin:Action:Delete', [
+            'dataSourceId' => 'batch-deletable',
+            'selectedIds' => [1, 2, 99],
+        ])->call('execute');
+
+        $this->assertSame([['delete', [1, 2]]], BatchDeletableDataSource::$calls);
+    }
+
+    public function testCustomActionIsExecutedBySource(): void
+    {
+        BatchDeletableDataSource::$calls = [];
+
+        $this->createLiveComponent('K:Admin:Action:DataSource', [
+            'dataSourceId' => 'batch-deletable',
+            'actionName' => 'sync',
+            'selectedIds' => [3],
+        ])->call('execute');
+
+        $this->assertSame([['sync', [3]]], BatchDeletableDataSource::$calls);
+    }
+
+    public function testDoctrineListByDataSourceIdCanStillBatchDelete(): void
+    {
+        $entity = new TestEntity();
+        $entity->setName('Entity');
+        $em = static::getContainer()->get('doctrine.orm.entity_manager');
+        $this->assertInstanceOf(EntityManagerInterface::class, $em);
+        $em->persist($entity);
+        $em->flush();
+
+        $testComponent = $this->createLiveComponent('K:Admin:EntityList', ['dataSourceId' => 'TestEntity']);
+
+        $component = $testComponent->component();
+        $this->assertInstanceOf(EntityList::class, $component);
+        $this->assertTrue($component->canBatchDelete());
+
+        $rendered = (string) $testComponent->render();
+        $this->assertStringContainsString('data-batch-select-target="checkbox"', $rendered);
+        $this->assertStringContainsString('Delete Selected', $rendered);
+    }
+}

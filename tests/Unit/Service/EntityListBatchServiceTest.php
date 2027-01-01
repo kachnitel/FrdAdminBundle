@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\EntityRepository;
-use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
+use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
+use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\EntityListBatchService;
@@ -23,9 +22,6 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class EntityListBatchServiceTest extends TestCase
 {
-    /** @var EntityManagerInterface&MockObject */
-    private EntityManagerInterface $em;
-
     /** @var EntityListPermissionService&MockObject */
     private EntityListPermissionService $permissionService;
 
@@ -36,7 +32,6 @@ final class EntityListBatchServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->em = $this->createMock(EntityManagerInterface::class);
         $this->permissionService = $this->createMock(EntityListPermissionService::class);
 
         // Permissive by default so every pre-existing test in this class —
@@ -46,7 +41,6 @@ final class EntityListBatchServiceTest extends TestCase
         $this->objectAuthChecker->method('isGranted')->willReturn(true);
 
         $this->service = new EntityListBatchService(
-            $this->em,
             $this->permissionService,
             $this->objectAuthChecker,
         );
@@ -82,7 +76,7 @@ final class EntityListBatchServiceTest extends TestCase
             ->willReturn(true);
 
         $this->permissionService->expects($this->once())->method('canBatchDelete')
-            ->with('App\\Entity\\TestEntity', 'TestEntity')
+            ->with('App\\Entity\\TestEntity', 'TestEntity', '')
             ->willReturn(false);
 
         $this->expectException(AccessDeniedException::class);
@@ -97,240 +91,117 @@ final class EntityListBatchServiceTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function batchDeleteThrowsExceptionForNonDoctrineDataSource(): void
+    public function batchDeleteThrowsForSourceWithoutInterface(): void
     {
-        /** @var DataSourceInterface&MockObject $dataSource */
-        $dataSource = $this->createMock(DataSourceInterface::class);
-        $dataSource->expects($this->once())->method('supportsAction')
-            ->with('batch_delete')
-            ->willReturn(true);
-
-        $this->permissionService->method('canBatchDelete')
-            ->willReturn(true);
+        $dataSource = $this->createStub(DataSourceInterface::class);
+        $dataSource->method('supportsAction')->willReturn(true);
+        $this->permissionService->method('canBatchDelete')->willReturn(true);
 
         $this->expectException(AccessDeniedException::class);
-        $this->expectExceptionMessage('Batch delete only supported for Doctrine entities.');
 
-        $this->service->batchDelete(
-            [1, 2, 3],
-            $dataSource,
-            'App\\Entity\\TestEntity',
-            'TestEntity'
+        $this->service->batchDelete([1], $dataSource, '', 'x');
+    }
+
+    #[PHPUnit\Test]
+    public function batchDeletePassesOnlyAuthorizedRowsAndReturnsAffectedIds(): void
+    {
+        $objectAuthChecker = $this->createStub(ObjectAuthorizationChecker::class);
+        $objectAuthChecker->method('isGranted')->willReturnCallback(
+            static fn (string $attribute, \stdClass $item): bool => $item->id !== 3,
         );
+        $this->permissionService->method('canBatchDelete')->willReturn(true);
+
+        $dataSource = $this->source();
+        $dataSource->expects($this->once())->method('executeBatchAction')
+            ->with('delete', $this->callback(static fn (array $items): bool => array_keys($items) === [1, 2]))
+            ->willReturn([1]);
+
+        $service = new EntityListBatchService($this->permissionService, $objectAuthChecker);
+
+        $this->assertSame([1], $service->batchDelete([1, 2, 3], $dataSource, '', 'x'));
+    }
+
+    #[PHPUnit\Test]
+    public function undeclaredActionIsRejected(): void
+    {
+        $dataSource = $this->source();
+        $dataSource->expects($this->never())->method('executeBatchAction');
+
+        $this->expectException(AccessDeniedException::class);
+
+        $this->service->executeBatchAction('drop-table', [1], $dataSource, '', 'x');
     }
 
     #[PHPUnit\Test]
     public function batchDeleteDoesNothingWithEmptyIds(): void
     {
-        $doctrineDataSource = $this->createDoctrineDataSourceMock();
-        $doctrineDataSource->expects($this->once())->method('supportsAction')
-            ->with('batch_delete')
-            ->willReturn(true);
-        $doctrineDataSource->method('getEntityClass')
-            ->willReturn('App\\Entity\\TestEntity');
-
-        $this->permissionService->method('canBatchDelete')
-            ->willReturn(true);
-
-        // EntityManager should never be called
-        $this->em->expects($this->never())->method('getRepository');
-        $this->em->expects($this->never())->method('remove');
-        $this->em->expects($this->never())->method('flush');
-
-        $this->service->batchDelete(
-            [],
-            $doctrineDataSource,
-            'App\\Entity\\TestEntity',
-            'TestEntity'
-        );
-    }
-
-    #[PHPUnit\Test]
-    public function batchDeleteRemovesEntities(): void
-    {
-        $entity1 = new \stdClass();
-        $entity2 = new \stdClass();
-
-        $doctrineDataSource = $this->createDoctrineDataSourceMock();
-        $doctrineDataSource->expects($this->once())->method('supportsAction')
-            ->with('batch_delete')
-            ->willReturn(true);
-        $doctrineDataSource->method('getEntityClass')
-            ->willReturn('App\\Entity\\TestEntity');
-
-        $this->permissionService->method('canBatchDelete')
-            ->willReturn(true);
-
-        /** @var EntityRepository<object>&MockObject $repository */
-        $repository = $this->createMock(EntityRepository::class);
-        $repository->expects($this->atLeast(2))->method('find')
-            ->willReturnCallback(static fn (int|string $id): object => match ($id) {
-                1 => $entity1,
-                2 => $entity2,
-            });
-
-        $this->em->expects($this->once())->method('getRepository')
-            ->with('App\\Entity\\TestEntity')
-            ->willReturn($repository);
-
-        $this->em->expects($this->exactly(2))
-            ->method('remove')
-            ->willReturnCallback(function ($entity) use ($entity1, $entity2) {
-                $this->assertContains($entity, [$entity1, $entity2]);
-            });
-
-        $this->em->expects($this->once())->method('flush');
-
-        $result = $this->service->batchDelete(
-            [1, 2],
-            $doctrineDataSource,
-            'App\\Entity\\TestEntity',
-            'TestEntity'
-        );
-
-        $this->assertSame([1, 2], $result);
-    }
-
-    #[PHPUnit\Test]
-    public function batchDeleteSkipsNullEntities(): void
-    {
-        $entity1 = new \stdClass();
-
-        $doctrineDataSource = $this->createDoctrineDataSourceMock();
-        $doctrineDataSource->expects($this->once())->method('supportsAction')
-            ->with('batch_delete')
-            ->willReturn(true);
-        $doctrineDataSource->method('getEntityClass')
-            ->willReturn('App\\Entity\\TestEntity');
-
-        $this->permissionService->method('canBatchDelete')
-            ->willReturn(true);
-
-        /** @var EntityRepository<object>&MockObject $repository */
-        $repository = $this->createMock(EntityRepository::class);
-        $repository->expects($this->atLeast(2))->method('find')
-            ->willReturnCallback(static fn (int|string $id): ?object => match ($id) {
-                1 => $entity1,
-                999 => null,
-            });
-
-        $this->em->method('getRepository')
-            ->willReturn($repository);
-
-        // Only entity1 should be removed
-        $this->em->expects($this->once())
-            ->method('remove')
-            ->with($entity1);
-
-        $this->em->expects($this->once())->method('flush');
-
-        $result = $this->service->batchDelete(
-            [1, 999],
-            $doctrineDataSource,
-            'App\\Entity\\TestEntity',
-            'TestEntity'
-        );
-
-        $this->assertSame([1], $result);
-    }
-
-    #[PHPUnit\Test]
-    public function batchDeleteSkipsEntitiesDeniedByObjectAuthorizationButStillRemovesGrantedOnes(): void
-    {
-        $allowedEntity = new \stdClass();
-        $deniedEntity = new \stdClass();
-
-        $doctrineDataSource = $this->createDoctrineDataSourceMock();
-        $doctrineDataSource->method('supportsAction')->willReturn(true);
-        $doctrineDataSource->method('getEntityClass')->willReturn('App\\Entity\\TestEntity');
-
         $this->permissionService->method('canBatchDelete')->willReturn(true);
 
-        /** @var EntityRepository<object>&MockObject $repository */
-        $repository = $this->createMock(EntityRepository::class);
-        $repository->method('find')
-            ->willReturnCallback(static fn (int|string $id): object => match ($id) {
-                1 => $allowedEntity,
-                2 => $deniedEntity,
-            });
-        $this->em->method('getRepository')->willReturn($repository);
+        $dataSource = $this->source();
+        $dataSource->expects($this->never())->method('find');
+        $dataSource->expects($this->never())->method('executeBatchAction');
 
-        $this->objectAuthChecker = $this->createMock(ObjectAuthorizationChecker::class);
-        $this->objectAuthChecker->method('isGranted')
-            ->willReturnCallback(static fn (string $attribute, object $entity): bool =>
-                $attribute === AdminEntityVoter::ADMIN_DELETE && $entity === $allowedEntity
-            );
-        $this->service = new EntityListBatchService($this->em, $this->permissionService, $this->objectAuthChecker);
+        $this->assertSame([], $this->service->batchDelete([], $dataSource, 'App\\Entity\\TestEntity', 'TestEntity'));
+    }
 
-        // Only the granted entity is removed — the denied one is skipped,
-        // not thrown for, so the rest of the batch still goes through.
-        $this->em->expects($this->once())->method('remove')->with($allowedEntity);
-        $this->em->expects($this->once())->method('flush');
+    #[PHPUnit\Test]
+    public function batchDeleteSkipsMissingIdsAndUnreportedIds(): void
+    {
+        $this->permissionService->method('canBatchDelete')->willReturn(true);
 
-        $result = $this->service->batchDelete(
-            [1, 2],
-            $doctrineDataSource,
-            'App\\Entity\\TestEntity',
-            'TestEntity',
+        $dataSource = $this->source();
+        $dataSource->expects($this->once())->method('executeBatchAction')
+            ->with('delete', $this->callback(static fn (array $items): bool => array_keys($items) === [1]))
+            ->willReturn([1, 999]);
+
+        $this->assertSame(
+            [1],
+            $this->service->batchDelete([1, 999], $dataSource, 'App\\Entity\\TestEntity', 'TestEntity'),
+        );
+    }
+
+    #[PHPUnit\Test]
+    public function getEntityIdsHandlesIntegerStringAndEmptyInput(): void
+    {
+        $integerEntity = new class {
+            public int $id = 42;
+        };
+        $stringEntity = new class {
+            public string $id = 'uuid-123';
+        };
+
+        $dataSource = $this->createMock(DataSourceInterface::class);
+        $dataSource->method('getItemId')->willReturnCallback(
+            static function (object $entity): int|string {
+                if (!property_exists($entity, 'id')) {
+                    throw new \LogicException('Test entity has no id.');
+                }
+                $id = $entity->id;
+                if (!is_int($id) && !is_string($id)) {
+                    throw new \LogicException('Test entity id must be int or string.');
+                }
+                return $id;
+            },
         );
 
-        // The denied ID is absent from the result — DeleteButton passes
-        // this on to completeAction(), so a denied row stays selected
-        // rather than being reported as removed.
-        $this->assertSame([1], $result);
+        $this->assertSame([42, 'uuid-123'], $this->service->getEntityIds(
+            [$integerEntity, $stringEntity],
+            $dataSource,
+        ));
+        $this->assertSame([], $this->service->getEntityIds([], $dataSource));
     }
 
-    #[PHPUnit\Test]
-    public function getEntityIdsReturnsArrayOfIds(): void
+    private function source(): BatchActionDataSourceInterface&MockObject
     {
-        $entity1 = new \stdClass();
-        $entity2 = new \stdClass();
+        $dataSource = $this->createMock(BatchActionDataSourceInterface::class);
+        $dataSource->method('supportsAction')->willReturn(true);
+        $dataSource->method('getBatchActions')->willReturn([
+            new BatchAction(name: 'delete', label: 'Delete', voterAttribute: AdminEntityVoter::ADMIN_DELETE),
+        ]);
+        $dataSource->method('find')->willReturnCallback(
+            static fn (int|string $id): ?object => $id === 999 ? null : (object) ['id' => $id],
+        );
 
-        /** @var DataSourceInterface&MockObject $dataSource */
-        $dataSource = $this->createMock(DataSourceInterface::class);
-        $dataSource->expects($this->atLeast(2))->method('getItemId')
-            ->willReturnMap([
-                [$entity1, 1],
-                [$entity2, 2],
-            ]);
-
-        $ids = $this->service->getEntityIds([$entity1, $entity2], $dataSource);
-
-        $this->assertSame([1, 2], $ids);
-    }
-
-    #[PHPUnit\Test]
-    public function getEntityIdsReturnsEmptyArrayForEmptyEntities(): void
-    {
-        /** @var DataSourceInterface&MockObject $dataSource */
-        $dataSource = $this->createStub(DataSourceInterface::class);
-
-        $ids = $this->service->getEntityIds([], $dataSource);
-
-        $this->assertSame([], $ids);
-    }
-
-    #[PHPUnit\Test]
-    public function getEntityIdsHandlesStringIds(): void
-    {
-        $entity1 = new \stdClass();
-
-        /** @var DataSourceInterface&MockObject $dataSource */
-        $dataSource = $this->createMock(DataSourceInterface::class);
-        $dataSource->expects($this->once())->method('getItemId')
-            ->with($entity1)
-            ->willReturn('uuid-123-456');
-
-        $ids = $this->service->getEntityIds([$entity1], $dataSource);
-
-        $this->assertSame(['uuid-123-456'], $ids);
-    }
-
-    /**
-     * @return DoctrineDataSource&MockObject
-     */
-    private function createDoctrineDataSourceMock(): DoctrineDataSource
-    {
-        return $this->createMock(DoctrineDataSource::class);
+        return $dataSource;
     }
 }

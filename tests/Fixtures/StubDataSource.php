@@ -30,10 +30,10 @@ abstract class StubDataSource implements DataSourceInterface
 
     public function query(string $search, array $filters, string $sortBy, string $sortDirection, int $page, int $itemsPerPage): PaginatedResult
     {
-        return new PaginatedResult(items: [$this->find(1)], totalItems: 1, currentPage: 1, itemsPerPage: $itemsPerPage);
+        return new PaginatedResult(items: [(object) ['id' => 1]], totalItems: 1, currentPage: 1, itemsPerPage: $itemsPerPage);
     }
 
-    public function find(string|int $id): object { return (object) ['id' => 1]; }
+    public function find(string|int $id): ?object { return (object) ['id' => 1]; }
 
     public function supportsAction(string $action): bool { return in_array($action, ['index', 'show'], true); }
 

@@ -42,6 +42,44 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
+### Custom data sources support opt-in batch actions (0.x → 0.y)
+
+Custom data sources can now declare and execute batch actions through
+`BatchActionDataSourceInterface`. `DoctrineDataSource` implements the interface
+and keeps the built-in delete action.
+
+```diff
++ use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
++ use Kachnitel\AdminBundle\DataSource\BatchDeleteActionTrait;
++
++ final class ApiDataSource implements BatchActionDataSourceInterface
++ {
++     use BatchDeleteActionTrait;
++
++     public function supportsAction(string $action): bool
++     {
++         return $action === 'batch_delete';
++     }
++
++     public function executeBatchAction(string $name, array $items): array
++     {
++         // Return only the IDs that were actually affected.
++     }
++ }
+```
+
+`executeBatchAction()` receives existing, authorized items keyed by ID and must
+return the IDs it affected. IDs that are missing or absent from the returned list
+remain selected. For additional actions, return `BatchAction` objects from
+`getBatchActions()` and handle their names in `executeBatchAction()`.
+
+**Action:** Implement `BatchActionDataSourceInterface` only if the data source
+provides batch operations. A read-only or otherwise unsupported custom data source
+needs no change. If you override `EntityList/_BatchActionsBar.html.twig`, pass
+`showDelete`, `dataSourceActions`, and `dataSourceId` when rendering the bar;
+otherwise delete and data-source actions may not appear. See the
+[DataSource guide](docs/DATASOURCE.md#batch-actions) for examples.
+
 ### Entity data routes redirect to entity routes (0.x → 0.y)
 
 `/admin/data/{ShortName}` checked only `required_role`, ignoring the entity's `permissions`

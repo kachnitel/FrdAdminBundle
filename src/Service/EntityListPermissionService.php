@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Service;
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
 use Kachnitel\AdminBundle\DataSource\PermissionAwareDataSourceInterface;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -47,6 +48,18 @@ class EntityListPermissionService
         $identifier = $dataSourceId ?? $entityShortClass;
 
         return $this->security->isGranted(AdminEntityVoter::ADMIN_DELETE, $identifier);
+    }
+
+    /**
+     * Whether the current user passes a batch action's role and voter requirements.
+     */
+    public function canRunBatchAction(BatchAction $action, string $subject): bool
+    {
+        if ($action->permission !== null && !$this->security->isGranted($action->permission)) {
+            return false;
+        }
+
+        return $action->voterAttribute === null || $this->security->isGranted($action->voterAttribute, $subject);
     }
 
     /**

@@ -13,7 +13,7 @@
 
 {% set dataSource = this.dataSource %}
 {% set isDoctrineEntity = this.isDoctrineEntity() %}
-{% set showBatchColumn = this.canBatchDelete() %}
+{% set showBatchColumn = this.canBatchSelect() %}
 {% set showColumnVisibility = this.supportsColumnVisibility() %}
 {% set visibleColumns = showColumnVisibility ? this.visibleColumns : this.columns %}
 {% set archiveConfig = this.archiveConfig %}
@@ -57,7 +57,10 @@
                     selectedIds: this.selectedIds,
                     entityClass: this.entityClass,
                     entityShortClass: this.entityShortClass,
-                    listComponent: this.listComponentName
+                    listComponent: this.listComponentName,
+                    dataSourceId: this.dataSourceId,
+                    showDelete: this.canBatchDelete(),
+                    dataSourceActions: this.dataSourceActions
                 } only %}
             {% endif %}
 

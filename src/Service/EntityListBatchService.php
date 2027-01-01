@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\EntityRepository;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
-use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
-use Kachnitel\AdminBundle\Security\AdminEntityVoter;
+use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
+use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
-use Kachnitel\AdminBundle\Security\ResolvesEntitiesByIdsTrait;
 use Kachnitel\AdminBundle\Security\SkipsUnauthorizedEntitiesTrait;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -19,35 +16,15 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 class EntityListBatchService
 {
-    use ResolvesEntitiesByIdsTrait;
     use SkipsUnauthorizedEntitiesTrait;
 
     public function __construct(
-        private EntityManagerInterface $em,
         private EntityListPermissionService $permissionService,
         private ObjectAuthorizationChecker $objectAuthChecker,
     ) {}
 
     /**
-     * Delete the selected entities the current user is authorized to delete.
-     *
-     * An ID that doesn't resolve to an entity (already deleted, bad ID) is
-     * silently skipped — this method has always tolerated that. Object-level
-     * authorization denial is now skipped the same way, rather than aborting
-     * or throwing for the whole batch: the granted rows are still deleted,
-     * the denied ones are left alone. Resolution and the grant/deny split
-     * happen in two steps — ResolvesEntitiesByIdsTrait::resolveByIds() then
-     * SkipsUnauthorizedEntitiesTrait::filterAuthorizedEntities() — the same
-     * two-step shape ArchiveButton::execute() uses, so both batch actions
-     * share one implementation of each step rather than each re-deriving it.
-     *
-     * The caller (DeleteButton) passes the returned IDs — not the original
-     * $selectedIds — on to completeAction(), so a denied row stays selected
-     * and stays in the list after the refresh, rather than silently
-     * vanishing from the "deleted" count with no signal that it didn't go
-     * through.
-     *
-     * @param array<int|string> $selectedIds IDs to delete
+     * @param array<int|string> $selectedIds
      * @return array<int|string> IDs actually removed
      * @throws AccessDeniedException
      */
@@ -57,35 +34,128 @@ class EntityListBatchService
         string $entityClass,
         string $entityShortClass,
     ): array {
-        if (!$dataSource->supportsAction('batch_delete')) {
-            throw new AccessDeniedException('Batch delete not supported for this data source.');
-        }
+        return $this->executeBatchAction('delete', $selectedIds, $dataSource, $entityClass, $entityShortClass);
+    }
 
-        if (!$this->permissionService->canBatchDelete($entityClass, $entityShortClass)) {
-            throw new AccessDeniedException('Batch delete not allowed for this entity.');
-        }
+    /**
+     * Run a data source action on the selected items that exist and that the user may act on.
+     *
+     * @param array<int|string> $selectedIds
+     * @return array<int|string> IDs actually affected
+     * @throws AccessDeniedException
+     */
+    public function executeBatchAction(
+        string $name,
+        array $selectedIds,
+        DataSourceInterface $dataSource,
+        string $entityClass,
+        string $entityShortClass,
+    ): array {
+        $this->assertActionAccess($name, $dataSource, $entityClass, $entityShortClass);
 
-        if (!($dataSource instanceof DoctrineDataSource)) {
-            throw new AccessDeniedException('Batch delete only supported for Doctrine entities.');
-        }
+        $batchDataSource = $this->assertBatchDataSource($dataSource);
+        $action = $this->findAvailableAction($name, $batchDataSource, $entityClass, $entityShortClass);
+        $items = $this->resolveAuthorizedItems($action, $selectedIds, $batchDataSource);
 
-        if (empty($selectedIds)) {
+        if ($items === []) {
             return [];
         }
 
-        /** @var EntityRepository<object> $repository */
-        $repository = $this->em->getRepository($dataSource->getEntityClass());
+        // Never report an ID the source was not given
+        return array_values(array_intersect(array_keys($items), $batchDataSource->executeBatchAction($name, $items)));
+    }
 
-        $resolved = $this->resolveByIds($repository, $selectedIds);
-        $granted  = $this->filterAuthorizedEntities($this->objectAuthChecker, AdminEntityVoter::ADMIN_DELETE, $resolved);
+    private function assertActionAccess(
+        string $name,
+        DataSourceInterface $dataSource,
+        string $entityClass,
+        string $entityShortClass,
+    ): void {
+        if ($name !== 'delete') {
+            return;
+        }
+        if (!$dataSource->supportsAction('batch_delete')) {
+            throw new AccessDeniedException('Batch delete not supported for this data source.');
+        }
+        if (!$this->permissionService->canBatchDelete($entityClass, $entityShortClass, $dataSource->getIdentifier())) {
+            throw new AccessDeniedException('Batch delete not allowed for this entity.');
+        }
+    }
 
-        foreach ($granted as $entity) {
-            $this->em->remove($entity);
+    private function assertBatchDataSource(DataSourceInterface $dataSource): BatchActionDataSourceInterface
+    {
+        if (!$dataSource instanceof BatchActionDataSourceInterface) {
+            throw new AccessDeniedException('Data source does not support batch actions.');
         }
 
-        $this->em->flush();
+        return $dataSource;
+    }
 
-        return array_keys($granted);
+    private function findAvailableAction(
+        string $name,
+        BatchActionDataSourceInterface $dataSource,
+        string $entityClass,
+        string $entityShortClass,
+    ): BatchAction {
+        foreach ($this->getAvailableActions($dataSource, $entityClass, $entityShortClass) as $action) {
+            if ($action->name === $name) {
+                return $action;
+            }
+        }
+
+        throw new AccessDeniedException(sprintf('Batch action "%s" is not available.', $name));
+    }
+
+    /**
+     * @param array<int|string> $selectedIds
+     * @return array<int|string, object>
+     */
+    private function resolveAuthorizedItems(
+        BatchAction $action,
+        array $selectedIds,
+        BatchActionDataSourceInterface $dataSource,
+    ): array {
+        $items = [];
+        foreach ($selectedIds as $id) {
+            $item = $dataSource->find($id);
+            if ($item !== null) {
+                $items[$id] = $item;
+            }
+        }
+
+        if ($action->voterAttribute === null) {
+            return $items;
+        }
+
+        return $this->filterAuthorizedEntities($this->objectAuthChecker, $action->voterAttribute, $items);
+    }
+
+    /**
+     * The data source's actions that the current user may run.
+     *
+     * @return list<BatchAction>
+     */
+    public function getAvailableActions(
+        DataSourceInterface $dataSource,
+        string $entityClass,
+        string $entityShortClass,
+    ): array {
+        if (!$dataSource instanceof BatchActionDataSourceInterface) {
+            return [];
+        }
+
+        $identifier = $dataSource->getIdentifier();
+        $actions = array_values(array_filter(
+            $dataSource->getBatchActions(),
+            fn (BatchAction $action): bool => $action->name === 'delete'
+                ? $dataSource->supportsAction('batch_delete')
+                    && $this->permissionService->canBatchDelete($entityClass, $entityShortClass, $identifier)
+                : $this->permissionService->canRunBatchAction($action, $entityClass !== '' ? $entityShortClass : $identifier),
+        ));
+
+        usort($actions, static fn (BatchAction $a, BatchAction $b): int => $a->priority <=> $b->priority);
+
+        return $actions;
     }
 
     /**

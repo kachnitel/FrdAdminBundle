@@ -368,6 +368,42 @@ final class DoctrineDataSourceTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    public function testExecuteBatchDeleteRemovesItemsAndFlushes(): void
+    {
+        $this->em->expects($this->never())->method('getClassMetadata');
+
+        $entity1 = new TestEntity();
+        $entity2 = new TestEntity();
+
+        $this->em->expects($this->exactly(2))->method('remove')
+            ->willReturnCallback(function (object $entity) use ($entity1, $entity2): void {
+                $this->assertContains($entity, [$entity1, $entity2]);
+            });
+        $this->em->expects($this->once())->method('flush');
+
+        $dataSource = $this->createDataSource();
+        $result = $dataSource->executeBatchAction('delete', [
+            1 => $entity1,
+            2 => $entity2,
+        ]);
+
+        $this->assertSame([1, 2], $result);
+    }
+
+    #[PHPUnit\Test]
+    public function testExecuteBatchActionRejectsUnknownAction(): void
+    {
+        $this->em->expects($this->never())->method('getClassMetadata');
+        $this->em->expects($this->never())->method('remove');
+        $this->em->expects($this->never())->method('flush');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown batch action "sync".');
+
+        $this->createDataSource()->executeBatchAction('sync', [1 => new TestEntity()]);
+    }
+
+    #[PHPUnit\Test]
     public function testSupportsActionForBasicActions(): void
     {
         $this->em->expects($this->never())->method('getClassMetadata');

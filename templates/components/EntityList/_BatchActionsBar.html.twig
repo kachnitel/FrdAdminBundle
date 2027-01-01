@@ -1,7 +1,7 @@
 {#
  # Batch actions bar — rendered inside EntityList when batch actions are enabled.
  #
- # The built-in DeleteButton is always present.
+ # DeleteButton is shown when showDelete is true; data source actions follow it.
  # Custom batch actions (liveComponent or route/url) are rendered via
  # _BatchActionButton.html.twig for each action returned by admin_batch_actions().
  #
@@ -10,16 +10,33 @@
  # @var string            entityClass    - Fully-qualified entity class name
  # @var string            entityShortClass - Short entity class name
  # @var string|null       listComponent  - Component name of the owning list (scopes emitted events)
+ # @var string|null       dataSourceId   - Set for lists addressed by data source ID
+ # @var bool              showDelete
+ # @var array             dataSourceActions - BatchAction list from the data source
  #}
 
 <div class="admin-batch-actions {{ admin_css('flex_center') }} {{ admin_css('gap_md') }}">
-    {# Built-in batch delete — always present when batch actions bar is shown #}
-    <twig:K:Admin:Action:Delete
-        :selectedIds="selectedIds"
-        :entityClass="entityClass"
-        :entityShortClass="entityShortClass"
-        :listComponent="listComponent|default(null)"
-    />
+    {% if showDelete %}
+        <twig:K:Admin:Action:Delete
+            :selectedIds="selectedIds"
+            :entityClass="entityClass"
+            :entityShortClass="entityShortClass"
+            :listComponent="listComponent|default(null)"
+            :dataSourceId="dataSourceId"
+        />
+    {% endif %}
+
+    {# Actions declared by the data source itself #}
+    {% for action in dataSourceActions %}
+        {{ component('K:Admin:Action:DataSource', {
+            actionName: action.name,
+            dataSourceId: dataSourceId,
+            selectedIds: selectedIds,
+            entityClass: entityClass,
+            entityShortClass: entityShortClass,
+            listComponent: listComponent|default(null)
+        }) }}
+    {% endfor %}
 
     {# Custom batch actions from providers / #[AdminAction(actionType: BATCH|BOTH)] #}
     {% if entityClass is not empty %}

@@ -9,6 +9,7 @@ use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\Service\EntityListBatchService;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
@@ -36,6 +37,10 @@ class DeleteButton implements BatchActionComponentInterface
     use DefaultActionTrait;
     use BatchActionTrait;
 
+    /** Set for lists addressed by data source ID. */
+    #[LiveProp]
+    public ?string $dataSourceId = null;
+
     public function __construct(
         private readonly EntityListBatchService $batchService,
         private readonly DataSourceRegistry $registry,
@@ -48,7 +53,7 @@ class DeleteButton implements BatchActionComponentInterface
             return;
         }
 
-        $dataSource = $this->registry->resolve(null, $this->entityShortClass, $this->entityClass);
+        $dataSource = $this->registry->resolve($this->dataSourceId, $this->entityShortClass, $this->entityClass);
 
         $removedIds = $this->batchService->batchDelete(
             $this->selectedIds,

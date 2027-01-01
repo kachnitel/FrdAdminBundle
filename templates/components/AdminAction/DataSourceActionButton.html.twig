@@ -1,0 +1,19 @@
+<div {{ attributes }}>
+    {% set action = this.action %}
+    {% if action %}
+        <button
+            type="button"
+            class="{{ action.cssClass|default(admin_css('btn_outline_primary') ~ ' ' ~ admin_css('btn_sm')) }}"
+            data-action="live#action"
+            data-live-action-param="execute"
+            data-batch-action="{{ action.name }}"
+            {% if this.selectedIds|length == 0 %}disabled{% endif %}
+            {% if action.confirmMessage and this.selectedIds|length > 0 %}
+                onclick="return confirm('{{ action.getConfirmMessage(this.selectedIds|length)|e('js') }}')"
+            {% endif %}
+        >
+            {% if action.icon %}{{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: action.icon}) }} {% endif %}
+            {{ action.label }} ({{ this.selectedIds|length }})
+        </button>
+    {% endif %}
+</div>

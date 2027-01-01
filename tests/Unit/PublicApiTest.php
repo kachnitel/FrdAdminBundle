@@ -32,6 +32,8 @@ final class PublicApiTest extends TestCase
         'BatchAction/BatchActionComponentInterface',
         'BatchAction/BatchActionProviderInterface',
         'Controller/AbstractAdminController',
+        'DataSource/BatchActionDataSourceInterface',
+        'DataSource/BatchDeleteActionTrait',
         'DataSource/DashboardAwareDataSourceInterface',
         'DataSource/PermissionAwareDataSourceInterface',
         'DataSource/TemplateAwareDataSourceInterface',

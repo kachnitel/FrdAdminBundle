@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Components;
 
+use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
+use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
 use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\AdminBundle\Config\EntityListConfig;
@@ -347,7 +349,7 @@ class EntityList
 
     public function canBatchDelete(): bool
     {
-        if (!$this->supportsBatchActions()) {
+        if (!$this->getDataSource() instanceof BatchActionDataSourceInterface || !$this->supportsBatchActions()) {
             return false;
         }
 
@@ -356,6 +358,25 @@ class EntityList
             $this->entityShortClass,
             $this->dataSourceId,
         );
+    }
+
+    /** Whether rows get checkboxes and the batch actions bar is shown. */
+    public function canBatchSelect(): bool
+    {
+        return $this->canBatchDelete() || $this->getDataSourceActions() !== [];
+    }
+
+    /**
+     * The data source's own actions, without delete, which has its own button.
+     *
+     * @return list<BatchAction>
+     */
+    public function getDataSourceActions(): array
+    {
+        return array_values(array_filter(
+            $this->batchService->getAvailableActions($this->getDataSource(), $this->entityClass, $this->entityShortClass),
+            static fn (BatchAction $action): bool => $action->name !== 'delete',
+        ));
     }
 
     /** @return array<string> */

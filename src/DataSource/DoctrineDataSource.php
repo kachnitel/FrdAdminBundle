@@ -25,8 +25,10 @@ use PHPMD\Rule\Design\ExcessiveParameterList;
  * @internal
  */
 #[SuppressWarnings(CouplingBetweenObjects::class)]
-class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceInterface
+class DoctrineDataSource implements BatchActionDataSourceInterface, SearchAwareDataSourceInterface
 {
+    use BatchDeleteActionTrait;
+
     private ?string $shortName = null;
 
     /** @var array<string, ColumnMetadata>|null */
@@ -304,6 +306,21 @@ class DoctrineDataSource implements DataSourceInterface, SearchAwareDataSourceIn
     public function find(string|int $id): ?object
     {
         return $this->em->getRepository($this->entityClass)->find($id);
+    }
+
+    public function executeBatchAction(string $name, array $items): array
+    {
+        if ($name !== 'delete') {
+            throw new \InvalidArgumentException(sprintf('Unknown batch action "%s".', $name));
+        }
+
+        foreach ($items as $item) {
+            $this->em->remove($item);
+        }
+
+        $this->em->flush();
+
+        return array_keys($items);
     }
 
     public function supportsAction(string $action): bool
