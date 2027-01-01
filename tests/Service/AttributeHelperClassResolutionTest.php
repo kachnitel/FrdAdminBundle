@@ -32,6 +32,18 @@ final class AttributeHelperClassResolutionTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    public function unknownClassStringReturnsEmptyResultsForCollectionAndPresenceLookups(): void
+    {
+        $class = 'No\\Such\\Class';
+
+        $this->assertSame([], AttributeHelper::getAttributes($class, Admin::class));
+        $this->assertFalse(AttributeHelper::hasAttribute($class, Admin::class));
+        $this->assertSame([], AttributeHelper::getAttributeArguments($class, Admin::class));
+        $this->assertSame([], AttributeHelper::getPropertyAttributes($class, 'x', AdminColumn::class));
+        $this->assertFalse(AttributeHelper::hasPropertyAttribute($class, 'x', AdminColumn::class));
+    }
+
+    #[PHPUnit\Test]
     public function readsClassAttributeFromObjectAndFromClassString(): void
     {
         $fromObject = AttributeHelper::getAttribute(new AttributeHelperFixture(), Admin::class);
