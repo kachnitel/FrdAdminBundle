@@ -22,30 +22,18 @@
 {% block content %}
   <table class="{{ admin_css('table_simple') }}">
     <tbody>
-      {% for columnId, column in dataSource.columns %}
-        <tr>
-          <th>{{ column.label }}</th>
-          <td>
-            {% set value = dataSource.getItemValue(item, columnId) %}
-            {% set output %}
-              {{ include('@KachnitelAdmin/types/_datasource_value.html.twig', {
-                  columnMeta: column,
-                  entity: item,
-                  value: value,
-                  property: columnId,
-                  cell: false,
-                  linkId: false,
-                  jsonTemplate: '@KachnitelAdmin/types/_datasource_json.html.twig'
-              }) }}
-            {% endset %}
-            {# Type templates such as date render nothing for null #}
-            {% if output|trim is empty %}
-              <span class="{{ admin_css('text_muted') }}">-</span>
-            {% else %}
-              {{ output }}
-            {% endif %}
-          </td>
-        </tr>
+      {% set columns = dataSource.columns %}
+      {% for slot in dataSource.columnGroups %}
+        {% if slot.columns is defined %}
+          <tr>
+            <th colspan="2" scope="colgroup">{{ slot.label }}</th>
+          </tr>
+          {% for columnId, column in slot.columns %}
+            {{ include('@KachnitelAdmin/admin/_datasource_show_row.html.twig') }}
+          {% endfor %}
+        {% else %}
+          {{ include('@KachnitelAdmin/admin/_datasource_show_row.html.twig', { columnId: slot, column: columns[slot] }) }}
+        {% endif %}
       {% endfor %}
     </tbody>
   </table>

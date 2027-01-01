@@ -243,6 +243,7 @@ The **source-specific path** differs based on configuration:
 
 The data source show page resolves templates in the same order, with `cell` set to `false`.
 Without an override, `json` columns are pretty-printed there, and empty output renders as `-`.
+The show page also follows `getColumnGroups()`: each group gets a heading row with its columns below.
 
 ### Related columns
 

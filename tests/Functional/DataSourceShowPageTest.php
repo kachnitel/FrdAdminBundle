@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Doctrine\Common\Collections\ArrayCollection;
+use Kachnitel\DataSourceContracts\ColumnGroup;
 use Kachnitel\DataSourceContracts\ColumnMetadata;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -127,21 +128,72 @@ final class DataSourceShowPageTest extends ComponentTestCase
         $this->assertStringContainsString("{\n    &quot;a&quot;: 1\n}", $html);
     }
 
-    private function renderCell(ColumnMetadata $column, mixed $value): string
+    #[PHPUnit\Test]
+    public function rendersGroupedColumnsUnderTheGroupLabelInGroupOrder(): void
+    {
+        $id    = ColumnMetadata::create('id', 'ID', 'integer');
+        $first = ColumnMetadata::create('first', 'First', 'string');
+        $last  = ColumnMetadata::create('last', 'Last', 'string');
+        $note  = ColumnMetadata::create('note', 'Note', 'string');
+
+        $html = $this->renderContent(
+            ['note' => $note, 'first' => $first, 'last' => $last, 'id' => $id],
+            ['id', new ColumnGroup('name', 'Full name', ['last' => $last, 'first' => $first]), 'note'],
+        );
+
+        $this->assertSame(['ID', 'Full name', 'Last', 'First', 'Note'], $this->headings($html));
+        $this->assertStringContainsString('<th colspan="2"', $html);
+    }
+
+    #[PHPUnit\Test]
+    public function rendersUngroupedColumnsAsFlatRows(): void
+    {
+        $columns = [
+            'first' => ColumnMetadata::create('first', 'First', 'string'),
+            'last'  => ColumnMetadata::create('last', 'Last', 'string'),
+        ];
+
+        $html = $this->renderContent($columns, ['first', 'last']);
+
+        $this->assertSame(['First', 'Last'], $this->headings($html));
+        $this->assertStringNotContainsString('colspan', $html);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function headings(string $html): array
+    {
+        preg_match_all('#<th[^>]*>(.*?)</th>#s', $html, $matches);
+
+        return array_map('trim', $matches[1]);
+    }
+
+    /**
+     * @param array<string, ColumnMetadata> $columns
+     * @param list<string|ColumnGroup>      $groups
+     */
+    private function renderContent(array $columns, array $groups, mixed $value = 'x'): string
     {
         $dataSource = $this->createStub(DataSourceInterface::class);
         $dataSource->method('getIdentifier')->willReturn('show-test');
-        $dataSource->method('getColumns')->willReturn([$column->name => $column]);
+        $dataSource->method('getColumns')->willReturn($columns);
+        $dataSource->method('getColumnGroups')->willReturn($groups);
         $dataSource->method('getItemValue')->willReturn($value);
 
         /** @var Environment $twig */
         $twig = static::getContainer()->get('twig');
 
-        $html = $twig->load('@KachnitelAdmin/admin/datasource_show.html.twig')->renderBlock('content', [
+        return $twig->load('@KachnitelAdmin/admin/datasource_show.html.twig')->renderBlock('content', [
             'dataSource'   => $dataSource,
             'dataSourceId' => 'show-test',
             'item'         => new \stdClass(),
         ]);
+    }
+
+    private function renderCell(ColumnMetadata $column, mixed $value): string
+    {
+        $html = $this->renderContent([$column->name => $column], [$column->name], $value);
 
         $this->assertSame(1, preg_match('#<td>(.*)</td>#s', $html, $matches));
 
