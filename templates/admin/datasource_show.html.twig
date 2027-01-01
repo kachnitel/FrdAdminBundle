@@ -27,14 +27,19 @@
           <th>{{ column.label }}</th>
           <td>
             {% set value = dataSource.getItemValue(item, columnId) %}
-            {% if column.type == 'datetime' %}
-              {{ value is empty ? '-' : value|date('Y-m-d H:i:s') }}
+            {% if value is null %}
+              <span class="{{ admin_css('text_muted') }}">-</span>
             {% elseif column.type == 'json' %}
               <pre class="{{ admin_css('mb_0') }}"><code>{{ value|json_encode(constant('JSON_PRETTY_PRINT')) }}</code></pre>
-            {% elseif column.type == 'boolean' %}
-              {{ value ? 'Yes' : 'No' }}
             {% else %}
-              {{ value ?? '-' }}
+              {# Same type templates as the list. Never the collection variant: it needs a Doctrine owner. #}
+              {{ include(admin_column_templates(dataSourceId, null, columnId, column.type), {
+                  entity: item,
+                  value: value,
+                  property: columnId,
+                  cell: false,
+                  linkId: false
+              }) }}
             {% endif %}
           </td>
         </tr>
