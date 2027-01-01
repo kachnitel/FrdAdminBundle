@@ -111,6 +111,34 @@ final class KachnitelAdminBundleAssetMapperTest extends TestCase
         self::assertStringEndsWith('/assets', (string) array_key_first($paths));
     }
 
+    #[PHPUnit\Test]
+    #[PHPUnit\RunInSeparateProcess]
+    public function prependsAssetMapperPathWhenAssetMapperBundleProvidesConfig(): void
+    {
+        $this->declareAssetMapperStub();
+        $this->touchAssetMapperConfig();
+
+        $builder = $this->createBuilder([
+            'FrameworkBundle' => ['path' => $this->tmpDir . '/FrameworkBundle'],
+            'AssetMapperBundle' => ['path' => $this->tmpDir],
+        ]);
+
+        $this->prepend($builder);
+
+        $config = $builder->getExtensionConfig('framework');
+        self::assertCount(1, $config);
+        $extensionConfig = $config[0];
+        self::assertArrayHasKey('asset_mapper', $extensionConfig); // @phpstan-ignore argument.type
+        $assetMapperConfig = $extensionConfig['asset_mapper'];
+        self::assertIsArray($assetMapperConfig);
+        self::assertArrayHasKey('paths', $assetMapperConfig);
+        $paths = $assetMapperConfig['paths'];
+        self::assertIsArray($paths);
+        self::assertCount(1, $paths);
+        self::assertSame('@kachnitel/admin-bundle', reset($paths));
+        self::assertStringEndsWith('/assets', (string) array_key_first($paths));
+    }
+
     private function prepend(ContainerBuilder $builder): void
     {
         $twigComponentExtension = $this->createStub(ExtensionInterface::class);

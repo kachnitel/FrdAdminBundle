@@ -161,10 +161,14 @@ class KachnitelAdminBundle extends AbstractBundle
 
         /** @var array<string, array{path: string}> $bundlesMetadata */
         $bundlesMetadata = $builder->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
+        foreach (['AssetMapperBundle', 'FrameworkBundle'] as $bundleName) {
+            if (isset($bundlesMetadata[$bundleName])
+                && is_file($bundlesMetadata[$bundleName]['path'] . '/Resources/config/asset_mapper.php')
+            ) {
+                return true;
+            }
         }
 
-        return is_file($bundlesMetadata['FrameworkBundle']['path'] . '/Resources/config/asset_mapper.php');
+        return false;
     }
 }

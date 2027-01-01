@@ -92,6 +92,10 @@ jobs:
           - php: '8.4'
             symfony: '7.4.*'  # 7.* would allow transitive packages below composer.json's ^7.4
             dependency-version: 'prefer-lowest'
+          # Keeps coverage for the AssetMapperBundle config location introduced in Symfony 8.2
+          - php: '8.5'
+            symfony: '8.2.*'
+            dependency-version: 'prefer-stable'
 
     steps:
       - name: Checkout code
