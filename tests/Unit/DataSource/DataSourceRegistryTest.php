@@ -410,6 +410,96 @@ final class DataSourceRegistryTest extends TestCase
         $this->assertArrayHasKey('AuditLog2', $result);
     }
 
+    public function testEntitySourceIsAvailableWhileSourcesAreBeingCollected(): void
+    {
+        $this->stubDoctrineProduct();
+        $seen = null;
+        $registry = $this->registryWithReentrantProvider(
+            static function (DataSourceRegistry $registry) use (&$seen): void {
+                $seen = $registry->get('Product');
+            },
+        );
+
+        $all = $registry->all();
+
+        $this->assertSame($all['Product'], $seen);
+    }
+
+    public function testOtherIdentifiersAreRejectedWhileSourcesAreBeingCollected(): void
+    {
+        $this->stubDoctrineProduct();
+        $registry = $this->registryWithReentrantProvider(
+            static function (DataSourceRegistry $registry): void {
+                $registry->get('AuditLog');
+            },
+        );
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('while data sources are still being collected');
+        $registry->all();
+    }
+
+    public function testListingAllSourcesIsRejectedWhileTheyAreBeingCollected(): void
+    {
+        $this->stubDoctrineProduct();
+        $registry = $this->registryWithReentrantProvider(
+            static function (DataSourceRegistry $registry): void {
+                $registry->all();
+            },
+        );
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('while data sources are still being collected');
+        $registry->all();
+    }
+
+    public function testSourcesCanBeCollectedAgainAfterAProviderFails(): void
+    {
+        $this->stubDoctrineProduct();
+        $provider = $this->createStub(DataSourceProviderInterface::class);
+        $calls = 0;
+        $provider->method('getDataSources')->willReturnCallback(static function () use (&$calls): array {
+            if (++$calls === 1) {
+                throw new \RuntimeException('Temporary failure.');
+            }
+
+            return [];
+        });
+        $registry = new DataSourceRegistry([], [$provider], $this->doctrineFactory);
+
+        try {
+            $registry->all();
+            $this->fail('Expected the first call to throw.');
+        } catch (\RuntimeException) {
+        }
+
+        $this->assertArrayHasKey('Product', $registry->all());
+    }
+
+    /**
+     * A provider that calls back into the registry once, as a permission check would.
+     *
+     * @param \Closure(DataSourceRegistry): void $callback
+     */
+    private function registryWithReentrantProvider(\Closure $callback): DataSourceRegistry
+    {
+        $provider = $this->createStub(DataSourceProviderInterface::class);
+        $registry = new DataSourceRegistry([], [$provider], $this->doctrineFactory);
+        $entered = false;
+        $provider->method('getDataSources')->willReturnCallback(
+            static function () use ($callback, $registry, &$entered): array {
+                if (!$entered) {
+                    $entered = true;
+                    $callback($registry);
+                }
+
+                return [];
+            },
+        );
+
+        return $registry;
+    }
+
     private function stubDoctrineProduct(): void
     {
         $doctrineDs = $this->createStub(DoctrineDataSource::class);

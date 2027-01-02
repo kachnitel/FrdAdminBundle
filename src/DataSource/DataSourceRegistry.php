@@ -23,6 +23,9 @@ class DataSourceRegistry
     /** @var array<string, ContractsDataSourceInterface>|null Cached data sources */
     private ?array $dataSources = null;
 
+    /** @var array<string, ContractsDataSourceInterface>|null Entity sources, set only while the others are collected */
+    private ?array $collectingEntitySources = null;
+
     /**
      * @param iterable<ContractsDataSourceInterface> $customDataSources Custom data source implementations
      * @param iterable<ContractsProviderInterface>   $dataSourceProviders Providers of multiple data sources
@@ -44,7 +47,8 @@ class DataSourceRegistry
      *
      * @return array<string, ContractsDataSourceInterface> Map of identifier => data source
      *
-     * @throws \LogicException if a source uses the identifier of an #[Admin] entity
+     * @throws \LogicException if a source uses the identifier of an #[Admin] entity,
+     *                         or if called while sources are being collected
      */
     public function all(): array
     {
@@ -52,11 +56,36 @@ class DataSourceRegistry
             return $this->dataSources;
         }
 
+        if ($this->collectingEntitySources !== null) {
+            throw new \LogicException(
+                'The data source registry was queried while data sources are still being collected. '
+                . 'Only #[Admin] entity sources can be looked up from a data source or provider at that point.',
+            );
+        }
+
         $entitySources = [];
         foreach ($this->doctrineFactory->createAll() as $dataSource) {
             $entitySources[$dataSource->getIdentifier()] = $dataSource;
         }
 
+        $this->collectingEntitySources = $entitySources;
+        try {
+            $otherSources = $this->collectOtherSources($entitySources);
+        } finally {
+            $this->collectingEntitySources = null;
+        }
+
+        // Cached only once complete, so a clash is reported on every call.
+        return $this->dataSources = $entitySources + $otherSources;
+    }
+
+    /**
+     * @param array<string, DoctrineDataSource> $entitySources
+     *
+     * @return array<string, ContractsDataSourceInterface>
+     */
+    private function collectOtherSources(array $entitySources): array
+    {
         $otherSources = [];
         foreach ($this->nonDoctrineSources() as $dataSource) {
             $identifier = $dataSource->getIdentifier();
@@ -72,8 +101,7 @@ class DataSourceRegistry
             $otherSources[$identifier] = $dataSource;
         }
 
-        // Cached only once complete, so a clash is reported on every call.
-        return $this->dataSources = $entitySources + $otherSources;
+        return $otherSources;
     }
 
     /**
@@ -95,7 +123,8 @@ class DataSourceRegistry
      */
     public function get(string $identifier): ?ContractsDataSourceInterface
     {
-        return $this->all()[$identifier] ?? null;
+        // Permission checks made during collection look up entity sources by identifier.
+        return $this->collectingEntitySources[$identifier] ?? $this->all()[$identifier] ?? null;
     }
 
     /**

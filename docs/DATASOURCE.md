@@ -323,6 +323,8 @@ class AuditDataSourceProvider implements DataSourceProviderInterface
 
 Providers are also auto-discovered via `#[AutowireIterator]` — no manual tagging needed.
 
+While `getDataSources()` runs, permission checks such as `isGranted('ADMIN_INDEX', 'Product')` work for `#[Admin]` entities only. A check against any other identifier throws a `LogicException`, because that source may not be loaded yet.
+
 ## Permissions and Dashboard Visibility
 
 Both interfaces are optional and independent. Without them a source requires
