@@ -185,10 +185,7 @@ final class AdminColumnEditabilityResolver implements FieldEditabilityResolverIn
     private function getAdminColumn(string $entityClass, string $property): ?AdminColumn
     {
         try {
-            /** @var AdminColumn|null $attr */
-            $attr = AttributeHelper::getAdminColumnAttribute($entityClass, $property);
-
-            return $attr;
+            return AttributeHelper::getAdminColumnAttribute($entityClass, $property);
         } catch (\Throwable) {
             // Property doesn't exist, class doesn't resolve, or any other
             // reflection failure — treat as "no attribute", matching

@@ -56,7 +56,7 @@ class ColumnPathResolver
                 return new ColumnPath($path, $associations, $current, $rest, false);
             }
 
-            $segment = (string) array_shift($segments);
+            $segment = array_shift($segments);
 
             if (!$metadata->hasAssociation($segment)) {
                 throw $this->invalid($class, $path, sprintf('"%s" has no field or association "%s"', $current, $segment));

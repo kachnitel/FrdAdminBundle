@@ -157,9 +157,6 @@ final class AttributeHelper
             ->getAttributes($attributeClass) !== [];
     }
 
-    /**
-     * @return Admin|null
-     */
     public static function getAdminAttribute(object|string $entity): ?Admin
     {
         return self::getAttribute($entity, Admin::class);
@@ -167,7 +164,6 @@ final class AttributeHelper
 
     /**
      * @param object|class-string $entity
-     * @return AdminColumn|null
      */
     public static function getAdminColumnAttribute(object|string $entity, string $property): ?AdminColumn
     {
@@ -176,7 +172,6 @@ final class AttributeHelper
 
     /**
      * @param object|class-string $entity
-     * @return ColumnFilter|null
      */
     public static function getColumnFilterAttribute(object|string $entity, string $property): ?ColumnFilter
     {
@@ -193,7 +188,6 @@ final class AttributeHelper
 
     /**
      * @param object|class-string $entity
-     * @return ColumnPermission|null
      */
     public static function getColumnPermissionAttribute(object|string $entity, string $property): ?ColumnPermission
     {

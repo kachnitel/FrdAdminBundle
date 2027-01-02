@@ -82,7 +82,6 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
 
     public function canEdit(object $entity, string $property): bool
     {
-        /** @var AdminColumn|null $attr */
         $attr = AttributeHelper::getAdminColumnAttribute($entity, $property);
 
         if (!$this->isEligibleByAttribute($entity, $attr)) {
@@ -141,7 +140,6 @@ final class AdminEditabilityResolver implements EditabilityResolverInterface
         }
 
         // 4. null or no attribute — check entity-level enableInlineEdit
-        /** @var Admin|null $adminAttr */
         $adminAttr = AttributeHelper::getAdminAttribute($entity);
 
         return $adminAttr !== null && $adminAttr->isEnableInlineEdit();

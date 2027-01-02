@@ -47,8 +47,6 @@ class AttributeRowActionProvider extends AbstractAttributeActionProvider impleme
             return $this->configCache[$entityClass];
         }
 
-        $config = null;
-
         $config = AttributeHelper::getAttribute($entityClass, AdminActionsConfig::class);
 
         $this->configCache[$entityClass] = $config;

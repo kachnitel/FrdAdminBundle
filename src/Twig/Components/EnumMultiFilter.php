@@ -67,7 +67,7 @@ class EnumMultiFilter
             return $this->getEnumChoices($this->enumClass);
         }
 
-        return array_combine($this->options, $this->options) ?: [];
+        return array_combine($this->options, $this->options);
     }
 
     /**
