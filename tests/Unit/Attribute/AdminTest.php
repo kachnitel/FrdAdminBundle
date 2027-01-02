@@ -71,6 +71,26 @@ final class AdminTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    #[PHPUnit\Group('batch-actions')]
+    public function batchActionsAreNeitherEnabledNorDisabledByDefault(): void
+    {
+        $admin = new Admin();
+
+        $this->assertFalse($admin->isEnableBatchActions());
+        $this->assertFalse($admin->isBatchActionsDisabled());
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\Group('batch-actions')]
+    public function batchActionsCanBeExplicitlyDisabled(): void
+    {
+        $admin = new Admin(enableBatchActions: false);
+
+        $this->assertFalse($admin->isEnableBatchActions());
+        $this->assertTrue($admin->isBatchActionsDisabled());
+    }
+
+    #[PHPUnit\Test]
     public function columnVisibilityCanBeEnabled(): void
     {
         $admin = new Admin(enableColumnVisibility: true);

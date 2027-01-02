@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableBatchEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableEntity;
+use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableNoBatchEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\BatchDeletableDataSource;
 use Kachnitel\AdminBundle\Tests\Fixtures\EntityWithBatchActions;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
@@ -51,8 +51,8 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
     {
         $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
             'dataSourceId' => 'flag-only',
-            'entityClass' => ArchivableBatchEntity::class,
-            'entityShortClass' => 'ArchivableBatchEntity',
+            'entityClass' => ArchivableEntity::class,
+            'entityShortClass' => 'ArchivableEntity',
         ]);
 
         $component = $testComponent->component();
@@ -66,12 +66,29 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
         $this->assertStringNotContainsString('Delete Selected', $rendered);
     }
 
-    public function testProviderActionsNeedBatchActionsEnabled(): void
+    public function testConfiguredActionsShowWithoutEnableBatchActions(): void
     {
-        // Archive is configured, enableBatchActions is left at its default (false)
         $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
             'entityClass' => ArchivableEntity::class,
             'entityShortClass' => 'ArchivableEntity',
+        ]);
+
+        $component = $testComponent->component();
+        $this->assertInstanceOf(EntityList::class, $component);
+        $this->assertTrue($component->canBatchSelect());
+        $this->assertFalse($component->canBatchDelete());
+
+        $rendered = (string) $testComponent->render();
+        $this->assertStringContainsString('Archive Selected', $rendered);
+        $this->assertStringContainsString('data-batch-select-target="checkbox"', $rendered);
+        $this->assertStringNotContainsString('Delete Selected', $rendered);
+    }
+
+    public function testExplicitlyDisabledBatchActionsHideConfiguredActions(): void
+    {
+        $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
+            'entityClass' => ArchivableNoBatchEntity::class,
+            'entityShortClass' => 'ArchivableNoBatchEntity',
         ]);
 
         $component = $testComponent->component();

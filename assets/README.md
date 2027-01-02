@@ -98,4 +98,4 @@ Multi-select controller with keyboard modifier support:
 - **Shift+Click**: Range selection
 - **Ctrl/Cmd+Click**: Multi-toggle
 
-Used by the EntityList component when `enableBatchActions: true`.
+Used by the EntityList component when at least one batch action is available.

@@ -7,14 +7,14 @@ namespace Kachnitel\AdminBundle\Tests\Fixtures;
 use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\Admin;
 
-/** Archive configured and batch actions enabled. */
+/** Archive configured, batch actions explicitly disabled. */
 #[ORM\Entity]
 #[Admin(
-    label: 'Archivable Batch Items',
+    label: 'Archivable Items Without Batch Actions',
     archiveExpression: 'item.isArchived()',
-    enableBatchActions: true,
+    enableBatchActions: false,
 )]
-class ArchivableBatchEntity
+class ArchivableNoBatchEntity
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -86,8 +86,8 @@ The bundle's `package.json` includes the necessary Symfony UX configuration. Enc
 
 **Purpose:** Multi-select functionality with keyboard modifiers for batch operations.
 
-**Usage:** Automatically used by `EntityList` component when `enableBatchActions: true`. It's wired up for you —
-`EntityList.html.twig` sets `data-controller="batch-select"` on its own root element whenever `canBatchDelete()`
+**Usage:** Automatically used by `EntityList` component when at least one batch action is available. It's wired up for you —
+`EntityList.html.twig` sets `data-controller="batch-select"` on its own root element whenever `canBatchSelect()`
 is true, so you don't attach the controller by hand in normal usage.
 
 **Features:**

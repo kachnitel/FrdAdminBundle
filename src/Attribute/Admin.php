@@ -26,7 +26,8 @@ class Admin
      * @param string|null $formType Custom form type class for create/edit forms
      * @param string|null $formComponent Custom form component for create/edit forms (overrides formType)
      * @param bool $enableFilters Enable column filtering in list view
-     * @param bool $enableBatchActions Enable batch actions (e.g., bulk delete)
+     * @param bool|null $enableBatchActions true adds the built-in bulk delete; false hides all batch actions;
+     *                                     unset shows only configured ones (#[AdminAction], archive, providers)
      * @param bool $enableColumnVisibility Enable column show/hide toggle in list view
      * @param bool $enableInlineEdit Enable per-field inline editing in the list view.
      *   Defaults to false — opt in per entity. Individual columns can be further
@@ -75,7 +76,7 @@ class Admin
         private ?string $formType = null,
         private ?string $formComponent = null,
         private bool $enableFilters = true,
-        private bool $enableBatchActions = false,
+        private ?bool $enableBatchActions = null,
         private bool $enableColumnVisibility = false,
         private bool $enableInlineEdit = false,
         private ?array $columns = null,
@@ -120,7 +121,13 @@ class Admin
 
     public function isEnableBatchActions(): bool
     {
-        return $this->enableBatchActions;
+        return $this->enableBatchActions === true;
+    }
+
+    /** True only for an explicit enableBatchActions: false. */
+    public function isBatchActionsDisabled(): bool
+    {
+        return $this->enableBatchActions === false;
     }
 
     public function isEnableColumnVisibility(): bool

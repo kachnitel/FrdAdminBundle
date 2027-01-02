@@ -125,8 +125,9 @@ On success, the page redirects back to the referring page (or to the entity list
 
 ### Batch archive
 
-To also enable **batch archiving** (archive multiple selected rows at once),
-add `enableBatchActions: true` to the same entity.
+**Archive Selected** (archive multiple rows at once) appears automatically as well.
+To hide it, set `enableBatchActions: false` on the entity. With a global
+`kachnitel_admin.archive.expression`, this applies to every matching entity.
 
 ### What happens to the field
 

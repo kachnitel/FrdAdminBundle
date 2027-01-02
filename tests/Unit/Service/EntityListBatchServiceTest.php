@@ -227,9 +227,9 @@ final class EntityListBatchServiceTest extends TestCase
     #[PHPUnit\Test]
     public function providerActionsAreHiddenWhenBatchActionsAreDisabled(): void
     {
-        $this->permissionService->expects($this->once())->method('isBatchActionsEnabled')
+        $this->permissionService->expects($this->once())->method('isBatchActionsDisabled')
             ->with(TestEntity::class)
-            ->willReturn(false);
+            ->willReturn(true);
         $this->permissionService->method('canRunBatchAction')->willReturn(true);
         $registry = $this->createMock(BatchActionRegistry::class);
         $registry->expects($this->never())->method('getActions');
@@ -240,10 +240,10 @@ final class EntityListBatchServiceTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function providerActionsAreReturnedWhenBatchActionsAreEnabled(): void
+    public function providerActionsAreReturnedUnlessBatchActionsAreDisabled(): void
     {
         $action = new BatchAction(name: 'publish', label: 'Publish');
-        $this->permissionService->method('isBatchActionsEnabled')->willReturn(true);
+        $this->permissionService->method('isBatchActionsDisabled')->willReturn(false);
         $this->permissionService->method('canRunBatchAction')->willReturn(true);
         $registry = $this->createStub(BatchActionRegistry::class);
         $registry->method('getActions')->willReturn([$action]);

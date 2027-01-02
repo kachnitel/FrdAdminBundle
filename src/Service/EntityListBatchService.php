@@ -166,7 +166,7 @@ class EntityListBatchService
 
     /**
      * The provider actions visible to the current user for an entity.
-     * Empty unless the entity has #[Admin(enableBatchActions: true)].
+     * Empty if the entity has #[Admin(enableBatchActions: false)]; unset does not hide them.
      *
      * @return list<BatchAction>
      */
@@ -180,7 +180,7 @@ class EntityListBatchService
             throw new \InvalidArgumentException(sprintf('Entity class "%s" does not exist.', $entityClass));
         }
 
-        if (!$this->permissionService->isBatchActionsEnabled($entityClass)) {
+        if ($this->permissionService->isBatchActionsDisabled($entityClass)) {
             return [];
         }
 

@@ -176,12 +176,16 @@ Enable/disable column filtering in the list view.
 ```
 
 #### enableBatchActions
-**Type:** `bool` **Default:** `false`
+**Type:** `?bool` **Default:** `null`
 
-Enable multi-row selection (checkboxes, Shift+Click range select, master checkbox) with built-in batch delete and confirmation dialog. Requires `ADMIN_DELETE` permission to appear. Disabled by default.
+- `true`: adds the built-in batch delete with confirmation dialog (requires `ADMIN_DELETE`).
+- `false`: hides all batch actions the bundle collects for the entity.
+- not set: no built-in delete; configured actions (`#[AdminAction]`, archive, providers) still show.
+
+Multi-row selection (checkboxes, Shift+Click range select, master checkbox) appears whenever there is at least one batch action to run.
 
 ```php
-// Enable batch actions for this entity
+// Add built-in batch delete
 #[Admin(enableBatchActions: true)]
 
 // Enable with custom delete permission
@@ -806,7 +810,7 @@ class User implements UserInterface
 - Exclude sensitive fields with `excludeColumns: [...]` or selectively with `#[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_ADMIN'])]`
 - Set appropriate `itemsPerPage` for entities with many records
 - Use `filterableColumns` to limit filtering to useful fields
-- Enable `enableBatchActions: true` only for entities where bulk operations make sense
+- Enable `enableBatchActions: true` only for entities where bulk delete makes sense; set `false` to hide configured batch actions
 - Use strict delete permissions when batch actions are enabled
 
 ### ❌ DON'T:
@@ -840,7 +844,7 @@ class User implements UserInterface
 - `excludeColumns: ?array<string>` — Exclude from auto-detect, show page and generated forms
 - `permissions: ?array<string, string|false>` — Per-action role map; `false` disables an action
 - `enableFilters: bool = true`
-- `enableBatchActions: bool = false`
+- `enableBatchActions: ?bool = null` — `true` adds bulk delete, `false` hides all batch actions
 - `enableColumnVisibility: bool = false` — user-toggleable column show/hide (see [Column Visibility](COLUMN_VISIBILITY.md))
 - `enableInlineEdit: bool = false`
 - `enableObjectAuth: bool = false` — instance-level authorization on top of class-level permissions; requires a supporting voter (see [Object-Level Authorization](OBJECT_AUTHORIZATION.md))

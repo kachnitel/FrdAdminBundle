@@ -32,6 +32,12 @@ class EntityListPermissionService
         return $adminAttr?->isEnableBatchActions() ?? false;
     }
 
+    /** True only for an explicit #[Admin(enableBatchActions: false)]. */
+    public function isBatchActionsDisabled(string $entityClass): bool
+    {
+        return $this->entityDiscovery->getAdminAttribute($entityClass)?->isBatchActionsDisabled() ?? false;
+    }
+
     /**
      * Whether batch delete is allowed.
      */

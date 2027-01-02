@@ -91,6 +91,24 @@ final class EntityListPermissionServiceTest extends TestCase
     }
 
     #[PHPUnit\Test]
+    #[PHPUnit\Group('batch-actions')]
+    public function isBatchActionsDisabledOnlyWhenExplicitlyFalse(): void
+    {
+        $this->entityDiscovery->method('getAdminAttribute')
+            ->willReturnOnConsecutiveCalls(
+                new Admin(enableBatchActions: false),
+                new Admin(),
+                new Admin(enableBatchActions: true),
+                null,
+            );
+
+        $this->assertTrue($this->service->isBatchActionsDisabled('App\\Entity\\TestEntity'));
+        $this->assertFalse($this->service->isBatchActionsDisabled('App\\Entity\\TestEntity'));
+        $this->assertFalse($this->service->isBatchActionsDisabled('App\\Entity\\TestEntity'));
+        $this->assertFalse($this->service->isBatchActionsDisabled('App\\Entity\\TestEntity'));
+    }
+
+    #[PHPUnit\Test]
     public function canBatchDeleteReturnsTrueWhenEnabledAndGranted(): void
     {
         $admin = new Admin(enableBatchActions: true);

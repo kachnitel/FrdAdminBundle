@@ -53,14 +53,24 @@ Batch actions rely on a Stimulus controller for interactive checkbox behaviour (
 
 ## Setup Steps
 
-### 1. Enable on Entity
+### 1. Choose What the Entity Offers
 
-Add `enableBatchActions: true` to the `#[Admin]` attribute:
+Configured actions (`#[AdminAction]`, archive, custom providers) show without any setting.
+`enableBatchActions` on `#[Admin]` only adds built-in delete, or hides everything:
+
+| `enableBatchActions` | Built-in **Delete Selected** | Configured actions |
+|----------------------|------------------------------|--------------------|
+| not set (default)    | no                           | shown              |
+| `true`               | yes                          | shown              |
+| `false`              | no                           | hidden             |
 
 ```php
-#[Admin(label: 'Products', enableBatchActions: true)]
+#[Admin(label: 'Products', enableBatchActions: true)]  // adds bulk delete
 class Product { }
 ```
+
+`false` applies to actions the admin bundle collects for the entity. A custom data source
+declares its own actions in `getBatchActions()`, and those are not affected.
 
 ### 2. Register Stimulus Controller
 
@@ -109,14 +119,12 @@ When `enableBatchActions: true` is set, a **Delete Selected** button appears aut
 
 No additional configuration is needed — this is provided by the bundle out of the box.
 
-When the entity also has `archiveExpression` configured, an **Archive Selected**
-button is automatically added to the batch actions bar. No additional code needed.
+When an entity has archiving configured (`archiveExpression`, or the global
+`kachnitel_admin.archive.expression`), an **Archive Selected** button is added to the
+batch actions bar. `enableBatchActions` does not need to be set; `false` hides it.
 
-```
-#[Admin(
-    enableBatchActions: true,   // ← required for the bar to render at all
-    archiveExpression: 'item.isArchived()',  // ← required for ArchiveBatchActionProvider to register the action
-)]
+```php
+#[Admin(archiveExpression: 'item.isArchived()')]
 ```
 
 If the entity also has `#[Admin(enableObjectAuth: true)]`, both built-in batch actions check object-level authorization per selected row: a row the current user isn't authorized for is silently skipped rather than failing the whole batch, and stays selected afterward so it doesn't just silently disappear from the count. See [Object-Level Authorization → Batch Actions](OBJECT_AUTHORIZATION.md#batch-actions) for the full behavior.
@@ -338,7 +346,7 @@ If batch actions aren't working:
 2. Check the browser console for JavaScript errors
 3. Ensure the importmap entry exists (AssetMapper) or Encore is configured
 4. Clear cache: `php bin/console cache:clear`
-5. Confirm `enableBatchActions: true` is set on the entity's `#[Admin]` attribute
-6. Verify the user holds the `ADMIN_DELETE` permission (required for built-in batch delete)
+5. Confirm the entity does not set `enableBatchActions: false`
+6. For built-in batch delete, confirm `enableBatchActions: true` is set and the user holds the `ADMIN_DELETE` permission
 
 See [Asset Management](ASSETS.md) for detailed asset troubleshooting.
