@@ -65,6 +65,7 @@ Public:
 - Page templates in `admin/` (`index_live`, `show`, `edit`, `new`, `dashboard`, `datasource_index`, `datasource_show`, `base`) and the blocks they define
 - The page override conventions and property template paths in [Template Overrides](TEMPLATE_OVERRIDES.md)
 - `components/_Icon.html.twig`
+- `templates/components/AdminAction/_ConfirmGuard.html.twig` - See [Batch Actions](BATCH_ACTIONS.md#confirmation-dialogs) for usage.
 
 You can also override component templates and partials under `components/`, but their markup and the variables they receive may change in a minor release. Re-check such overrides when upgrading.
 
