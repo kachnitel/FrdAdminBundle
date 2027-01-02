@@ -463,15 +463,6 @@ final class AdminRouteRuntimeTest extends TestCase
 
         $this->assertSame('/nowhere', $this->runtime->getPath(TestEntity::class, 'index'));
     }
-}
-
-#[AdminRoutes([
-    'index'  => 'app_product_index',
-    'edit'   => 'app_product_edit',
-    'new'    => 'app_product_new',
-    'custom' => 'app_custom_action',
-])]
-class RoutedProduct {
 
     #[PHPUnit\Test]
     public function hasRouteReturnsFalseForNonDoctrineObject(): void
@@ -499,9 +490,17 @@ class RoutedProduct {
 
         return new AdminRouteRuntime(
             $this->router,
-            new ActionAccessibilityChecker($this->authChecker),
+            new ActionAccessibilityChecker($this->authChecker, null, null),
             $this->authChecker,
             $em,
         );
     }
 }
+
+#[AdminRoutes([
+    'index'  => 'app_product_index',
+    'edit'   => 'app_product_edit',
+    'new'    => 'app_product_new',
+    'custom' => 'app_custom_action',
+])]
+class RoutedProduct {}

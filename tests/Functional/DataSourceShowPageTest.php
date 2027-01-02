@@ -222,6 +222,6 @@ final class DataSourceShowPageTest extends ComponentTestCase
 
         $this->assertSame(1, preg_match('#<td>(.*)</td>#s', $html, $matches));
 
-        return $matches[1] ?? '';
+        return $matches[1];
     }
 }
