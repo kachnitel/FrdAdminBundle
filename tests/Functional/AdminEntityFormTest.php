@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
-use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
-use Kachnitel\AdminBundle\Tests\Fixtures\TestEntityFormType;
+use Kachnitel\AdminBundle\Tests\Fixtures;
 use Kachnitel\AdminBundle\Twig\Components\AdminEntityForm;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use Symfony\Component\HttpFoundation\Request;
@@ -55,9 +54,9 @@ final class AdminEntityFormTest extends ComponentTestCase
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private function createEntity(string $name = 'Original Name'): TestEntity
+    private function createEntity(string $name = 'Original Name'): Fixtures\TestEntity
     {
-        $entity = new TestEntity();
+        $entity = new Fixtures\TestEntity();
         $entity->setName($name);
         $this->em->persist($entity);
         $this->em->flush();
@@ -65,14 +64,14 @@ final class AdminEntityFormTest extends ComponentTestCase
         return $entity;
     }
 
-    private function mountEditForm(TestEntity $entity): TestLiveComponent
+    private function mountEditForm(Fixtures\TestEntity $entity): TestLiveComponent
     {
         return $this->createLiveComponent(
             name: AdminEntityForm::class,
             data: [
-                'entityClass'   => TestEntity::class,
+                'entityClass'   => Fixtures\TestEntity::class,
                 'entityId'      => $entity->getId(),
-                'formTypeClass' => TestEntityFormType::class,
+                'formTypeClass' => Fixtures\TestEntityFormType::class,
             ],
         );
     }
@@ -82,8 +81,8 @@ final class AdminEntityFormTest extends ComponentTestCase
         return $this->createLiveComponent(
             name: AdminEntityForm::class,
             data: [
-                'entityClass'   => TestEntity::class,
-                'formTypeClass' => TestEntityFormType::class,
+                'entityClass'   => Fixtures\TestEntity::class,
+                'formTypeClass' => Fixtures\TestEntityFormType::class,
             ],
         );
     }
@@ -122,8 +121,8 @@ final class AdminEntityFormTest extends ComponentTestCase
         $component->call('save');
 
         $this->em->clear();
-        $reloaded = $this->em->find(TestEntity::class, $entity->getId());
-        $this->assertInstanceOf(\Kachnitel\AdminBundle\Tests\Fixtures\TestEntity::class, $reloaded);
+        $reloaded = $this->em->find(Fixtures\TestEntity::class, $entity->getId());
+        $this->assertInstanceOf(Fixtures\TestEntity::class, $reloaded);
         $this->assertSame('After', $reloaded->getName());
     }
 
@@ -138,8 +137,8 @@ final class AdminEntityFormTest extends ComponentTestCase
         $component->call('save');
 
         $this->em->clear();
-        $reloaded = $this->em->find(TestEntity::class, $originalId);
-        $this->assertInstanceOf(\Kachnitel\AdminBundle\Tests\Fixtures\TestEntity::class, $reloaded);
+        $reloaded = $this->em->find(Fixtures\TestEntity::class, $originalId);
+        $this->assertInstanceOf(Fixtures\TestEntity::class, $reloaded);
         $this->assertSame('Updated', $reloaded->getName());
     }
 
@@ -168,8 +167,8 @@ final class AdminEntityFormTest extends ComponentTestCase
         $component->call('save');
 
         $this->em->clear();
-        $reloaded = $this->em->find(TestEntity::class, $entity->getId());
-        $this->assertInstanceOf(\Kachnitel\AdminBundle\Tests\Fixtures\TestEntity::class, $reloaded);
+        $reloaded = $this->em->find(Fixtures\TestEntity::class, $entity->getId());
+        $this->assertInstanceOf(Fixtures\TestEntity::class, $reloaded);
         $this->assertSame('Keep Me', $reloaded->getName());
     }
 
@@ -183,7 +182,7 @@ final class AdminEntityFormTest extends ComponentTestCase
         $component->set(self::FORM_NAME, ['name' => 'Brand New']);
         $component->call('save');
 
-        $entities = $this->em->getRepository(TestEntity::class)->findBy(['name' => 'Brand New']);
+        $entities = $this->em->getRepository(Fixtures\TestEntity::class)->findBy(['name' => 'Brand New']);
         $this->assertCount(1, $entities);
     }
 
@@ -194,7 +193,7 @@ final class AdminEntityFormTest extends ComponentTestCase
         $component->set(self::FORM_NAME, ['name' => 'New Entity']);
         $component->call('save');
 
-        $entities = $this->em->getRepository(TestEntity::class)->findBy(['name' => 'New Entity']);
+        $entities = $this->em->getRepository(Fixtures\TestEntity::class)->findBy(['name' => 'New Entity']);
         $this->assertCount(1, $entities);
         $this->assertNotNull($entities[0]->getId());
         $this->assertGreaterThan(0, $entities[0]->getId());
@@ -222,7 +221,7 @@ final class AdminEntityFormTest extends ComponentTestCase
         $component->set(self::FORM_NAME, ['name' => '']);
         $component->call('save');
 
-        $all = $this->em->getRepository(TestEntity::class)->findAll();
+        $all = $this->em->getRepository(Fixtures\TestEntity::class)->findAll();
         $this->assertCount(0, $all);
     }
 }

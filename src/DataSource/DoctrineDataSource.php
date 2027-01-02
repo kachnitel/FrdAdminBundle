@@ -10,6 +10,7 @@ use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
+use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\DataSourceContracts\ColumnMetadata;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Kachnitel\DataSourceContracts\FilterMetadata;
@@ -310,7 +311,7 @@ class DoctrineDataSource implements BatchActionDataSourceInterface, SearchAwareD
         return $this->em->getRepository($this->entityClass)->find($id);
     }
 
-    /** @return list<\Kachnitel\AdminBundle\ValueObject\BatchAction> */
+    /** @return list<BatchAction> */
     public function getBatchActions(): array
     {
         return $this->adminAttribute->isEnableBatchActions() ? $this->deleteActions() : [];

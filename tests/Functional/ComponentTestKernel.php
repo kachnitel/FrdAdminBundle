@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
+use Kachnitel\AdminBundle\Tests\Fixtures;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Config\Loader\LoaderInterface;
 
@@ -21,12 +22,12 @@ class ComponentTestKernel extends TestKernel
         $container->register(TestAdminEntityVoter::class)
             ->addTag('security.voter', ['priority' => 1000]);
 
-        $container->register(\Kachnitel\AdminBundle\Tests\Fixtures\OverridingSaveAdminEntityForm::class)
+        $container->register(Fixtures\OverridingSaveAdminEntityForm::class)
             ->setAutowired(true)
             ->setAutoconfigured(true)
             ->setPublic(true);
 
-        $container->register(\Kachnitel\AdminBundle\Tests\Fixtures\ComposedFormComponent::class)
+        $container->register(Fixtures\ComposedFormComponent::class)
             ->setAutowired(true)
             ->setAutoconfigured(true)
             ->setPublic(true);

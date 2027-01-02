@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
+use Kachnitel\AdminBundle\Tests\Fixtures;
 use Kachnitel\AdminBundle\Twig\Components\EnumMultiFilter;
 use PHPUnit\Framework\Attributes as PHPUnit;
 
@@ -17,7 +18,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => '["pending","approved"]',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 
@@ -34,7 +35,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => '',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 
@@ -51,7 +52,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => 'pending',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 
@@ -68,7 +69,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => '',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 
@@ -87,7 +88,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => '["pending"]',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 
@@ -106,7 +107,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => '["pending","approved"]',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 
@@ -126,7 +127,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => '',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 
@@ -221,7 +222,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => '',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 
@@ -239,7 +240,7 @@ final class EnumMultiFilterComponentTest extends ComponentTestCase
             data: [
                 'column' => 'status',
                 'value' => '["active"]',
-                'enumClass' => \Kachnitel\AdminBundle\Tests\Fixtures\TestStatus::class,
+                'enumClass' => Fixtures\TestStatus::class,
             ],
         );
 

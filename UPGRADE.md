@@ -42,7 +42,7 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
-### Custom data sources support opt-in batch actions (0.x → 0.y)
+### Custom data sources support opt-in batch actions (0.21 → 0.y)
 
 Custom data sources can now declare and execute batch actions through
 `BatchActionDataSourceInterface`. `DoctrineDataSource` implements the interface

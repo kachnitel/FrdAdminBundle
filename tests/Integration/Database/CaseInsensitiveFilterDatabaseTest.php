@@ -7,6 +7,7 @@ namespace Kachnitel\AdminBundle\Tests\Integration\Database;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
@@ -289,7 +290,7 @@ final class CaseInsensitiveFilterDatabaseTest extends TestCase
         (new SchemaTool($this->em))->dropSchema($this->metadata());
     }
 
-    /** @return list<\Doctrine\ORM\Mapping\ClassMetadata<object>> */
+    /** @return list<ClassMetadata<object>> */
     private function metadata(): array
     {
         return array_map(fn (string $class) => $this->em->getClassMetadata($class), self::ENTITIES);
