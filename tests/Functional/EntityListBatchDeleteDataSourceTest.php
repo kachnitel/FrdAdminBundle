@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableBatchEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\BatchDeletableDataSource;
 use Kachnitel\AdminBundle\Tests\Fixtures\EntityWithBatchActions;
@@ -50,8 +51,8 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
     {
         $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
             'dataSourceId' => 'flag-only',
-            'entityClass' => ArchivableEntity::class,
-            'entityShortClass' => 'ArchivableEntity',
+            'entityClass' => ArchivableBatchEntity::class,
+            'entityShortClass' => 'ArchivableBatchEntity',
         ]);
 
         $component = $testComponent->component();
@@ -63,6 +64,24 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
         $this->assertStringContainsString('Archive Selected', $rendered);
         $this->assertStringContainsString('data-batch-select-target="checkbox"', $rendered);
         $this->assertStringNotContainsString('Delete Selected', $rendered);
+    }
+
+    public function testProviderActionsNeedBatchActionsEnabled(): void
+    {
+        // Archive is configured, enableBatchActions is left at its default (false)
+        $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
+            'entityClass' => ArchivableEntity::class,
+            'entityShortClass' => 'ArchivableEntity',
+        ]);
+
+        $component = $testComponent->component();
+        $this->assertInstanceOf(EntityList::class, $component);
+        $this->assertSame([], $component->getProviderBatchActions());
+        $this->assertFalse($component->canBatchSelect());
+
+        $rendered = (string) $testComponent->render();
+        $this->assertStringNotContainsString('Archive Selected', $rendered);
+        $this->assertStringNotContainsString('data-batch-select-target="checkbox"', $rendered);
     }
 
     public function testCustomProviderActionsEnableSelectionWithoutSourceActions(): void

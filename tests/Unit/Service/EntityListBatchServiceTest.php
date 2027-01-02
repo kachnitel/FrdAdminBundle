@@ -11,6 +11,7 @@ use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\EntityListBatchService;
 use Kachnitel\AdminBundle\Service\EntityListPermissionService;
+use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -221,6 +222,35 @@ final class EntityListBatchServiceTest extends TestCase
         $this->expectException(AccessDeniedException::class);
 
         $service->executeBatchAction('sync', [1], $dataSource, '', 'x');
+    }
+
+    #[PHPUnit\Test]
+    public function providerActionsAreHiddenWhenBatchActionsAreDisabled(): void
+    {
+        $this->permissionService->expects($this->once())->method('isBatchActionsEnabled')
+            ->with(TestEntity::class)
+            ->willReturn(false);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
+        $registry = $this->createMock(BatchActionRegistry::class);
+        $registry->expects($this->never())->method('getActions');
+
+        $service = new EntityListBatchService($this->permissionService, $this->objectAuthChecker, $registry);
+
+        $this->assertSame([], $service->getProviderActions(TestEntity::class));
+    }
+
+    #[PHPUnit\Test]
+    public function providerActionsAreReturnedWhenBatchActionsAreEnabled(): void
+    {
+        $action = new BatchAction(name: 'publish', label: 'Publish');
+        $this->permissionService->method('isBatchActionsEnabled')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
+        $registry = $this->createStub(BatchActionRegistry::class);
+        $registry->method('getActions')->willReturn([$action]);
+
+        $service = new EntityListBatchService($this->permissionService, $this->objectAuthChecker, $registry);
+
+        $this->assertSame([$action], $service->getProviderActions(TestEntity::class));
     }
 
     #[PHPUnit\Test]
