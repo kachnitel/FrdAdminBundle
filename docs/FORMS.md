@@ -203,8 +203,11 @@ final class PurchaseOrderForm extends AbstractController
     use AdminFormComponentTrait;
     use AdminFormSaveTrait;
 
+    // mixed, because LiveProp does not support union types. Use ?int only if
+    // every entity this component edits has an integer ID.
+    /** @var int|string|null */
     #[LiveProp]
-    public ?int $entityId = null;
+    public mixed $entityId = null;
 
     public function __construct(protected readonly EntityManagerInterface $em) {}
 

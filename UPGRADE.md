@@ -73,6 +73,25 @@ shows the entity again.
 
 A list addressed by `entityClass`/`entityShortClass` now also throws if it finds a
 non-Doctrine source of that name. Use `dataSourceId` for those lists.
+### UUID and ULID identifiers (0.22 → 0.23)
+
+Entity IDs may now be single-column integers, UUIDs or ULIDs. To allow that,
+ID types are wider, and PHP does not let a subclass keep the narrower one.
+
+| Your code | Change |
+|---|---|
+| Overrides `doShow()`, `doEdit()` or `doDeleteEntity()` | `int $id` → `int\|string $id` |
+| Overrides `GenericAdminController::show()`, `edit()`, `delete()`, `archive()`, `unarchive()` | `int $id` → `int\|string $id` |
+| Overrides `EntityList::editRow()` | `int $id` → `int\|string $id` |
+| Redeclares `EntityList::$editingRowId` or `AdminEntityForm::$entityId` | `?int` → `mixed` |
+| Uses `AdminFormSaveTrait` with its own `?int $entityId` | `mixed`, only needed for UUID/ULID entities |
+
+Integer entities still receive `int` values. Inline editing of UUID/ULID
+entities also needs a `kachnitel/entity-components-bundle` release that supports
+them; its `AbstractEditableField::$entityId` and `RelationshipField::$selectedId`
+are now `mixed`.
+
+**Action:** Update the declarations listed above.
 
 ### Extracting Packages (0.8 → 0.12)
 

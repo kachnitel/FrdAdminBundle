@@ -256,6 +256,14 @@ kachnitel_admin:
 
 </details>
 
+## Entity identifiers
+
+Entities need a single-column ID that is an integer, or a
+[Symfony UUID or ULID](https://symfony.com/doc/current/components/uid.html)
+(Doctrine type `uuid` or `ulid`). Routes, forms, batch actions, collection
+dialogs and ID filters work with each. Composite keys and free-form string keys
+such as slugs are not supported by the entity pages.
+
 ## Features
 
 **Core**
