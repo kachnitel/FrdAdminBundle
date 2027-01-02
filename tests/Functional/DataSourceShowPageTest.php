@@ -69,29 +69,33 @@ final class DataSourceShowPageTest extends ComponentTestCase
         }
     }
 
-    #[PHPUnit\Test]
-    public function rendersDateInterval(): void
+    /**
+     * @return iterable<string, array{\DateInterval, string}>
+     */
+    public static function intervalProvider(): iterable
     {
-        $html = $this->renderCell(ColumnMetadata::create('field', 'Field', 'dateinterval'), new \DateInterval('PT2H30M'));
-
-        $this->assertStringContainsString('2h 30m', $html);
+        yield 'time only' => [new \DateInterval('PT2H30M'), '0d 2h 30m'];
+        yield 'constructed with days' => [new \DateInterval('P3DT4H5M'), '3d 4h 5m'];
+        yield 'years and months' => [new \DateInterval('P1Y2M3D'), '1y 2mo 3d 0h 0m'];
+        yield 'from diff' => [(new \DateTime('2025-01-01'))->diff(new \DateTime('2025-02-10')), '40d 0h 0m'];
     }
 
     #[PHPUnit\Test]
-    public function integerPreviewDoesNotLinkIdWhenLinkingDisabled(): void
+    #[PHPUnit\DataProvider('intervalProvider')]
+    public function rendersDateInterval(\DateInterval $value, string $expected): void
     {
-        /** @var Environment $twig */
-        $twig = static::getContainer()->get('twig');
+        $html = $this->renderCell(ColumnMetadata::create('field', 'Field', 'dateinterval'), $value);
 
-        // "@!" skips the test kernel's override of this template
-        $html = $twig->render('@!KachnitelAdmin/types/integer/_preview.html.twig', [
-            'entity'   => new \stdClass(),
-            'value'    => 7,
-            'property' => 'id',
-            'linkId'   => false,
-        ]);
+        $this->assertSame($expected, trim($html));
+    }
 
-        $this->assertSame('7', trim($html));
+    #[PHPUnit\Test]
+    public function rendersIdOfNonDoctrineRowWithoutLink(): void
+    {
+        $html = $this->renderCell(ColumnMetadata::create('id', 'ID', 'integer'), 7);
+
+        $this->assertStringNotContainsString('<a ', $html);
+        $this->assertSame('7', trim(strip_tags($html)));
     }
 
     #[PHPUnit\Test]
@@ -157,6 +161,27 @@ final class DataSourceShowPageTest extends ComponentTestCase
 
         $this->assertSame(['First', 'Last'], $this->headings($html));
         $this->assertStringNotContainsString('colspan', $html);
+    }
+
+    #[PHPUnit\Test]
+    public function jsonIsCompactAndTruncatedInListCells(): void
+    {
+        /** @var Environment $twig */
+        $twig = static::getContainer()->get('twig');
+        $render = static fn (mixed $value): string => trim($twig->render(
+            '@KachnitelAdmin/types/json/_preview.html.twig',
+            ['value' => $value, 'cell' => true],
+        ));
+
+        $short = $render(['a' => 'é/1']);
+        $this->assertStringNotContainsString('<pre', $short);
+        $this->assertStringContainsString('{&quot;a&quot;:&quot;é/1&quot;}', $short);
+
+        $long = $render(['key' => str_repeat('x', 200)]);
+        $this->assertStringContainsString('…', $long);
+        $this->assertStringContainsString('title="', $long);
+
+        $this->assertStringContainsString('-', strip_tags($render(null)));
     }
 
     /**

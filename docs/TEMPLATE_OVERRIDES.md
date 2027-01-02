@@ -242,7 +242,8 @@ The **source-specific path** differs based on configuration:
 **Note:** If a column has a custom `template` property set in its `ColumnMetadata`, that template takes highest priority and bypasses the hierarchy entirely.
 
 The data source show page resolves templates in the same order, with `cell` set to `false`.
-Without an override, `json` columns are pretty-printed there, and empty output renders as `-`.
+Empty output renders as `-` there.
+The built-in `json` template is compact and truncated in list cells, and pretty-printed elsewhere.
 The show page also follows `getColumnGroups()`: each group gets a heading row with its columns below.
 
 ### Related columns
