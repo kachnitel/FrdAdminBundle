@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Runtime;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\AdminRoutes;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
@@ -26,6 +27,7 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
         private RouterInterface $router,
         private ActionAccessibilityChecker $accessibilityChecker,
         private ?AuthorizationCheckerInterface $authChecker = null,
+        private ?EntityManagerInterface $em = null,
     ) {}
 
     /**
@@ -55,7 +57,8 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
 
     /**
      * Check if an entity has a specific route defined.
-     * Returns true for generic admin routes even without AdminRoutes attribute.
+     * Returns true for generic admin routes even without AdminRoutes attribute,
+     * except for objects Doctrine does not map (such as data source rows).
      */
     public function hasRoute(object|string $object, string $name): bool
     {
@@ -63,6 +66,11 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
 
         if ($routes !== null && $routes->has($name)) {
             return true;
+        }
+
+        // Generic routes point at entity pages
+        if (is_object($object) && $this->em?->getMetadataFactory()->isTransient(ObjectHelper::getRealClass($object))) {
+            return false;
         }
 
         return $this->getGenericAdminRoute($name) !== null;

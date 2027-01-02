@@ -10,6 +10,8 @@ use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
 use Kachnitel\AdminBundle\Twig\Runtime\ActionAccessibilityChecker;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminRouteRuntime;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadataFactory;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -469,4 +471,37 @@ final class AdminRouteRuntimeTest extends TestCase
     'new'    => 'app_product_new',
     'custom' => 'app_custom_action',
 ])]
-class RoutedProduct {}
+class RoutedProduct {
+
+    #[PHPUnit\Test]
+    public function hasRouteReturnsFalseForNonDoctrineObject(): void
+    {
+        $runtime = $this->makeRuntimeWithTransientClasses();
+
+        $this->assertFalse($runtime->hasRoute(new \stdClass(), 'show'));
+    }
+
+    #[PHPUnit\Test]
+    public function hasRouteKeepsExplicitRoutesOfNonDoctrineObject(): void
+    {
+        $object = new #[AdminRoutes(['show' => 'app_thing_show'])] class {};
+
+        $this->assertTrue($this->makeRuntimeWithTransientClasses()->hasRoute($object, 'show'));
+    }
+
+    private function makeRuntimeWithTransientClasses(): AdminRouteRuntime
+    {
+        $metadataFactory = $this->createStub(ClassMetadataFactory::class);
+        $metadataFactory->method('isTransient')->willReturn(true);
+
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('getMetadataFactory')->willReturn($metadataFactory);
+
+        return new AdminRouteRuntime(
+            $this->router,
+            new ActionAccessibilityChecker($this->authChecker),
+            $this->authChecker,
+            $em,
+        );
+    }
+}
