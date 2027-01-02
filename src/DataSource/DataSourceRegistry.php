@@ -39,7 +39,12 @@ class DataSourceRegistry
     /**
      * Get all available data sources.
      *
+     * A custom or provided source must not use the identifier of an #[Admin] entity.
+     * A custom source replaces a provided one with the same identifier.
+     *
      * @return array<string, ContractsDataSourceInterface> Map of identifier => data source
+     *
+     * @throws \LogicException if a source uses the identifier of an #[Admin] entity
      */
     public function all(): array
     {
@@ -47,26 +52,42 @@ class DataSourceRegistry
             return $this->dataSources;
         }
 
-        $this->dataSources = [];
-
-        // Add Doctrine entity data sources
+        $entitySources = [];
         foreach ($this->doctrineFactory->createAll() as $dataSource) {
-            $this->dataSources[$dataSource->getIdentifier()] = $dataSource;
+            $entitySources[$dataSource->getIdentifier()] = $dataSource;
         }
 
-        // Add data sources from providers (e.g., audit data sources)
-        foreach ($this->dataSourceProviders as $provider) {
-            foreach ($provider->getDataSources() as $dataSource) {
-                $this->dataSources[$dataSource->getIdentifier()] = $dataSource;
+        $otherSources = [];
+        foreach ($this->nonDoctrineSources() as $dataSource) {
+            $identifier = $dataSource->getIdentifier();
+            if (isset($entitySources[$identifier])) {
+                throw new \LogicException(sprintf(
+                    'Data source %s uses the identifier "%s", which belongs to the #[Admin] entity %s. Return a different value from getIdentifier().',
+                    $dataSource::class,
+                    $identifier,
+                    $entitySources[$identifier]->getEntityClass(),
+                ));
             }
+
+            $otherSources[$identifier] = $dataSource;
         }
 
-        // Add custom data sources (can override Doctrine and provider ones)
-        foreach ($this->customDataSources as $dataSource) {
-            $this->dataSources[$dataSource->getIdentifier()] = $dataSource;
+        // Cached only once complete, so a clash is reported on every call.
+        return $this->dataSources = $entitySources + $otherSources;
+    }
+
+    /**
+     * Provided sources first, so that custom ones replace them.
+     *
+     * @return iterable<ContractsDataSourceInterface>
+     */
+    private function nonDoctrineSources(): iterable
+    {
+        foreach ($this->dataSourceProviders as $provider) {
+            yield from $provider->getDataSources();
         }
 
-        return $this->dataSources;
+        yield from $this->customDataSources;
     }
 
     /**
@@ -98,10 +119,11 @@ class DataSourceRegistry
     /**
      * Resolve a data source using a fallback chain:
      * 1. dataSourceId (explicit registry lookup)
-     * 2. entityShortClass (registry lookup for Doctrine entities)
+     * 2. entityShortClass (registry lookup, Doctrine sources only)
      * 3. entityClass (on-demand DoctrineDataSource creation)
      *
      * @throws \RuntimeException if no data source can be resolved
+     * @throws \LogicException if a lookup by entity short class finds a non-Doctrine source
      */
     public function resolve(?string $dataSourceId, string $entityShortClass, string $entityClass): ContractsDataSourceInterface
     {
@@ -117,8 +139,16 @@ class DataSourceRegistry
         // 2. Entity short class from registry
         if ($entityShortClass !== '') {
             $dataSource = $this->get($entityShortClass);
-            if ($dataSource !== null) {
+            if ($dataSource instanceof DoctrineDataSource) {
                 return $dataSource;
+            }
+            // Lists addressed by entity class treat rows as Doctrine entities.
+            if ($dataSource !== null) {
+                throw new \LogicException(sprintf(
+                    'Data source %s is not a Doctrine source, so it cannot be listed by entity class. Use dataSourceId="%s" instead.',
+                    $dataSource::class,
+                    $entityShortClass,
+                ));
             }
         }
 

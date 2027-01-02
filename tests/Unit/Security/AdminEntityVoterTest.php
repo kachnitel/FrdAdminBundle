@@ -84,51 +84,6 @@ final class AdminEntityVoterTest extends TestCase
 
     #[PHPUnit\Test]
     #[PHPUnit\Group('datasource-permissions')]
-    public function unlistedActionsOfAnOverridingSourceKeepEntityRules(): void
-    {
-        $this->stubDiscovery(new Admin(permissions: ['edit' => 'ROLE_EDITOR', 'delete' => false]));
-        $this->stubAuthenticatedUser('ROLE_ADMIN');
-        $voter = $this->makeOverridingVoter([AdminEntityVoter::ADMIN_INDEX => 'ROLE_ADMIN']);
-
-        $vote = fn (string $attribute): int => $voter->vote($this->token, 'Product', [$attribute]);
-
-        $this->assertSame(VoterInterface::ACCESS_GRANTED, $vote(AdminEntityVoter::ADMIN_INDEX));
-        $this->assertSame(VoterInterface::ACCESS_DENIED, $vote(AdminEntityVoter::ADMIN_EDIT));
-        $this->assertSame(VoterInterface::ACCESS_DENIED, $vote(AdminEntityVoter::ADMIN_DELETE));
-        // neither the source nor the entity lists it: global role
-        $this->assertSame(VoterInterface::ACCESS_GRANTED, $vote(AdminEntityVoter::ADMIN_SHOW));
-    }
-
-    #[PHPUnit\Test]
-    #[PHPUnit\Group('datasource-permissions')]
-    public function listedSourcePermissionReplacesEntityRole(): void
-    {
-        $this->stubDiscovery(new Admin(permissions: ['edit' => 'ROLE_EDITOR']));
-        $this->stubAuthenticatedUser('ROLE_AUDITOR');
-        $voter = $this->makeOverridingVoter([AdminEntityVoter::ADMIN_EDIT => 'ROLE_AUDITOR']);
-
-        $this->assertSame(
-            VoterInterface::ACCESS_GRANTED,
-            $voter->vote($this->token, 'Product', [AdminEntityVoter::ADMIN_EDIT]),
-        );
-    }
-
-    /** @param array<AdminEntityVoter::ADMIN_*, string|false> $permissions */
-    private function makeOverridingVoter(array $permissions): AdminEntityVoter
-    {
-        $source = $this->createStubForIntersectionOfInterfaces([
-            \Kachnitel\DataSourceContracts\DataSourceInterface::class,
-            \Kachnitel\AdminBundle\DataSource\PermissionAwareDataSourceInterface::class,
-        ]);
-        $source->method('getPermissions')->willReturn($permissions);
-        $registry = $this->createStub(\Kachnitel\AdminBundle\DataSource\DataSourceRegistry::class);
-        $registry->method('get')->willReturn($source);
-
-        return new AdminEntityVoter($this->entityDiscovery, 'ROLE_ADMIN', 'App\\Entity\\', $this->decisionManager, $registry);
-    }
-
-    #[PHPUnit\Test]
-    #[PHPUnit\Group('datasource-permissions')]
     public function unknownDataSourcePermissionKeyThrows(): void
     {
         $source = $this->createStubForIntersectionOfInterfaces([

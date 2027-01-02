@@ -83,7 +83,6 @@ class AdminEntityVoter extends Voter
             ? $this->getDataSourcePermissions($dataSource)
             : [];
 
-        // A source may override an entity, so what it does not list keeps the entity rules.
         $requiredRole = $permissions[$attribute] ?? $this->getRequiredRole($subject, $action);
 
         if ($requiredRole === false) {

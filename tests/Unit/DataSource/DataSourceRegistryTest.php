@@ -112,22 +112,58 @@ final class DataSourceRegistryTest extends TestCase
         $this->assertArrayHasKey('CustomSource', $result);
     }
 
-    public function testCustomDataSourcesOverrideDoctrineOnes(): void
+    public function testCustomDataSourceCannotUseAnAdminEntityIdentifier(): void
     {
-        $doctrineDs = $this->createMock(DoctrineDataSource::class);
-        $doctrineDs->method('getIdentifier')->willReturn('Product');
+        $this->stubDoctrineProduct();
 
-        $this->doctrineFactory->method('createAll')->willReturn([$doctrineDs]);
-
-        $customDs = $this->createMock(DataSourceInterface::class);
-        $customDs->method('getIdentifier')->willReturn('Product'); // Same identifier
+        $customDs = $this->createStub(DataSourceInterface::class);
+        $customDs->method('getIdentifier')->willReturn('Product');
 
         $registry = new DataSourceRegistry([$customDs], [], $this->doctrineFactory);
 
-        $result = $registry->all();
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage(sprintf(
+            'Data source %s uses the identifier "Product", which belongs to the #[Admin] entity App\\Entity\\Product.',
+            $customDs::class,
+        ));
+        $registry->all();
+    }
 
-        $this->assertCount(1, $result);
-        $this->assertSame($customDs, $result['Product']); // Custom wins
+    public function testProvidedDataSourceCannotUseAnAdminEntityIdentifier(): void
+    {
+        $this->stubDoctrineProduct();
+
+        $providerDs = $this->createStub(DataSourceInterface::class);
+        $providerDs->method('getIdentifier')->willReturn('Product');
+
+        $provider = $this->createStub(DataSourceProviderInterface::class);
+        $provider->method('getDataSources')->willReturn([$providerDs]);
+
+        $registry = new DataSourceRegistry([], [$provider], $this->doctrineFactory);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('uses the identifier "Product"');
+        $registry->all();
+    }
+
+    public function testIdentifierClashIsReportedOnEveryCall(): void
+    {
+        $this->stubDoctrineProduct();
+
+        $customDs = $this->createStub(DataSourceInterface::class);
+        $customDs->method('getIdentifier')->willReturn('Product');
+
+        $registry = new DataSourceRegistry([$customDs], [], $this->doctrineFactory);
+
+        try {
+            $registry->all();
+            $this->fail('Expected the first call to throw.');
+        } catch (\LogicException) {
+        }
+
+        // A half-built registry must not be cached.
+        $this->expectException(\LogicException::class);
+        $registry->all();
     }
 
     public function testCustomDataSourcesOverrideProviderOnes(): void
@@ -295,6 +331,20 @@ final class DataSourceRegistryTest extends TestCase
         $this->assertSame($doctrineDs, $registry->resolve(null, 'Product', ''));
     }
 
+    public function testResolveByEntityShortClassRejectsANonDoctrineSource(): void
+    {
+        $this->doctrineFactory->method('createAll')->willReturn([]);
+
+        $customDs = $this->createStub(DataSourceInterface::class);
+        $customDs->method('getIdentifier')->willReturn('Product');
+
+        $registry = new DataSourceRegistry([$customDs], [], $this->doctrineFactory);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Use dataSourceId="Product" instead.');
+        $registry->resolve(null, 'Product', 'App\Entity\Product');
+    }
+
     public function testResolveByEntityClassFallback(): void
     {
         $doctrineDs = $this->createStub(DoctrineDataSource::class);
@@ -358,5 +408,14 @@ final class DataSourceRegistryTest extends TestCase
         $this->assertCount(2, $result);
         $this->assertArrayHasKey('AuditLog1', $result);
         $this->assertArrayHasKey('AuditLog2', $result);
+    }
+
+    private function stubDoctrineProduct(): void
+    {
+        $doctrineDs = $this->createStub(DoctrineDataSource::class);
+        $doctrineDs->method('getIdentifier')->willReturn('Product');
+        $doctrineDs->method('getEntityClass')->willReturn('App\\Entity\\Product');
+
+        $this->doctrineFactory->method('createAll')->willReturn([$doctrineDs]);
     }
 }

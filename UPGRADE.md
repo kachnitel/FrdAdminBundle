@@ -42,6 +42,20 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
+### Data sources can no longer override an entity (0.22 → 0.23)
+
+A custom or provided data source whose identifier is the short name of an `#[Admin]`
+entity used to replace that entity's list. Only part of the bundle honoured this, so the
+list could break. `DataSourceRegistry` now throws a `LogicException` instead.
+
+**Action:** Return a different value from `getIdentifier()` and address the list with
+`dataSourceId`. Move its `data/{ShortName}/` column templates to the new identifier.
+The source's pages are then at `/admin/data/{identifier}`, while `/admin/{entitySlug}`
+shows the entity again.
+
+A list addressed by `entityClass`/`entityShortClass` now also throws if it finds a
+non-Doctrine source of that name. Use `dataSourceId` for those lists.
+
 ### Extracting Packages (0.8 → 0.12)
 
 Several internal packages were extracted into standalone repositories with their own release cycles:

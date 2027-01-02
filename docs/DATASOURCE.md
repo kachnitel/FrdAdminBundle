@@ -49,6 +49,10 @@ class ApiProductDataSource implements DataSourceInterface
 
 Data sources are **auto-discovered** — just implement the interface and register as a service.
 
+The identifier must not be the short name of an `#[Admin]` entity (`Product` above). A custom or provided source cannot replace an entity's list, and the registry throws a `LogicException` on such a clash. To show the same rows differently, give the source its own identifier, such as `product-catalog`.
+
+Always list a custom or provided source with `dataSourceId`. Passing its identifier as `entityShortClass` throws a `LogicException`, even if the entity of that name has no `#[Admin]` attribute.
+
 ## Restricting Rows with `repositoryMethod`
 
 `EntityList` accepts a `repositoryMethod` prop naming a method on the entity's repository. The method returns the **base `QueryBuilder`** (root alias `e`) for the list; the bundle then applies search, column filters, the archive condition, any collection scope and sorting on top of it.
@@ -354,7 +358,7 @@ This differs from `#[Admin(permissions: ...)]`, which is keyed by `'index'`, `'s
 
 - A role **replaces** the global role, so `ROLE_AUDITOR` alone can open the source's pages. The dashboard itself still requires the global role.
 - `false` disables the action for everyone.
-- Unlisted actions use the global role. If the identifier is an entity short name (the source overrides that entity), they use its `#[Admin(permissions: ...)]` first, including `false`.
+- Unlisted actions use the global role.
 
 It controls the dashboard card (`ADMIN_INDEX`), both pages (`ADMIN_INDEX`, `ADMIN_SHOW`), the list component and the row's View link.
 `supportsAction()` still decides what the source can do at all.
