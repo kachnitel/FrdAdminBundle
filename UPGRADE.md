@@ -42,107 +42,7 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
-### Custom data sources support opt-in batch actions (0.21 → 0.y)
-
-Custom data sources can now declare and execute batch actions through
-`BatchActionDataSourceInterface`. `DoctrineDataSource` implements the interface
-and keeps the built-in delete action.
-
-```diff
-+ use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
-+ use Kachnitel\AdminBundle\DataSource\BatchDeleteActionTrait;
-+
-+ final class ApiDataSource implements BatchActionDataSourceInterface
-+ {
-+     use BatchDeleteActionTrait;
-+
-+     public function executeBatchAction(string $name, array $items): array
-+     {
-+         // Return only the IDs that were actually affected.
-+     }
-+ }
-```
-
-`executeBatchAction()` receives existing, authorized items keyed by ID and must
-return the IDs it affected. IDs that are missing or absent from the returned list
-remain selected. For additional actions, return `BatchAction` objects from
-`getBatchActions()` and handle their names in `executeBatchAction()`.
-
-A `delete` entry is the only signal for batch delete: `supportsAction('batch_delete')`
-is no longer read, and `EntityList::supportsBatchActions()` is removed (use
-`canBatchDelete()` or `canBatchSelect()`).
-
-**Action:** Implement `BatchActionDataSourceInterface` only if the data source
-provides batch operations. A read-only or otherwise unsupported custom data source
-needs no change. If you override `EntityList/_BatchActionsBar.html.twig`, pass
-`showDelete`, `dataSourceActions`, and `dataSourceId` when rendering the bar;
-otherwise delete and data-source actions may not appear. See the
-[DataSource guide](docs/DATASOURCE.md#batch-actions) for examples.
-
-### Entity data routes redirect to entity routes (0.x → 0.y)
-
-`/admin/data/{ShortName}` checked only `required_role`, ignoring the entity's `permissions`
-and `enableObjectAuth`. It now redirects to `/admin/{entitySlug}`, and `/{id}` likewise.
-
-**Action:** Move any `admin/data/{ShortName}/views/` template overrides to the entity's
-template paths. Non-integer ids on these URLs now return 404, as entity routes require integers.
-
-### `AdminEntityVoter` constructor arguments are all required (0.x → 0.y)
-
-`$entityNamespace` and `$decisionManager` lost their defaults, and `$dataSourceRegistry`
-was added. Without a decision manager the voter used to compare token role names itself.
-
-**Action:** None if the container builds the voter. If you subclass or instantiate it,
-pass all five arguments.
-
-### Expressions reading a missing property now fail (0.x → 0.y)
-
-A missing property or array key used to read as `null`, so a mistyped
-`entity.statuz != "archived"` was true. It now counts as a failed expression:
-an exception in debug mode, otherwise a logged warning and `false`. Call getters
-(`entity.getStatus()`) instead.
-
-### Global search covers only listed columns (0.x → 0.y)
-
-String and text fields hidden by `columns` or `excludeColumns` are no longer searched. List a field (or use it as a custom column's `sortField`) to keep it searchable. `%` and `_` in the search term are now literal.
-
-Collections marked `excludeFromGlobalSearch: false` are now actually searched.
-
-Listed to-one relations are now searched, and a multi-word term matches when every word is found, not only as one phrase.
-### `route_prefix` and `enable_generic_controller` removed (0.19 → 0.y)
-
-`enable_generic_controller` had no effect. `route_prefix` changed only some
-redirects and breadcrumbs, while the routes themselves stayed `app_admin_entity_*`.
-
-**Action:** Delete both keys from `config/packages/kachnitel_admin.yaml`; the
-container no longer compiles if either is set. If you subclass
-`GenericAdminController`, remove the `$routePrefix` constructor argument.
-
-### `AdminCustomColumn::$sortable` replaced by `$sortField` (0.x → 0.y)
-
-A custom column is now sorted, filtered and searched through an explicit field.
-
-**Action:** Replace `sortable: true` with `sortField: '<field>'` and remove
-`sortable: false`. A custom column that overrides a real property and has no
-`sortField` also loses that property's filter; add `sortField` to keep it.
-
-### `excludeColumns` now applies to the show page and generated forms (0.18 → 0.y)
-
-Properties listed in `#[Admin(excludeColumns: [...])]` are no longer added to the
-auto-generated New/Edit form. Previously they were only hidden from the list, and their
-values (including password hashes) were still sent to the browser by the form. This also
-applies to rows of that entity edited inside a parent's collection field. Properties marked
-`#[AdminColumn(editable: true)]` stay on the form, and `columns` does not affect it.
-
-They are also no longer shown on the show page, even when marked `editable: true`, and
-`admin_get_entity_data()` / `admin_get_entity_columns()` no longer return them, which
-affects custom templates that use these functions.
-
-**Action:** If you relied on editing an excluded property on the form, mark it
-`#[AdminColumn(editable: true)]`. If an excluded property is required, give it a
-default value or set it in your own code, otherwise creating a new entity fails.
-
-### Extracting Packages (0.x → 0.y)
+### Extracting Packages (0.8 → 0.12)
 
 Several internal packages were extracted into standalone repositories with their own release cycles:
 
@@ -153,7 +53,7 @@ Several internal packages were extracted into standalone repositories with their
 
 **Action:** If you implemented custom `DataSourceInterface`, used `DynamicEntityFormType` directly, or referenced value objects from the bundle's `ValueObject\` namespace, update the namespace references. The admin bundle includes these packages as composer dependencies automatically.
 
-### Native Symfony Expression Language (0.x → 0.y)
+### Native Symfony Expression Language (0.12 → 0.13)
 
 The internal expression evaluator no longer depends on
 `kachnitel/entity-expression-language`. It now uses Symfony's native
@@ -170,13 +70,7 @@ not supported by Symfony's native evaluator. Update custom row-action,
 editability, and archive expressions to call the entity's getter or boolean
 accessor directly.
 
-### Custom themes must define `dialog_wide()` (0.14 → 0.y)
-
-The collection dialog (`#[AdminColumn(collectionDialog: true)]`) now renders with the theme's dialog macros instead of inline styles, using a new `dialog_wide()` macro for the larger embedded list. The bundled Bootstrap and Tailwind themes define it.
-
-**Action:** If you maintain a custom theme (`kachnitel_admin.theme`), add a `dialog_wide()` macro — typically `dialog()` with a larger max-width. Without it, any page rendering a collection dialog column fails with an undefined-macro error.
-
-### `EntityListBatchService::batchDelete()` now returns an array (0.13 → 0.y)
+### `EntityListBatchService::batchDelete()` now returns an array (0.13 → 0.14)
 
 Added as part of object-level authorization ([Object-Level Authorization
 guide](OBJECT_AUTHORIZATION.md)): `batchDelete()` skips entities the current
@@ -196,7 +90,7 @@ handles this), update any code that relied on the old `void` return type.
 The method's behaviour for IDs it can't resolve to an entity is unchanged —
 those were already silently skipped before this release.
 
-### New: object-level authorization is opt-in and requires a voter (0.13 → 0.y)
+### New: object-level authorization is opt-in and requires a voter (0.13 → 0.14)
 
 Not itself breaking — every entity defaults to
 `#[Admin(enableObjectAuth: false)]`, matching current behaviour exactly.
@@ -206,7 +100,7 @@ show/edit/new/delete/archive for it will start returning 403. See
 [Object-Level Authorization](OBJECT_AUTHORIZATION.md) before enabling this
 flag on any entity.
 
-### `RowActionRuntime` constructor refactored (0.13 → 0.y)
+### `RowActionRuntime` constructor refactored (0.13 → 0.14)
 
 `RowActionRuntime::__construct()` now accepts only `RowActionRegistry` and
 `RowActionVisibilityChecker`. The previous `AdminRouteRuntime`, expression
@@ -217,19 +111,7 @@ arguments were moved to `RowActionVisibilityChecker`.
 from `RowActionRuntime`. The `$debug` binding belongs to
 `RowActionVisibilityChecker` instead.
 
-### Column permission dependencies are required (0.15 → 0.y)
-
-`AdminEditabilityResolver`, `AdminColumnEditabilityResolver` and
-`AdminEntityDataRuntime` now require `ColumnPermissionService` in their
-constructors. The bundle's service container wires these automatically. Update
-any direct instantiations and custom service definitions to pass the service.
-
-Requires `kachnitel/dynamic-form-bundle` `^0.2.0`: generated-form enforcement of
-`#[ColumnPermission]` uses its `FieldEditabilityResolverInterface::isReadOnly()`.
-Custom resolvers implementing that interface must add `isReadOnly()` (return
-`false` to keep current behaviour).
-
-### `AbstractAdminController` constructor requires authorization checker (0.13 → 0.y)
+### `AbstractAdminController` constructor requires authorization checker (0.13 → 0.14)
 
 `AbstractAdminController::__construct()` now requires an
 `ObjectAuthorizationChecker` in addition to the entity manager:
@@ -247,7 +129,7 @@ accept and pass an `ObjectAuthorizationChecker` when calling
 `parent::__construct()`. Update test doubles and other code that instantiates
 these controllers with `new` in the same way.
 
-### AbstractAdminController test doubles require authorization setup (0.13 → 0.y)
+### AbstractAdminController test doubles require authorization setup (0.13 → 0.14)
 
 `AbstractAdminController` and `GenericAdminController` test doubles or other
 instances created with `new` are not built by Symfony's service container.
@@ -257,12 +139,18 @@ their constructor before show, edit, delete, or archive methods are exercised.
 **Action:** Pass an authorization checker to the constructor, for example
 `new PermissiveObjectAuthorizationChecker()` in a test double.
 
-### Symfony 6.4 support removed
+### Symfony 6.4 support removed (0.13 → 0.14)
 
 Symfony 6.4 is no longer supported. The dynamic form bundle now requires
 Symfony UX Autocomplete 3, which requires Symfony 7.4 or later.
 
-### Collection links and the index page are scoped (0.x → 0.y)
+### Custom themes must define `dialog_wide()` (0.14 → 0.15)
+
+The collection dialog (`#[AdminColumn(collectionDialog: true)]`) now renders with the theme's dialog macros instead of inline styles, using a new `dialog_wide()` macro for the larger embedded list. The bundled Bootstrap and Tailwind themes define it.
+
+**Action:** If you maintain a custom theme (`kachnitel_admin.theme`), add a `dialog_wide()` macro — typically `dialog()` with a larger max-width. Without it, any page rendering a collection dialog column fails with an undefined-macro error.
+
+### Collection links and the index page are scoped (0.14 → 0.15)
 
 Introduced with the [collection dialog](docs/COLLECTION_DIALOG.md).
 `admin_collection_url()` now links to the target's index with a collection scope
@@ -335,7 +223,35 @@ Both take two optional trailing parameters, `?string $scopeDqlCondition = null` 
 **Action:** Callers need no change. Subclasses overriding either method must add the
 two parameters to stay signature-compatible.
 
-### `#[ColumnPermission('ROLE_X')]` string form removed (0.18 → 0.y)
+### Column permission dependencies are required (0.15 → 0.16)
+
+`AdminEditabilityResolver`, `AdminColumnEditabilityResolver` and
+`AdminEntityDataRuntime` now require `ColumnPermissionService` in their
+constructors. The bundle's service container wires these automatically. Update
+any direct instantiations and custom service definitions to pass the service.
+
+Requires `kachnitel/dynamic-form-bundle` `^0.2.0`: generated-form enforcement of
+`#[ColumnPermission]` uses its `FieldEditabilityResolverInterface::isReadOnly()`.
+Custom resolvers implementing that interface must add `isReadOnly()` (return
+`false` to keep current behaviour).
+
+### `excludeColumns` now applies to the show page and generated forms (0.18 → 0.19)
+
+Properties listed in `#[Admin(excludeColumns: [...])]` are no longer added to the
+auto-generated New/Edit form. Previously they were only hidden from the list, and their
+values (including password hashes) were still sent to the browser by the form. This also
+applies to rows of that entity edited inside a parent's collection field. Properties marked
+`#[AdminColumn(editable: true)]` stay on the form, and `columns` does not affect it.
+
+They are also no longer shown on the show page, even when marked `editable: true`, and
+`admin_get_entity_data()` / `admin_get_entity_columns()` no longer return them, which
+affects custom templates that use these functions.
+
+**Action:** If you relied on editing an excluded property on the form, mark it
+`#[AdminColumn(editable: true)]`. If an excluded property is required, give it a
+default value or set it in your own code, otherwise creating a new entity fails.
+
+### `#[ColumnPermission('ROLE_X')]` string form removed (0.18 → 0.19)
 
 The single-string constructor argument, deprecated since 0.6.0, is gone. `ColumnPermission` now accepts an array only; passing a string throws a `TypeError`.
 
@@ -346,9 +262,7 @@ The single-string constructor argument, deprecated since 0.6.0, is gone. `Column
 
 **Action:** Replace every `#[ColumnPermission('ROLE_X')]` with `#[ColumnPermission([AdminEntityVoter::ADMIN_SHOW => 'ROLE_X'])]`. Find usages with `grep -rn "ColumnPermission('" src/`.
 
----
-
-### `repositoryMethod` is applied again and fails closed (0.18 -> 0.y)
+### `repositoryMethod` is applied again and fails closed (0.18 -> 0.19)
 
 Since 0.2.0, `EntityList::$repositoryMethod` was silently ignored: lists used the default
 `createQueryBuilder('e')`, so a method meant to restrict rows had no effect. It is applied again.
@@ -361,7 +275,90 @@ It also no longer falls back silently:
 **Action:** If you pass `repositoryMethod`, confirm the method exists and returns a `QueryBuilder` with
 root alias `e`. Lists that were unintentionally showing every row will now show the restricted set.
 
----
+### Global search covers only listed columns (0.19 → 0.20)
+
+String and text fields hidden by `columns` or `excludeColumns` are no longer searched. List a field (or use it as a custom column's `sortField`) to keep it searchable. `%` and `_` in the search term are now literal.
+
+Collections marked `excludeFromGlobalSearch: false` are now actually searched.
+
+Listed to-one relations are now searched, and a multi-word term matches when every word is found, not only as one phrase.
+
+### `route_prefix` and `enable_generic_controller` removed (0.19 → 0.20)
+
+`enable_generic_controller` had no effect. `route_prefix` changed only some
+redirects and breadcrumbs, while the routes themselves stayed `app_admin_entity_*`.
+
+**Action:** Delete both keys from `config/packages/kachnitel_admin.yaml`; the
+container no longer compiles if either is set. If you subclass
+`GenericAdminController`, remove the `$routePrefix` constructor argument.
+
+### `AdminCustomColumn::$sortable` replaced by `$sortField` (0.19.1 → 0.19.2)
+
+A custom column is now sorted, filtered and searched through an explicit field.
+
+**Action:** Replace `sortable: true` with `sortField: '<field>'` and remove
+`sortable: false`. A custom column that overrides a real property and has no
+`sortField` also loses that property's filter; add `sortField` to keep it.
+
+### Custom data sources support opt-in batch actions (0.21 → 0.22)
+
+Custom data sources can now declare and execute batch actions through
+`BatchActionDataSourceInterface`. `DoctrineDataSource` implements the interface
+and keeps the built-in delete action.
+
+```diff
++ use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
++ use Kachnitel\AdminBundle\DataSource\BatchDeleteActionTrait;
++
++ final class ApiDataSource implements BatchActionDataSourceInterface
++ {
++     use BatchDeleteActionTrait;
++
++     public function executeBatchAction(string $name, array $items): array
++     {
++         // Return only the IDs that were actually affected.
++     }
++ }
+```
+
+`executeBatchAction()` receives existing, authorized items keyed by ID and must
+return the IDs it affected. IDs that are missing or absent from the returned list
+remain selected. For additional actions, return `BatchAction` objects from
+`getBatchActions()` and handle their names in `executeBatchAction()`.
+
+A `delete` entry is the only signal for batch delete: `supportsAction('batch_delete')`
+is no longer read, and `EntityList::supportsBatchActions()` is removed (use
+`canBatchDelete()` or `canBatchSelect()`).
+
+**Action:** Implement `BatchActionDataSourceInterface` only if the data source
+provides batch operations. A read-only or otherwise unsupported custom data source
+needs no change. If you override `EntityList/_BatchActionsBar.html.twig`, pass
+`showDelete`, `dataSourceActions`, and `dataSourceId` when rendering the bar;
+otherwise delete and data-source actions may not appear. See the
+[DataSource guide](docs/DATASOURCE.md#batch-actions) for examples.
+
+### Entity data routes redirect to entity routes (0.21 → 0.22)
+
+`/admin/data/{ShortName}` checked only `required_role`, ignoring the entity's `permissions`
+and `enableObjectAuth`. It now redirects to `/admin/{entitySlug}`, and `/{id}` likewise.
+
+**Action:** Move any `admin/data/{ShortName}/views/` template overrides to the entity's
+template paths. Non-integer ids on these URLs now return 404, as entity routes require integers.
+
+### `AdminEntityVoter` constructor arguments are all required (0.21 → 0.22)
+
+`$entityNamespace` and `$decisionManager` lost their defaults, and `$dataSourceRegistry`
+was added. Without a decision manager the voter used to compare token role names itself.
+
+**Action:** None if the container builds the voter. If you subclass or instantiate it,
+pass all five arguments.
+
+### Expressions reading a missing property now fail (0.21 → 0.22)
+
+A missing property or array key used to read as `null`, so a mistyped
+`entity.statuz != "archived"` was true. It now counts as a failed expression:
+an exception in debug mode, otherwise a logged warning and `false`. Call getters
+(`entity.getStatus()`) instead.
 
 ## No Action Needed
 

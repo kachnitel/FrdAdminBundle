@@ -7,6 +7,87 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- END HEADER -->
 
+## [0.22.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.21.0...v0.22.0) (2027-01-02)
+
+### ⚠ BREAKING CHANGES
+
+
+##### Batch
+
+* EntityList::supportsBatchActions() is removed, and a source ([031d3d](https://github.com/kachnitel/FrdAdminBundle/commit/031d3dcfc235c1cfd2a423350ec85b82019497f4))
+* Make a delete action the only batch delete signal ([031d3d](https://github.com/kachnitel/FrdAdminBundle/commit/031d3dcfc235c1cfd2a423350ec85b82019497f4))
+
+##### Datasource
+
+* Let data sources run batch actions ([58c5ee](https://github.com/kachnitel/FrdAdminBundle/commit/58c5ee8abedd7e8bd0a3b659652519bff75d5346))
+
+### Bug Fixes
+
+* Missing variable in _DataSourceRowActions ([2e27d3](https://github.com/kachnitel/FrdAdminBundle/commit/2e27d3ecfbe54362ec0956c3a87c684a2902814c))
+
+##### Asset-mapper
+
+* Support Symfony 8.2 config location ([035b0d](https://github.com/kachnitel/FrdAdminBundle/commit/035b0defd93349b74b7c05a88aa88e15ed3f2232))
+
+##### Batch-actions
+
+* Show checkboxes when delete is disabled but another action exists ([5ade2c](https://github.com/kachnitel/FrdAdminBundle/commit/5ade2c18546bf85a7d91aa851f1ed158c1c033f1))
+
+##### Datasource
+
+* Render date values on show page ([e3b101](https://github.com/kachnitel/FrdAdminBundle/commit/e3b10131ae164bab510b625f5aa07288b7eec35a))
+* Respect column groups on show page ([63c01b](https://github.com/kachnitel/FrdAdminBundle/commit/63c01be6f2cc65654a79291cb10e4ca3bc299c27))
+* Use cell templates on show page ([4f4398](https://github.com/kachnitel/FrdAdminBundle/commit/4f43980b0b735814129b35a26441dbccae4019d5))
+
+##### Deps
+
+* Update ux-live components requirement to avoid relationship column dotted key issue ([c63346](https://github.com/kachnitel/FrdAdminBundle/commit/c6334645d3556b1d9a833f42f98ca670359479e0))
+
+##### Routing
+
+* Offer no entity routes for non-Doctrine rows ([172315](https://github.com/kachnitel/FrdAdminBundle/commit/1723152d64e9e8caed59e0b81b219676a5d0dc48))
+
+##### Security
+
+* Keep entity rules for unlisted data source permissions ([2575e2](https://github.com/kachnitel/FrdAdminBundle/commit/2575e2bb356baa50d21a0b04622e06c80e387fa0))
+* Require list access to run data source batch actions ([b2681b](https://github.com/kachnitel/FrdAdminBundle/commit/b2681bb98a4fd0c0187d5da13961d08e8c4c1602))
+
+##### Templates
+
+* Show days of constructed DateInterval values ([df64c9](https://github.com/kachnitel/FrdAdminBundle/commit/df64c95e79137301ce8d396ab90fa508525f62db))
+* Show JSON values as JSON ([e6e6f4](https://github.com/kachnitel/FrdAdminBundle/commit/e6e6f4ef705cd0f3d3f9bacf5a5f7debe14fdfc5))
+* Stop batch actions running after Cancel ([8a8317](https://github.com/kachnitel/FrdAdminBundle/commit/8a83178aca9a8a1c8b9ad3803b5d829fa4e7056b))
+
+### Code Refactoring
+
+* Clean up redundant docblocks ([3f9cae](https://github.com/kachnitel/FrdAdminBundle/commit/3f9caec4fe68721c88ea5de79edda3e70c973000))
+* Use kachnitel/rector-rules ([e999a7](https://github.com/kachnitel/FrdAdminBundle/commit/e999a7f946353d0d6cdeadde6b1bf609175dde67))
+* Use searchColumnLabels in DoctrineDataSource ([859253](https://github.com/kachnitel/FrdAdminBundle/commit/8592539336402a0107fc821da0e41f264d602af1))
+
+### Tests
+
+* Add tests for unknown class string attribute lookups in AttributeHelper ([a5a989](https://github.com/kachnitel/FrdAdminBundle/commit/a5a9899100f230700596258c764149a625b69c58))
+* Move route runtime tests into the test class, fix PHPStan errors ([bb1e14](https://github.com/kachnitel/FrdAdminBundle/commit/bb1e141279f4ce1e8e1c2cef5ebf5324eb6275ac))
+
+### Documentation
+
+* Update README ([4d2dd3](https://github.com/kachnitel/FrdAdminBundle/commit/4d2dd317a6ac352cb1111cc78e43b155e228c993))
+
+##### Api
+
+* Add Confirmation Dialog _ConfirmGuard.html.twig to public list ([34b4d8](https://github.com/kachnitel/FrdAdminBundle/commit/34b4d89410a92a74ca26071207fae3335ddcaf14))
+
+##### Batch
+
+* Describe the delete action as the batch delete signal ([bf965a](https://github.com/kachnitel/FrdAdminBundle/commit/bf965a61fdb5058015c683eced61b7503b676245))
+
+##### Security
+
+* List executeBatchAction as an object-auth call site ([6a4f60](https://github.com/kachnitel/FrdAdminBundle/commit/6a4f600c82f75096e5ddc5692d9e965a9a76ac63))
+
+
+---
+
 ## [0.21.0](https://github.com/kachnitel/FrdAdminBundle/compare/v0.20.2...v0.21.0) (2026-12-31)
 
 ### Features
