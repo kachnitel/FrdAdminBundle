@@ -24,8 +24,9 @@ class DataSourceActionButton implements BatchActionComponentInterface
     use DefaultActionTrait;
     use BatchActionTrait;
 
+    /** Set for lists addressed by data source ID. */
     #[LiveProp]
-    public string $dataSourceId = '';
+    public ?string $dataSourceId = null;
 
     #[LiveProp]
     public string $actionName = '';
