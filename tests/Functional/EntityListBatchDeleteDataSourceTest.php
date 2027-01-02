@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableNoBatchEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\BatchDeletableDataSource;
@@ -68,6 +67,8 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
 
     public function testConfiguredActionsShowWithoutEnableBatchActions(): void
     {
+        $this->persist(new ArchivableEntity());
+
         $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
             'entityClass' => ArchivableEntity::class,
             'entityShortClass' => 'ArchivableEntity',
@@ -86,6 +87,8 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
 
     public function testExplicitlyDisabledBatchActionsHideConfiguredActions(): void
     {
+        $this->persist(new ArchivableNoBatchEntity());
+
         $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
             'entityClass' => ArchivableNoBatchEntity::class,
             'entityShortClass' => 'ArchivableNoBatchEntity',
@@ -184,10 +187,7 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
     {
         $entity = new TestEntity();
         $entity->setName('Entity');
-        $em = static::getContainer()->get('doctrine.orm.entity_manager');
-        $this->assertInstanceOf(EntityManagerInterface::class, $em);
-        $em->persist($entity);
-        $em->flush();
+        $this->persist($entity);
 
         $testComponent = $this->createLiveComponent('K:Admin:EntityList', ['dataSourceId' => 'TestEntity']);
 
@@ -198,5 +198,11 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
         $rendered = (string) $testComponent->render();
         $this->assertStringContainsString('data-batch-select-target="checkbox"', $rendered);
         $this->assertStringContainsString('Delete Selected', $rendered);
+    }
+
+    private function persist(object $entity): void
+    {
+        $this->getEntityManager()->persist($entity);
+        $this->getEntityManager()->flush();
     }
 }
