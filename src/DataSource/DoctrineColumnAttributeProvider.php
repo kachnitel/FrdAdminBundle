@@ -17,7 +17,8 @@ use Kachnitel\DataSourceContracts\ColumnMetadata;
  * and returns them in structured form for use by the data source layer.
  *
  * Also builds the ordered list of column slots (strings and ColumnGroup objects)
- * used by EntityList's header and body rendering.
+ * used by EntityList's header and body rendering, and maps globally searched
+ * fields back to the labels of the listed columns.
  *
  * @see DoctrineCustomColumnProvider for the parallel service that reads #[AdminCustomColumn]
  *
@@ -121,5 +122,37 @@ class DoctrineColumnAttributeProvider
         }
 
         return array_values($slots);
+    }
+
+    /**
+     * Labels of the listed columns that global search covers, in field order.
+     *
+     * @param array<string>                 $searchableFields
+     * @param array<string, ColumnMetadata> $columns
+     * @param array<string, string>         $sortFields       Custom column name => field it is searched through
+     * @return list<string>
+     */
+    public function searchColumnLabels(array $searchableFields, array $columns, array $sortFields): array
+    {
+        $labels = [];
+
+        foreach ($searchableFields as $field) {
+            // A custom column is searched through its sortField, not its own name
+            $names = array_filter(
+                array_keys($columns),
+                fn (string $name): bool => $name === $field || ($sortFields[$name] ?? null) === $field,
+            );
+            // Otherwise the field sits behind a relation column, e.g. "customer.name"
+            $names = $names ?: array_filter(
+                array_keys($columns),
+                fn (string $name): bool => str_starts_with($field, $name . '.'),
+            );
+
+            foreach ($names as $name) {
+                $labels[$name] = $columns[$name]->label;
+            }
+        }
+
+        return array_values($labels);
     }
 }

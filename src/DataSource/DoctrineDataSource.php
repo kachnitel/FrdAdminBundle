@@ -389,28 +389,11 @@ class DoctrineDataSource implements BatchActionDataSourceInterface, SearchAwareD
             return [];
         }
 
-        $columns    = $this->getColumns();
-        $sortFields = $this->customColumnProvider->getSortFields($this->entityClass);
-        $labels     = [];
-
-        foreach ($searchableFields as $field) {
-            // A custom column is searched through its sortField, not its own name
-            $names = array_filter(
-                array_keys($columns),
-                fn (string $name): bool => $name === $field || ($sortFields[$name] ?? null) === $field,
-            );
-            // Otherwise the field sits behind a relation column, e.g. "customer.name"
-            $names = $names ?: array_filter(
-                array_keys($columns),
-                fn (string $name): bool => str_starts_with($field, $name . '.'),
-            );
-
-            foreach ($names as $name) {
-                $labels[$name] = $columns[$name]->label;
-            }
-        }
-
-        return array_values($labels);
+        return $this->columnAttributeProvider->searchColumnLabels(
+            $searchableFields,
+            $this->getColumns(),
+            $this->customColumnProvider->getSortFields($this->entityClass),
+        );
     }
 
     public function getAdminAttribute(): Admin

@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[PHPUnit\CoversMethod(DoctrineDataSource::class, 'getGlobalSearchColumnLabels')]
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(DoctrineDataSource::class)]
+#[PHPUnit\UsesMethod(DoctrineColumnAttributeProvider::class, 'searchColumnLabels')]
 #[PHPUnit\Group('global-search')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]
 final class DoctrineDataSourceSearchAwareTest extends TestCase
@@ -65,7 +66,11 @@ final class DoctrineDataSourceSearchAwareTest extends TestCase
         $this->customColumnProvider = $this->createMock(DoctrineCustomColumnProvider::class);
         $this->customColumnProvider->method('getCustomColumns')->willReturn([]);
 
-        $this->columnAttrProvider = $this->createMock(DoctrineColumnAttributeProvider::class);
+        // Partial: searchColumnLabels() runs for real
+        $this->columnAttrProvider = $this->createPartialMock(
+            DoctrineColumnAttributeProvider::class,
+            ['getColumnAttributes', 'getGroupAttributes'],
+        );
         $this->columnAttrProvider->method('getColumnAttributes')->willReturn([]);
         $this->columnAttrProvider->method('getGroupAttributes')->willReturn([]);
 
