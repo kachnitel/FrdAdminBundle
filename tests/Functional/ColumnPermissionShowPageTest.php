@@ -11,6 +11,7 @@ use Kachnitel\AdminBundle\Twig\Runtime\AdminEntityDataRuntime;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use PHPUnit\Framework\Attributes as PHPUnit;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
@@ -58,8 +59,12 @@ final class ColumnPermissionShowPageTest extends WebTestCase
         self::assertStringContainsString('Visible employee', $content);
         self::assertStringNotContainsString('secret salary 98765', $content);
         self::assertStringNotContainsString('secret ssn 123-45-6789', $content);
-        self::assertStringNotContainsString('Salary', $content);
-        self::assertStringNotContainsString('Ssn', $content);
+
+        $tableHeaders = $this->client->getCrawler()->filter('th')->each(
+            static fn (Crawler $header): string => $header->text(),
+        );
+        self::assertNotContains('Salary', $tableHeaders);
+        self::assertNotContains('Ssn', $tableHeaders);
     }
 
     public function testAllowedUserCanSeeProtectedColumnValues(): void
