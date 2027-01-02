@@ -17,6 +17,7 @@ use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\Text;
@@ -47,6 +48,9 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 #[PHPUnit\CoversClass(GenericAdminController::class)]
 #[PHPUnit\UsesClass(ArchiveConfig::class)]
 #[PHPUnit\UsesClass(EntityHelper::class)]
+#[PHPUnit\UsesMethod(EntityId::class, 'coerce')]
+#[PHPUnit\UsesMethod(EntityId::class, 'fromRequest')]
+#[PHPUnit\UsesMethod(EntityId::class, 'normalize')]
 #[PHPUnit\UsesMethod(ObjectHelper::class, 'getRealClass')]
 #[PHPUnit\UsesMethod(ObjectHelper::class, 'stringify')]
 #[PHPUnit\UsesMethod(Text::class, 'slugify')]

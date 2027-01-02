@@ -12,6 +12,7 @@ use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Service\CollectionScopeResolver;
 use Kachnitel\AdminBundle\Service\ColumnPermissionService;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +25,9 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 #[PHPUnit\CoversClass(CollectionScopeResolver::class)]
 #[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
+#[PHPUnit\UsesMethod(EntityId::class, 'boundType')]
+#[PHPUnit\UsesMethod(EntityId::class, 'coerce')]
+#[PHPUnit\UsesMethod(EntityId::class, 'toInt')]
 #[PHPUnit\Group('collection-dialog')]
 #[PHPUnit\Group('collection-scope')]
 final class CollectionScopeResolverTest extends TestCase

@@ -16,6 +16,7 @@ use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Kachnitel\AdminBundle\Utils\Text;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
@@ -39,6 +40,9 @@ use Twig\Loader\ArrayLoader;
 #[PHPUnit\UsesClass(Admin::class)]
 #[PHPUnit\UsesClass(AdminEntityVoter::class)]
 #[PHPUnit\UsesClass(AdminTemplateResolver::class)]
+#[PHPUnit\UsesMethod(EntityId::class, 'coerce')]
+#[PHPUnit\UsesMethod(EntityId::class, 'fromRequest')]
+#[PHPUnit\UsesMethod(EntityId::class, 'normalize')]
 #[PHPUnit\UsesMethod(Text::class, 'slugify')]
 #[PHPUnit\UsesMethod(AttributeHelper::class, 'getAdminAttribute')]
 #[PHPUnit\UsesMethod(AttributeHelper::class, 'getAttribute')]

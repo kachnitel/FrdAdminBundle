@@ -15,6 +15,7 @@ use Kachnitel\AdminBundle\Service\EntityListPermissionService;
 use Kachnitel\AdminBundle\Service\Preferences\AdminPreferencesStorageInterface;
 use Kachnitel\AdminBundle\Service\CollectionScopeResolver;
 use Kachnitel\AdminBundle\Twig\Components\EntityList;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,6 +34,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 #[PHPUnit\CoversClass(EntityList::class)]
 #[PHPUnit\UsesClass(EntityListConfig::class)]
+#[PHPUnit\UsesClass(EntityId::class)]
 #[PHPUnit\Group('entity-list')]
 #[PHPUnit\Group('inline-edit')]
 #[PHPUnit\Group('object-authorization')]

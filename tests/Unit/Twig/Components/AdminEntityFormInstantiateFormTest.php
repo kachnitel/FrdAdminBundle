@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Form\DynamicFormOptionsFactory;
 use Kachnitel\DynamicFormBundle\Form\DynamicEntityFormType;
 use Kachnitel\AdminBundle\Twig\Components\AdminEntityForm;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -19,6 +20,7 @@ use Symfony\Component\Form\FormInterface;
  */
 #[PHPUnit\CoversClass(AdminEntityForm::class)]
 #[PHPUnit\UsesClass(DynamicFormOptionsFactory::class)]
+#[PHPUnit\UsesClass(EntityId::class)]
 #[PHPUnit\Group('auto-form')]
 #[PHPUnit\Group('collections')]
 #[PHPUnit\AllowMockObjectsWithoutExpectations]

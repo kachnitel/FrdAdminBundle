@@ -14,6 +14,7 @@ use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\GenericAdminControllerTestDouble;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 #[PHPUnit\CoversClass(GenericAdminController::class)]
 #[PHPUnit\UsesClass(ArchiveConfig::class)]
+#[PHPUnit\UsesClass(EntityId::class)]
 #[PHPUnit\Group('controller')]
 #[PHPUnit\Group('archive')]
 final class GenericAdminControllerArchiveTest extends TestCase

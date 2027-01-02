@@ -9,6 +9,7 @@ use Kachnitel\AdminBundle\Controller\Trait\DeleteEntityTrait;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeletableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\DeleteEntityTraitHost;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestForeignKeyConstraintViolationException;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use PHPUnit\Framework\Attributes as PHPUnit;
 use PHPUnit\Framework\MockObject\Stub;
@@ -19,6 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 #[PHPUnit\CoversTrait(DeleteEntityTrait::class)]
 #[PHPUnit\UsesMethod(ObjectHelper::class, 'getClassName')]
+#[PHPUnit\UsesMethod(EntityId::class, 'normalize')]
 #[PHPUnit\Group('controller')]
 #[PHPUnit\Group('delete')]
 final class DeleteEntityTraitTest extends TestCase
