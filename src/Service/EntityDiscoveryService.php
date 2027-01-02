@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
 
@@ -43,7 +43,7 @@ class EntityDiscoveryService
         $allMetadata = $metadataFactory->getAllMetadata();
 
         foreach ($allMetadata as $metadata) {
-            /** @var ClassMetadata<object> $metadata */
+            /** @var ORM\ClassMetadata<object> $metadata */
             $className = $metadata->getName();
 
             // Check if entity has #[Admin] attribute

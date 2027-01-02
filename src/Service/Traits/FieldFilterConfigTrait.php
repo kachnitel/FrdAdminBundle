@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service\Traits;
 
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use ReflectionProperty;
 
@@ -18,11 +18,11 @@ trait FieldFilterConfigTrait
     /**
      * Get filter config for a field (non-association property).
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return array<string, mixed>
      */
     private function getFieldFilterConfig(
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $fieldName,
         ReflectionProperty $property,
         ?ColumnFilter $attribute

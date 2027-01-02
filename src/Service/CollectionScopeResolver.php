@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
-use Doctrine\ORM\Mapping\MappingException;
+use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
@@ -86,9 +85,9 @@ class CollectionScopeResolver
     /**
      * @param class-string $ownerClass
      * @param class-string $listEntityClass
-     * @return ClassMetadata<object>
+     * @return ORM\ClassMetadata<object>
      */
-    private function getAuthorizedOwnerMetadata(string $ownerClass, string $property, string $listEntityClass): ClassMetadata
+    private function getAuthorizedOwnerMetadata(string $ownerClass, string $property, string $listEntityClass): ORM\ClassMetadata
     {
         if (!$this->entityDiscovery->isAdminEntity($ownerClass)) {
             throw new NotFoundHttpException('Scope owner is not managed by the admin.');
@@ -121,21 +120,21 @@ class CollectionScopeResolver
     }
 
     /**
-     * @param ClassMetadata<object> $ownerMeta
+     * @param ORM\ClassMetadata<object> $ownerMeta
      */
-    private function getSingleIdentifierField(ClassMetadata $ownerMeta): string
+    private function getSingleIdentifierField(ORM\ClassMetadata $ownerMeta): string
     {
         try {
             return $ownerMeta->getSingleIdentifierFieldName();
-        } catch (MappingException) {
+        } catch (ORM\MappingException) {
             throw new NotFoundHttpException('Collection scopes require a single-column owner identifier.');
         }
     }
 
     /**
-     * @param ClassMetadata<object> $ownerMeta
+     * @param ORM\ClassMetadata<object> $ownerMeta
      */
-    private function normalizeOwnerId(ClassMetadata $ownerMeta, string $ownerIdField, string|int $ownerId): string|int
+    private function normalizeOwnerId(ORM\ClassMetadata $ownerMeta, string $ownerIdField, string|int $ownerId): string|int
     {
         if (!in_array($ownerMeta->getTypeOfField($ownerIdField), self::INTEGER_TYPES, true)) {
             return $ownerId;
@@ -154,12 +153,12 @@ class CollectionScopeResolver
 
     /**
      * @param class-string $ownerClass
-     * @param ClassMetadata<object> $ownerMeta
+     * @param ORM\ClassMetadata<object> $ownerMeta
      * @return array{0: string, 1: array<string, mixed>}
      */
     private function buildRestriction(
         string $ownerClass,
-        ClassMetadata $ownerMeta,
+        ORM\ClassMetadata $ownerMeta,
         string $ownerIdField,
         string|int $idParameter,
         string $property,

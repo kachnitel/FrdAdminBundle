@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Service\Traits;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Utils\EntityHelper;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
@@ -35,11 +35,11 @@ trait AssociationFilterConfigTrait
     /**
      * Get filter config for an association (relation or collection).
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return array<string, mixed>
      */
     private function getAssociationFilterConfig(
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $associationName,
         ?ColumnFilter $attribute
     ): array {
@@ -65,10 +65,10 @@ trait AssociationFilterConfigTrait
     /**
      * Resolve target class information for an association.
      *
-     * @param ClassMetadata<object> $metadata
-     * @return array{class: class-string, entityName: string, metadata: ClassMetadata<object>}
+     * @param ORM\ClassMetadata<object> $metadata
+     * @return array{class: class-string, entityName: string, metadata: ORM\ClassMetadata<object>}
      */
-    private function resolveAssociationTarget(ClassMetadata $metadata, string $associationName): array
+    private function resolveAssociationTarget(ORM\ClassMetadata $metadata, string $associationName): array
     {
         $targetClass = $metadata->getAssociationTargetClass($associationName);
 
@@ -85,11 +85,11 @@ trait AssociationFilterConfigTrait
      * Supports dot-notation for nested relations, e.g. 'deep.label' means
      * join through the 'deep' association on the target entity and search on 'label'.
      *
-     * @param ClassMetadata<object> $targetMetadata
+     * @param ORM\ClassMetadata<object> $targetMetadata
      * @return list<string>
      */
     private function resolveSearchFields(
-        ClassMetadata $targetMetadata,
+        ORM\ClassMetadata $targetMetadata,
         string $targetEntityName,
         ?ColumnFilter $attribute
     ): array {
@@ -121,10 +121,10 @@ trait AssociationFilterConfigTrait
      * and the remaining path must be valid on the associated entity (recursively).
      *
      * @param array<string> $fields
-     * @param ClassMetadata<object> $targetMetadata
+     * @param ORM\ClassMetadata<object> $targetMetadata
      * @return list<string>
      */
-    private function validateSearchFields(array $fields, ClassMetadata $targetMetadata): array
+    private function validateSearchFields(array $fields, ORM\ClassMetadata $targetMetadata): array
     {
         return array_values(array_filter(
             $fields,
@@ -140,9 +140,9 @@ trait AssociationFilterConfigTrait
      *                                   recursively on the nested entity's metadata
      * Deeper nesting:   'a.b.c'       — each segment validated recursively
      *
-     * @param ClassMetadata<object> $targetMetadata
+     * @param ORM\ClassMetadata<object> $targetMetadata
      */
-    private function isValidSearchField(string $field, ClassMetadata $targetMetadata): bool
+    private function isValidSearchField(string $field, ORM\ClassMetadata $targetMetadata): bool
     {
         if (!str_contains($field, '.')) {
             return $targetMetadata->hasField($field);
@@ -167,10 +167,10 @@ trait AssociationFilterConfigTrait
      * Note: auto-detection only returns direct fields — dot-notation paths
      * are never auto-detected and must be specified explicitly in searchFields.
      *
-     * @param ClassMetadata<object> $targetMetadata
+     * @param ORM\ClassMetadata<object> $targetMetadata
      * @return list<string>
      */
-    private function getAutoDetectedSearchFields(ClassMetadata $targetMetadata): array
+    private function getAutoDetectedSearchFields(ORM\ClassMetadata $targetMetadata): array
     {
         foreach (EntityHelper::LABEL_PROPERTIES as $field) {
             if ($targetMetadata->hasField($field)) {

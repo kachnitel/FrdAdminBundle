@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\DataSource;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Service\EntityListQueryService;
 use Kachnitel\AdminBundle\Service\FilterMetadataProvider;
@@ -26,7 +26,7 @@ use PHPMD\Rule\Design\ExcessiveParameterList;
  * @internal
  */
 #[SuppressWarnings(CouplingBetweenObjects::class)]
-class DoctrineDataSource implements BatchActionDataSourceInterface, SearchAwareDataSourceInterface
+class DoctrineDataSource implements DataSourceInterface, BatchActionDataSourceInterface, SearchAwareDataSourceInterface
 {
     use BatchDeleteActionTrait {
         getBatchActions as private deleteActions;
@@ -407,18 +407,17 @@ class DoctrineDataSource implements BatchActionDataSourceInterface, SearchAwareD
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────
-
     /**
      * Determine the ordered list of column names to expose.
      *
      * Priority: explicit #[Admin(columns:)] → all Doctrine columns minus excludeColumns
      * → append any custom columns not already in the list.
      *
-     * @param ClassMetadata<object>         $metadata
+     * @param ORM\ClassMetadata<object>         $metadata
      * @param array<string, ColumnMetadata> $customColumns
      * @return array<string>
      */
-    private function getColumnNames(ClassMetadata $metadata, array $customColumns): array
+    private function getColumnNames(ORM\ClassMetadata $metadata, array $customColumns): array
     {
         if ($this->adminAttribute->getColumns() !== null) {
             return $this->adminAttribute->getColumns();

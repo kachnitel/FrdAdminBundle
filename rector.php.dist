@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Kachnitel\RectorRules\Rule\AttributeNamespaceAliasRector;
 use Rector\Config\RectorConfig;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\RemoveExpectAnyFromMockRector;
 use Rector\PHPUnit\PHPUnit120\Rector\CallLike\CreateStubOverCreateMockArgRector;
@@ -11,8 +12,8 @@ use Rector\PHPUnit\Set\PHPUnitSetList;
 return RectorConfig::configure()
     ->withPaths([
         // __DIR__ . '/config',
-        // __DIR__ . '/src',
-        __DIR__ . '/tests',
+        __DIR__ . '/src',
+        // __DIR__ . '/tests',
     ])
     // // uncomment to reach your current PHP version
     // // ->withPhpSets()
@@ -31,4 +32,10 @@ return RectorConfig::configure()
     ->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true)
 
     ->withPreparedSets(phpunitCodeQuality: true)
+
+    ->withConfiguredRule(AttributeNamespaceAliasRector::class, [
+        ...AttributeNamespaceAliasRector::DEFAULT_ALIASES,
+        // 'Symfony\Component\Serializer\Attribute' => 'Serializer',
+        'Kachnitel\AdminBundle\Tests\Fixtures' => 'Fixtures',
+    ])
     ;

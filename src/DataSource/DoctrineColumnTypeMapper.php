@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\DataSource;
 
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Maps Doctrine field/association types to admin column type strings.
@@ -21,9 +21,9 @@ class DoctrineColumnTypeMapper
      * Returns one of: integer, decimal, boolean, date, datetime, time, text,
      * json, array, string, collection, relation.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      */
-    public function getColumnType(ClassMetadata $metadata, string $column): string
+    public function getColumnType(ORM\ClassMetadata $metadata, string $column): string
     {
         if ($metadata->hasField($column)) {
             return $this->mapFieldType($metadata->getTypeOfField($column) ?? 'string');

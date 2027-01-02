@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
@@ -157,14 +157,14 @@ class DebugFiltersCommand extends Command
 
     /**
      * @param array<string, mixed> $config
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @param class-string $entityClass
      */
     private function printFilterConfig(
         SymfonyStyle $io,
         string $column,
         array $config,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $entityClass,
         bool $verbose
     ): void {
@@ -215,14 +215,14 @@ class DebugFiltersCommand extends Command
      * Get type-specific filter details.
      *
      * @param array<string, mixed> $config
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return array<int, array{0: string, 1: string}>
      */
     private function getTypeSpecificDetails(
         SymfonyStyle $io,
         string $type,
         array $config,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $column,
         bool $verbose
     ): array {
@@ -256,13 +256,13 @@ class DebugFiltersCommand extends Command
      * Get relation-specific filter details.
      *
      * @param array<string, mixed> $config
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return array<int, array{0: string, 1: string}>
      */
     private function getRelationDetails(
         SymfonyStyle $io,
         array $config,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $column,
         bool $verbose
     ): array {
@@ -301,14 +301,14 @@ class DebugFiltersCommand extends Command
 
     /**
      * @param array<string, mixed> $config
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @param class-string $entityClass
      */
     private function explainTypeDetection(
         SymfonyStyle $io,
         string $column,
         array $config,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $entityClass
     ): void {
         $type = is_string($config['type'] ?? null) ? $config['type'] : 'unknown';
@@ -348,14 +348,14 @@ class DebugFiltersCommand extends Command
     /**
      * Build reasons list for type detection explanation.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @param array<string, mixed> $config
      * @return list<string>
      */
     private function buildTypeDetectionReasons(
         bool $hasAttribute,
         ?string $attributeType,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $column,
         string $type,
         array $config
@@ -380,9 +380,9 @@ class DebugFiltersCommand extends Command
     /**
      * Get reason string for association type detection.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      */
-    private function getAssociationReason(ClassMetadata $metadata, string $column): string
+    private function getAssociationReason(ORM\ClassMetadata $metadata, string $column): string
     {
         $assocType = $metadata->getAssociationMapping($column)['type'] ?? 0;
         $assocTypeName = self::getAssociationTypeName($assocType);
@@ -395,9 +395,9 @@ class DebugFiltersCommand extends Command
      * #[ColumnFilter(searchFields: ...)], i.e. auto-detection ran out of better candidates.
      *
      * @param list<string> $searchFields
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      */
-    private function fellBackToId(array $searchFields, ClassMetadata $metadata, string $column): bool
+    private function fellBackToId(array $searchFields, ORM\ClassMetadata $metadata, string $column): bool
     {
         if ($searchFields !== ['id']) {
             return false;
@@ -416,10 +416,10 @@ class DebugFiltersCommand extends Command
     private static function getAssociationTypeName(mixed $assocType): string
     {
         return match ($assocType) {
-            ClassMetadata::ONE_TO_ONE => 'OneToOne',
-            ClassMetadata::MANY_TO_ONE => 'ManyToOne',
-            ClassMetadata::ONE_TO_MANY => 'OneToMany',
-            ClassMetadata::MANY_TO_MANY => 'ManyToMany',
+            ORM\ClassMetadata::ONE_TO_ONE => 'OneToOne',
+            ORM\ClassMetadata::MANY_TO_ONE => 'ManyToOne',
+            ORM\ClassMetadata::ONE_TO_MANY => 'OneToMany',
+            ORM\ClassMetadata::MANY_TO_MANY => 'ManyToMany',
             default => 'Unknown',
         };
     }
@@ -427,11 +427,11 @@ class DebugFiltersCommand extends Command
     /**
      * Get reasons for field type detection.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @param array<string, mixed> $config
      * @return list<string>
      */
-    private function getFieldReasons(ClassMetadata $metadata, string $column, string $type, array $config): array
+    private function getFieldReasons(ORM\ClassMetadata $metadata, string $column, string $type, array $config): array
     {
         $reasons = [];
         $doctrineType = $metadata->getTypeOfField($column);
@@ -449,12 +449,12 @@ class DebugFiltersCommand extends Command
 
     /**
      * @param array<string, mixed> $config
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      */
     private function explainSearchFieldDetection(
         SymfonyStyle $io,
         array $config,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $column
     ): void {
         if (!isset($config['targetClass'])) {
@@ -498,9 +498,9 @@ class DebugFiltersCommand extends Command
     }
 
     /**
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      */
-    private function showExplicitSearchFields(SymfonyStyle $io, ClassMetadata $metadata, string $column): bool
+    private function showExplicitSearchFields(SymfonyStyle $io, ORM\ClassMetadata $metadata, string $column): bool
     {
         $reflection = new ReflectionClass($metadata->getName());
         $property = PropertyReflection::find($reflection, $column);
@@ -579,13 +579,13 @@ class DebugFiltersCommand extends Command
      * Collect skipped properties with their skip reasons.
      *
      * @param ReflectionClass<object> $reflection
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @param array<string, array<string, mixed>> $configuredFilters
      * @return array<string, list<string>>
      */
     private function collectSkippedProperties(
         ReflectionClass $reflection,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         array $configuredFilters
     ): array {
         $skipped = [];
@@ -610,10 +610,10 @@ class DebugFiltersCommand extends Command
     /**
      * Get reasons why a property was skipped.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return list<string>
      */
-    private function getSkipReasons(\ReflectionProperty $property, ClassMetadata $metadata): array
+    private function getSkipReasons(\ReflectionProperty $property, ORM\ClassMetadata $metadata): array
     {
         $reasons = [];
         $propertyName = $property->getName();
@@ -640,10 +640,10 @@ class DebugFiltersCommand extends Command
     /**
      * Check if property is a collection association without ColumnFilter attribute.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      */
     private function isUnfilteredCollectionAssociation(
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $propertyName,
         bool $hasAttribute,
     ): bool {
@@ -652,7 +652,7 @@ class DebugFiltersCommand extends Command
         }
 
         $assocType = $metadata->getAssociationMapping($propertyName)['type'] ?? 0;
-        $isCollection = $assocType === ClassMetadata::ONE_TO_MANY || $assocType === ClassMetadata::MANY_TO_MANY;
+        $isCollection = $assocType === ORM\ClassMetadata::ONE_TO_MANY || $assocType === ORM\ClassMetadata::MANY_TO_MANY;
 
         return $isCollection && !$hasAttribute;
     }

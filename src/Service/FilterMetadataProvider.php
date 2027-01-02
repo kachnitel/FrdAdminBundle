@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\ColumnFilter;
 use Kachnitel\AdminBundle\Service\Traits\AssociationFilterConfigTrait;
 use Kachnitel\AdminBundle\Service\Traits\FieldFilterConfigTrait;
@@ -111,12 +111,12 @@ class FilterMetadataProvider
      * Add filter config to the filters array if enabled.
      *
      * @param array<string, array<string, mixed>> $filters
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      */
     private function addFilterIfEnabled(
         array &$filters,
         ReflectionProperty $property,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $propertyName
     ): void {
         $config = $this->getFilterConfig($property, $metadata, $propertyName);
@@ -129,12 +129,12 @@ class FilterMetadataProvider
     /**
      * Get filter configuration for a specific property.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return array<string, mixed>|null
      */
     private function getFilterConfig(
         ReflectionProperty $property,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $propertyName
     ): ?array {
         $attribute = $this->getColumnFilterAttribute($property);
@@ -172,11 +172,11 @@ class FilterMetadataProvider
     /**
      * Get type-specific filter configuration based on property type.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return array<string, mixed>
      */
     private function getTypeSpecificConfig(
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $propertyName,
         ReflectionProperty $property,
         ?ColumnFilter $attribute
@@ -192,14 +192,14 @@ class FilterMetadataProvider
      * Apply ColumnFilter attribute overrides to the configuration.
      *
      * @param array<string, mixed> $config
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return array<string, mixed>
      */
     private function applyAttributeOverrides(
         array $config,
         ColumnFilter $attribute,
         ReflectionProperty $property,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $propertyName
     ): array {
         if ($attribute->type !== null) {
@@ -226,14 +226,14 @@ class FilterMetadataProvider
      * Apply type-specific configuration overrides when type is manually set.
      *
      * @param array<string, mixed> $config
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @return array<string, mixed>
      */
     private function applyTypeSpecificOverrides(
         array $config,
         ColumnFilter $attribute,
         ReflectionProperty $property,
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $propertyName
     ): array {
         if ($attribute->type === ColumnFilter::TYPE_ENUM && !isset($config['enumClass'])) {

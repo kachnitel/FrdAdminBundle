@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\DataSource;
 
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Resolves a property value from a Doctrine entity using a multi-path fallback strategy:
  *
- *   1. Doctrine field        — ClassMetadata::getFieldValue()
- *   2. Doctrine association  — ClassMetadata::getFieldValue()
+ *   1. Doctrine field        — ORM\ClassMetadata::getFieldValue()
+ *   2. Doctrine association  — ORM\ClassMetadata::getFieldValue()
  *   3. getX() getter method  — conventional PHP getter
  *   4. isX() getter method   — boolean getter convention
  *   5. null                  — no resolution path found
@@ -30,9 +30,9 @@ class DoctrineItemValueResolver
     /**
      * Resolve a field value from an entity instance.
      *
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      */
-    public function resolve(object $item, string $field, ClassMetadata $metadata): mixed
+    public function resolve(object $item, string $field, ORM\ClassMetadata $metadata): mixed
     {
         if ($metadata->hasField($field)) {
             $value = $metadata->getFieldValue($item, $field);

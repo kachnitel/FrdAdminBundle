@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Twig\Runtime;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\AdminColumn;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
@@ -209,11 +209,11 @@ class AdminEntityInfoRuntime
     }
 
     /**
-     * @param ClassMetadata<object> $metadata
+     * @param ORM\ClassMetadata<object> $metadata
      * @param class-string $entityClass
      */
     private function isEnumField(
-        ClassMetadata $metadata,
+        ORM\ClassMetadata $metadata,
         string $entityClass,
         string $column
     ): bool {
