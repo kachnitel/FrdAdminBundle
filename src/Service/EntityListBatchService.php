@@ -14,6 +14,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
  * Handles batch operations for entity lists.
+ *
+ * @internal
  */
 class EntityListBatchService
 {

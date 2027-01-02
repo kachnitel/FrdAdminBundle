@@ -47,7 +47,6 @@ final class PublicApiTest extends TestCase
         'Service/AdminTemplateResolver',
         'Service/ColumnPermissionService',
         'Service/EntityDiscoveryService',
-        'Service/EntityListBatchService',
         'Service/Preferences/AdminPreferencesStorageInterface',
         'Service/Preferences/PreferenceKeys',
         'Twig/Components/AdminAction/BatchActionTrait',
@@ -63,7 +62,7 @@ final class PublicApiTest extends TestCase
 
     public function testUnmarkedTypesAreExactlyThePublicOnes(): void
     {
-        self::assertSame(self::PUBLIC_TYPES, $this->unmarkedTypes());
+        self::AssertSame(self::PUBLIC_TYPES, $this->unmarkedTypes());
     }
 
     /**
