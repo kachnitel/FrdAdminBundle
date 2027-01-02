@@ -22,7 +22,7 @@ use PHPMD\Rule\UnusedFormalParameter;
  * Subject must be the entity short name (e.g., 'Product') or a data source identifier
  *
  * Permission resolution order:
- * 0. PermissionAwareDataSourceInterface::getPermissions() for such a data source
+ * 0. PermissionAwareDataSourceInterface::getPermissions(), for the actions it lists
  * 1. Entity-specific permission from #[Admin(permissions: ['action' => 'ROLE_X'])]
  * 2. Global required_role configuration (default: 'ROLE_ADMIN')
  * 3. If required_role is null, grants access (authentication disabled)
@@ -79,11 +79,12 @@ class AdminEntityVoter extends Voter
 
         $dataSource = $this->dataSourceRegistry->get($subject);
 
-        if ($dataSource instanceof PermissionAwareDataSourceInterface) {
-            $requiredRole = $this->getDataSourcePermissions($dataSource)[$attribute] ?? $this->defaultRequiredRole;
-        } else {
-            $requiredRole = $this->isActionDisabled($subject, $action) ? false : $this->getRequiredRole($subject, $action);
-        }
+        $permissions = $dataSource instanceof PermissionAwareDataSourceInterface
+            ? $this->getDataSourcePermissions($dataSource)
+            : [];
+
+        // A source may override an entity, so what it does not list keeps the entity rules.
+        $requiredRole = $permissions[$attribute] ?? $this->getRequiredRole($subject, $action);
 
         if ($requiredRole === false) {
             return false;
@@ -123,44 +124,23 @@ class AdminEntityVoter extends Voter
         return $permissions;
     }
 
-    private function isActionDisabled(string $entityName, string $action): bool
-    {
-        $entityClass = $this->entityDiscovery->resolveEntityClass($entityName, $this->entityNamespace);
-        if ($entityClass === null) {
-            return false;
-        }
-
-        return $this->entityDiscovery->getAdminAttribute($entityClass)?->isActionDisabled($action) ?? false;
-    }
-
     /**
      * Get the required role for a specific entity action.
      *
      * @param string $entityName Entity short name (e.g., 'Product')
      * @param string $action Action name ('index', 'show', 'new', 'edit', 'archive', 'delete')
-     * @return string|null Required role or null if authentication disabled
+     * @return string|false|null Required role, false if disabled, null if authentication disabled
      */
-    private function getRequiredRole(string $entityName, string $action): ?string
+    private function getRequiredRole(string $entityName, string $action): string|false|null
     {
         $entityClass = $this->entityDiscovery->resolveEntityClass($entityName, $this->entityNamespace);
+        $adminAttr = $entityClass !== null ? $this->entityDiscovery->getAdminAttribute($entityClass) : null;
 
-        if (!$entityClass) {
-            return $this->defaultRequiredRole;
+        if ($adminAttr?->isActionDisabled($action)) {
+            return false;
         }
 
-        $adminAttr = $this->entityDiscovery->getAdminAttribute($entityClass);
-
-        if (!$adminAttr) {
-            return $this->defaultRequiredRole;
-        }
-
-        $actionPermission = $adminAttr->getPermissionForAction($action);
-
-        if ($actionPermission !== null) {
-            return $actionPermission;
-        }
-
-        return $this->defaultRequiredRole;
+        return $adminAttr?->getPermissionForAction($action) ?? $this->defaultRequiredRole;
     }
 
     private function hasRole(TokenInterface $token, string $role): bool

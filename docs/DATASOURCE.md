@@ -354,7 +354,7 @@ This differs from `#[Admin(permissions: ...)]`, which is keyed by `'index'`, `'s
 
 - A role **replaces** the global role, so `ROLE_AUDITOR` alone can open the source's pages. The dashboard itself still requires the global role.
 - `false` disables the action for everyone.
-- Unlisted actions use the global role.
+- Unlisted actions use the global role. If the identifier is an entity short name (the source overrides that entity), they use its `#[Admin(permissions: ...)]` first, including `false`.
 
 It controls the dashboard card (`ADMIN_INDEX`), both pages (`ADMIN_INDEX`, `ADMIN_SHOW`), the list component and the row's View link.
 `supportsAction()` still decides what the source can do at all.

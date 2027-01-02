@@ -11,7 +11,8 @@ use Kachnitel\AdminBundle\Security\AdminEntityVoter;
  *
  * Keys are AdminEntityVoter::ADMIN_* constants. A role replaces
  * `kachnitel_admin.required_role` for that action, `false` disables it for everyone,
- * and unlisted actions use the global role.
+ * and unlisted actions use the entity's `#[Admin(permissions:)]` when the identifier
+ * is an entity short name, otherwise the global role.
  */
 interface PermissionAwareDataSourceInterface
 {
