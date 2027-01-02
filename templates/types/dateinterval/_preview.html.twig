@@ -1,8 +1,18 @@
 {#
  # DateInterval preview template.
  #
+ # `days` is only set on intervals created by DateTime::diff(). It is false on
+ # constructed ones, including those Doctrine hydrates, which use y, m and d.
+ #
  # Variables:
  # @var DateInterval|null value - The interval value
  #}
 
-{{ value ? value.days ~ 'd ' ~ value.h ~ 'h ' ~ value.i ~ 'm' : '' }}
+{% if value %}
+    {%- if value.days is same as(false) -%}
+        {{ value.y ? value.y ~ 'y ' }}{{ value.m ? value.m ~ 'mo ' }}{{ value.d }}
+    {%- else -%}
+        {{ value.days }}
+    {%- endif -%}
+    d {{ value.h }}h {{ value.i }}m
+{%- endif %}
