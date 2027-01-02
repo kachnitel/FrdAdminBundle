@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Runtime;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Attribute\AdminRoutes;
 use Kachnitel\AdminBundle\Service\AttributeHelper;
@@ -159,7 +160,7 @@ class AdminRouteRuntime implements RuntimeExtensionInterface
             && $this->routeHasParameter($route, 'id')
         ) {
             if (method_exists($object, 'getId')) {
-                $parameters['id'] = $object->getId();
+                $parameters['id'] = EntityId::normalize($object->getId());
             } elseif (property_exists($object, 'id') && isset($object->id)) {
                 $parameters['id'] = $object->id;
             }

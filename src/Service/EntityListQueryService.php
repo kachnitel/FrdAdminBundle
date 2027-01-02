@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service;
 
+use Doctrine\ORM\Query\Parameter;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -217,6 +218,11 @@ class EntityListQueryService
 
         $qb->andWhere($scopeDqlCondition);
         foreach ($scopeParameters as $name => $value) {
+            if ($value instanceof Parameter) {
+                $qb->getParameters()->add($value);
+                continue;
+            }
+
             $qb->setParameter($name, $value);
         }
     }

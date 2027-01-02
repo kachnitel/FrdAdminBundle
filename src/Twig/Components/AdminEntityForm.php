@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Components;
 
+use Symfony\UX\TwigComponent\Attribute\PreMount;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Form\DynamicFormOptionsFactory;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
@@ -47,9 +49,30 @@ class AdminEntityForm extends AbstractController implements AdminFormComponentIn
 
     /**
      * Entity primary key. Null for new entities.
+     *
+     * Native mixed because LiveProp does not support union types.
+     *
+     * @var int|string|null
      */
     #[LiveProp]
-    public ?int $entityId = null;
+    public mixed $entityId = null;
+
+    /**
+     * Templates pass entity.id, which is an object for UUID and ULID entities.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    #[PreMount]
+    public function normalizeEntityId(array $data): array
+    {
+        if (($data['entityId'] ?? null) instanceof \Stringable) {
+            $data['entityId'] = (string) $data['entityId'];
+        }
+
+        return $data;
+    }
 
     public function __construct(protected readonly EntityManagerInterface $em) {}
 
@@ -79,7 +102,7 @@ class AdminEntityForm extends AbstractController implements AdminFormComponentIn
         $entityClassName = $this->entityClass;
 
         $entity = $this->entityId !== null
-            ? $this->em->find($entityClassName, $this->entityId)
+            ? $this->findExistingEntity($entityClassName, $this->entityId)
             : null;
 
         /** @var class-string<FormTypeInterface<object>> $formTypeClass */
@@ -89,5 +112,13 @@ class AdminEntityForm extends AbstractController implements AdminFormComponentIn
 
         /** @var FormInterface<TData> */
         return $this->createForm($formTypeClass, $entity, $options);
+    }
+
+    /** @param class-string $entityClass */
+    private function findExistingEntity(string $entityClass, int|string $id): ?object
+    {
+        $lookupId = EntityId::coerce($this->em->getClassMetadata($entityClass), $id);
+
+        return $lookupId === null ? null : $this->em->find($entityClass, $lookupId);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Components;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
 use Kachnitel\AdminBundle\Archive\ArchiveService;
@@ -133,8 +134,13 @@ class EntityList
     #[LiveProp]
     public ?string $repositoryMethod = null;
 
+    /**
+     * Native mixed because LiveProp does not support union types.
+     *
+     * @var int|string|null
+     */
     #[LiveProp(writable: true)]
-    public ?int $editingRowId = null;
+    public mixed $editingRowId = null;
 
     /**
      * When true, archived/soft-deleted records are shown alongside active ones.
@@ -687,7 +693,7 @@ class EntityList
      * unresolvable id — it has never validated $id against the current query.
      */
     #[LiveAction]
-    public function editRow(#[LiveArg] int $id): void
+    public function editRow(#[LiveArg] int|string $id): void
     {
         if (!$this->canEditRow()) {
             throw new AccessDeniedException('Access denied for inline editing.');
@@ -698,12 +704,14 @@ class EntityList
             throw new AccessDeniedException('Access denied for inline editing.');
         }
 
-        $this->editingRowId = $id;
+        $this->editingRowId = EntityId::fromRequest($id);
     }
 
     public function isRowEditing(object $entity): bool
     {
-        if ($this->editingRowId === null) {
+        // Writable LiveProp typed mixed: the client may send anything
+        $editingRowId = EntityId::normalize($this->editingRowId);
+        if ($editingRowId === null) {
             return false;
         }
 
@@ -711,7 +719,7 @@ class EntityList
             return false;
         }
 
-        return $entity->getId() === $this->editingRowId;
+        return (string) EntityId::normalize($entity->getId()) === (string) $editingRowId;
     }
 
     // ── Column / filter helpers ────────────────────────────────────────────────

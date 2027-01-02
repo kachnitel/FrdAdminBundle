@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Controller;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
 use Kachnitel\AdminBundle\Archive\ArchiveEntityService;
@@ -203,31 +204,31 @@ class GenericAdminController extends AbstractAdminController
         return $this->doNew($entityName);
     }
 
-    #[Route('/admin/{entitySlug}/{id}', name: 'app_admin_entity_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(string $entitySlug, int $id): Response
+    #[Route('/admin/{entitySlug}/{id}', name: 'app_admin_entity_show', requirements: ['id' => EntityId::ROUTE_REQUIREMENT], methods: ['GET'])]
+    public function show(string $entitySlug, int|string $id): Response
     {
         $entityName = $this->resolveEntityName($entitySlug);
         $this->checkEntityPermission(AdminEntityVoter::ADMIN_SHOW, $entityName);
 
-        return $this->doShow($entityName, $id);
+        return $this->doShow($entityName, EntityId::fromRequest($id));
     }
 
-    #[Route('/admin/{entitySlug}/{id}/edit', name: 'app_admin_entity_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function edit(string $entitySlug, int $id): Response
+    #[Route('/admin/{entitySlug}/{id}/edit', name: 'app_admin_entity_edit', requirements: ['id' => EntityId::ROUTE_REQUIREMENT], methods: ['GET', 'POST'])]
+    public function edit(string $entitySlug, int|string $id): Response
     {
         $entityName = $this->resolveEntityName($entitySlug);
         $this->checkEntityPermission(AdminEntityVoter::ADMIN_EDIT, $entityName);
 
-        return $this->doEdit($entityName, $id);
+        return $this->doEdit($entityName, EntityId::fromRequest($id));
     }
 
     // ── Archive / Unarchive ────────────────────────────────────────────────────
 
-    #[Route('/admin/{entitySlug}/{id}/archive', name: 'app_admin_entity_archive', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route('/admin/{entitySlug}/{id}/archive', name: 'app_admin_entity_archive', requirements: ['id' => EntityId::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function archive(
         Request $request,
         string $entitySlug,
-        int $id,
+        int|string $id,
         ArchiveService $archiveService,
         ArchiveEntityService $archiveEntityService,
     ): Response {
@@ -236,17 +237,17 @@ class GenericAdminController extends AbstractAdminController
             'archived',
             $request,
             $entitySlug,
-            $id,
+            EntityId::fromRequest($id),
             $archiveService,
             static fn (object $entity, ArchiveConfig $config) => $archiveEntityService->archive($entity, $config),
         );
     }
 
-    #[Route('/admin/{entitySlug}/{id}/unarchive', name: 'app_admin_entity_unarchive', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route('/admin/{entitySlug}/{id}/unarchive', name: 'app_admin_entity_unarchive', requirements: ['id' => EntityId::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function unarchive(
         Request $request,
         string $entitySlug,
-        int $id,
+        int|string $id,
         ArchiveService $archiveService,
         ArchiveEntityService $archiveEntityService,
     ): Response {
@@ -255,7 +256,7 @@ class GenericAdminController extends AbstractAdminController
             'unarchived',
             $request,
             $entitySlug,
-            $id,
+            EntityId::fromRequest($id),
             $archiveService,
             static fn (object $entity, ArchiveConfig $config) => $archiveEntityService->unarchive($entity, $config),
         );
@@ -263,13 +264,13 @@ class GenericAdminController extends AbstractAdminController
 
     // ── Delete ─────────────────────────────────────────────────────────────────
 
-    #[Route('/admin/{entitySlug}/{id}', name: 'app_admin_entity_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function delete(Request $request, string $entitySlug, int $id): Response
+    #[Route('/admin/{entitySlug}/{id}', name: 'app_admin_entity_delete', requirements: ['id' => EntityId::ROUTE_REQUIREMENT], methods: ['POST'])]
+    public function delete(Request $request, string $entitySlug, int|string $id): Response
     {
         $entityName = $this->resolveEntityName($entitySlug);
         $this->checkEntityPermission(AdminEntityVoter::ADMIN_DELETE, $entityName);
 
-        return $this->doDeleteEntity($entityName, $id, $request);
+        return $this->doDeleteEntity($entityName, EntityId::fromRequest($id), $request);
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────

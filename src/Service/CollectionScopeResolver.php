@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service;
 
+use Doctrine\ORM\Query\Parameter;
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
@@ -33,7 +35,6 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 class CollectionScopeResolver
 {
-    private const INTEGER_TYPES = ['integer', 'smallint', 'bigint'];
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -70,7 +71,7 @@ class CollectionScopeResolver
         // Normalize before querying: a string bound to an integer key is a driver error
         // on some platforms (500) rather than a clean "not found".
         $ownerIdField = $this->getSingleIdentifierField($ownerMeta);
-        $idParameter  = $this->normalizeOwnerId($ownerMeta, $ownerIdField, $ownerId);
+        $idParameter  = $this->normalizeOwnerId($ownerMeta, $ownerId);
 
         $owner = $this->em->find($ownerClass, $idParameter);
         if ($owner === null) {
@@ -134,21 +135,9 @@ class CollectionScopeResolver
     /**
      * @param ORM\ClassMetadata<object> $ownerMeta
      */
-    private function normalizeOwnerId(ORM\ClassMetadata $ownerMeta, string $ownerIdField, string|int $ownerId): string|int
+    private function normalizeOwnerId(ORM\ClassMetadata $ownerMeta, string|int $ownerId): string|int
     {
-        if (!in_array($ownerMeta->getTypeOfField($ownerIdField), self::INTEGER_TYPES, true)) {
-            return $ownerId;
-        }
-
-        if (is_int($ownerId)) {
-            return $ownerId;
-        }
-
-        if (preg_match('/^-?\d+$/D', $ownerId) !== 1) {
-            throw new NotFoundHttpException('Invalid owner identifier.');
-        }
-
-        return (int) $ownerId;
+        return EntityId::coerce($ownerMeta, $ownerId) ?? throw new NotFoundHttpException('Invalid owner identifier.');
     }
 
     /**
@@ -176,6 +165,10 @@ class CollectionScopeResolver
             $ownerIdField,
         );
 
-        return [$dql, ['scope_owner_id' => $idParameter]];
+        $type = EntityId::boundType($ownerMeta);
+
+        return [$dql, [
+            'scope_owner_id' => $type === null ? $idParameter : new Parameter('scope_owner_id', $idParameter, $type),
+        ]];
     }
 }

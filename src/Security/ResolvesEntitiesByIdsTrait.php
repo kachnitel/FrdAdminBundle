@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Security;
 
+use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityRepository;
 
 /**
@@ -35,7 +36,11 @@ trait ResolvesEntitiesByIdsTrait
     {
         $resolved = [];
         foreach ($ids as $id) {
-            $entity = $repository->find($id);
+            try {
+                $entity = $repository->find($id);
+            } catch (ConversionException) {
+                continue; // malformed ID for the column type, e.g. not a UUID
+            }
             if ($entity !== null) {
                 $resolved[$id] = $entity;
             }

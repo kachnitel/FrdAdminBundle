@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Components;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Form\DynamicFormOptionsFactory;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
@@ -56,7 +57,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveAction;
  *
  * On success, dispatches the 'admin:inline:entity:saved' browser event with:
  *   - entityClass  : FQCN of the newly created entity
- *   - entityId     : integer primary key
+ *   - entityId     : primary key (int, or string for UUID/ULID)
  *   - entityLabel  : human-readable display string (resolved via EntityHelper::getEntityLabel())
  *
  * The admin-inline-add Stimulus controller receives this event, closes the
@@ -196,7 +197,7 @@ class InlineEntityForm extends AbstractController implements ObjectAuthorizedFor
             ->getIdentifierValues($entity);
 
         $rawId    = reset($idValues);
-        $entityId = is_int($rawId) || is_numeric($rawId) ? (int) $rawId : 0;
+        $entityId = EntityId::fromRequest(EntityId::normalize($rawId) ?? 0);
 
         $this->dispatchBrowserEvent('admin:inline:entity:saved', [
             'entityClass' => $this->entityClass,

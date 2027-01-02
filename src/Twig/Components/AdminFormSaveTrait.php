@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Components;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Twig\Runtime\AdminRouteRuntime;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -35,11 +36,11 @@ use Symfony\UX\LiveComponent\Attribute\PreReRender;
  * docblock for the full reasoning.
  *
  * Requires the consuming class to also compose AdminFormComponentTrait,
- * and to declare its own EntityManagerInterface $em and ?int $entityId
+ * and to declare its own EntityManagerInterface $em and int|string|null $entityId
  * (see AdminEntityForm, and FORMS.md's "Custom form components" section).
  *
  * @property-read EntityManagerInterface $em
- * @property ?int $entityId
+ * @property int|string|null $entityId
  * @property ?string $saveError
  *
  * @phpstan-require-implements AdminFormComponentInterface
@@ -145,8 +146,9 @@ trait AdminFormSaveTrait
                 ->getIdentifierValues($entity);
 
             $rawId = reset($idValues);
-            if (is_numeric($rawId)) {
-                $this->entityId = (int) $rawId;
+            $id = EntityId::normalize($rawId);
+            if ($id !== null) {
+                $this->entityId = EntityId::fromRequest($id);
             }
         }
 

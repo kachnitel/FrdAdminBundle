@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Controller\Trait;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\AdminBundle\Archive\ArchiveConfig;
 use Kachnitel\AdminBundle\Archive\ArchiveService;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
@@ -46,14 +47,16 @@ trait ArchiveActionTrait
         string $pastTense,
         Request $request,
         string $entitySlug,
-        int $id,
+        int|string $id,
         ArchiveService $archiveService,
         \Closure $mutate,
     ): Response {
         $entityName = $this->resolveEntityName($entitySlug);
         $this->checkEntityPermission(AdminEntityVoter::ADMIN_ARCHIVE, $entityName);
 
-        $entity = $this->getRepository($entityName)->find($id);
+        $repository = $this->getRepository($entityName);
+        $lookupId = EntityId::coerce($this->em->getClassMetadata($repository->getClassName()), $id);
+        $entity = $lookupId === null ? null : $repository->find($lookupId);
         if (!$entity) {
             throw $this->createNotFoundException('No ' . $entityName . ' found for id ' . $id);
         }
@@ -82,7 +85,7 @@ trait ArchiveActionTrait
         return $this->redirectToRefererOrIndex($request, $entitySlug);
     }
 
-    private function validateArchiveCsrf(Request $request, string $actionName, int $entityId): void
+    private function validateArchiveCsrf(Request $request, string $actionName, int|string $entityId): void
     {
         $csrfKey = $actionName . '_' . $entityId;
         $token   = $request->request->get('_token');

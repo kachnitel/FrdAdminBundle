@@ -45,8 +45,9 @@ final class ComposedFormComponent extends AbstractController implements AdminFor
         return $this->entityId === null ? AdminEntityVoter::ADMIN_NEW : AdminEntityVoter::ADMIN_EDIT;
     }
 
+    /** @var int|string|null */
     #[LiveProp]
-    public ?int $entityId = null;
+    public mixed $entityId = null;
 
     public function __construct(protected readonly EntityManagerInterface $em) {}
 

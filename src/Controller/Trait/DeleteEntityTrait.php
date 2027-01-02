@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Controller\Trait;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Utils\ObjectHelper;
@@ -27,7 +28,7 @@ trait DeleteEntityTrait
         $this->validateCsrfEntityRequest($request, $entity);
         $shortName = ObjectHelper::getClassName($entity);
         $entityId = method_exists($entity, 'getId') ? $entity->getId() : null;
-        $entityIdLabel = is_int($entityId) || is_string($entityId) ? (string) $entityId : '?';
+        $entityIdLabel = (string) (EntityId::normalize($entityId) ?? '?');
 
         try {
             $em->remove($entity);
@@ -52,7 +53,7 @@ trait DeleteEntityTrait
         $entityId = method_exists($entity, 'getId') ? $entity->getId() : null;
         $route = $request->attributes->get('_route');
         $routeName = is_string($route) ? $route : '';
-        $entityIdLabel = is_int($entityId) || is_string($entityId) ? (string) $entityId : '?';
+        $entityIdLabel = (string) (EntityId::normalize($entityId) ?? '?');
         $csrfKey = $routeName . '-' . $entityIdLabel;
         $token = $request->request->get('_token');
         if (!$this->isCsrfTokenValid($csrfKey, is_string($token) ? $token : null)) {

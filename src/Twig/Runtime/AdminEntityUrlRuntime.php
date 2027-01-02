@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Twig\Runtime;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Utils\CollectionScopeParameter;
@@ -52,7 +53,7 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
 
         $shortName  = ObjectHelper::getClassName($entityClass);
         $entitySlug = Text::slugify($shortName);
-        $entityId   = method_exists($relatedEntity, 'getId') ? $relatedEntity->getId() : null;
+        $entityId   = method_exists($relatedEntity, 'getId') ? EntityId::normalize($relatedEntity->getId()) : null;
 
         return $this->tryShowUrl($entityClass, $shortName, $entitySlug, $entityId, $checkAccess)
             ?? $this->tryIndexUrl($entityClass, $shortName, $entitySlug, $entityId, $checkAccess);
@@ -90,7 +91,7 @@ class AdminEntityUrlRuntime implements RuntimeExtensionInterface
         ?bool $showArchived = null,
     ): ?string {
         $targetClass = $this->resolveCollectionTarget($entity, $property);
-        $ownerId     = method_exists($entity, 'getId') ? $entity->getId() : null;
+        $ownerId     = method_exists($entity, 'getId') ? EntityId::normalize($entity->getId()) : null;
 
         if ($targetClass === null || (!is_int($ownerId) && !is_string($ownerId))) {
             return null;

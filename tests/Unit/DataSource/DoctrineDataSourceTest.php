@@ -333,7 +333,9 @@ final class DoctrineDataSourceTest extends TestCase
     #[PHPUnit\Test]
     public function testFindReturnsEntity(): void
     {
-        $this->em->expects($this->never())->method('getClassMetadata');
+        // find() reads the identifier type to reject IDs the column cannot hold
+        $this->em->expects($this->once())->method('getClassMetadata')
+            ->willReturn($this->createStub(ClassMetadata::class));
 
         $entity = new TestEntity();
         $repository = $this->createMock(EntityRepository::class);
@@ -352,7 +354,9 @@ final class DoctrineDataSourceTest extends TestCase
     #[PHPUnit\Test]
     public function testFindReturnsNullWhenNotFound(): void
     {
-        $this->em->expects($this->never())->method('getClassMetadata');
+        // find() reads the identifier type to reject IDs the column cannot hold
+        $this->em->expects($this->once())->method('getClassMetadata')
+            ->willReturn($this->createStub(ClassMetadata::class));
 
         $repository = $this->createMock(EntityRepository::class);
         $repository->method('find')->willReturn(null);

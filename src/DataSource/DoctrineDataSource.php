@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\DataSource;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Kachnitel\AdminBundle\Attribute\Admin;
@@ -308,7 +309,9 @@ class DoctrineDataSource implements DataSourceInterface, BatchActionDataSourceIn
 
     public function find(string|int $id): ?object
     {
-        return $this->em->getRepository($this->entityClass)->find($id);
+        $lookupId = EntityId::coerce($this->em->getClassMetadata($this->entityClass), $id);
+
+        return $lookupId === null ? null : $this->em->getRepository($this->entityClass)->find($lookupId);
     }
 
     /** @return list<BatchAction> */
@@ -351,9 +354,9 @@ class DoctrineDataSource implements DataSourceInterface, BatchActionDataSourceIn
         $metadata = $this->em->getClassMetadata($this->entityClass);
         $idField  = $metadata->getSingleIdentifierFieldName();
 
-        $value = $metadata->getFieldValue($item, $idField);
+        $value = EntityId::normalize($metadata->getFieldValue($item, $idField));
 
-        if (!is_int($value) && !is_string($value)) {
+        if ($value === null) {
             throw new \UnexpectedValueException('Entity identifier must be an integer or string.');
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Controller;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\AdminBundle\Controller\Trait\DeleteEntityTrait;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
@@ -84,7 +85,7 @@ abstract class AbstractAdminController extends AbstractController
     /**
      * Show a single entity.
      */
-    protected function doShow(string $class, int $id): Response
+    protected function doShow(string $class, int|string $id): Response
     {
         $entity = $this->findEntityOr404($class, $id);
 
@@ -104,7 +105,7 @@ abstract class AbstractAdminController extends AbstractController
      * Form handling (submission, validation, persistence) is delegated to the
      * AdminEntityForm LiveComponent. This method only prepares the template variables.
      */
-    protected function doEdit(string $class, int $id): Response
+    protected function doEdit(string $class, int|string $id): Response
     {
         $entity = $this->findEntityOr404($class, $id);
 
@@ -123,7 +124,7 @@ abstract class AbstractAdminController extends AbstractController
     /**
      * Delete an entity.
      */
-    protected function doDeleteEntity(string $class, int $id, Request $request): Response
+    protected function doDeleteEntity(string $class, int|string $id, Request $request): Response
     {
         $entity = $this->findEntityOr404($class, $id);
 
@@ -169,10 +170,12 @@ abstract class AbstractAdminController extends AbstractController
         return $repository;
     }
 
-    private function findEntityOr404(string $class, int $id): object
+    private function findEntityOr404(string $class, int|string $id): object
     {
         $this->validateSupportedEntity($class);
-        $entity = $this->getRepository($class)->find($id);
+        $repository = $this->getRepository($class);
+        $lookupId = EntityId::coerce($this->em->getClassMetadata($repository->getClassName()), $id);
+        $entity = $lookupId === null ? null : $repository->find($lookupId);
 
         if ($entity === null) {
             throw $this->createNotFoundException('No ' . $class . ' found for id ' . $id);
@@ -225,7 +228,7 @@ abstract class AbstractAdminController extends AbstractController
 
         if ($entity !== null) {
             $entityLabel = EntityHelper::getEntityLabel($entity);
-            $entityId = method_exists($entity, 'getId') ? $entity->getId() : null;
+            $entityId = method_exists($entity, 'getId') ? EntityId::normalize($entity->getId()) : null;
             $breadcrumbs[] = [
                 'url' => $this->generateUrl($this->getRoutePrefix() . '_show', [
                     'id' => $entityId,

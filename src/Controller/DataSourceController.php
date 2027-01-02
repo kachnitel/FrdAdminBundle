@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Controller;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Kachnitel\AdminBundle\DataSource\DashboardAwareDataSourceInterface;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
@@ -148,8 +149,8 @@ class DataSourceController extends AbstractController
     {
         $dataSource = $this->dataSourceRegistry->get($dataSourceId);
         if ($dataSource instanceof DoctrineDataSource) {
-            // The entity show route only accepts integer ids.
-            if (!ctype_digit($id)) {
+            // Same ids as the entity show route accepts.
+            if (preg_match('/^(?:' . EntityId::ROUTE_REQUIREMENT . ')$/D', $id) !== 1) {
                 throw new NotFoundHttpException(sprintf('Entry "%s" not found in data source "%s".', $id, $dataSourceId));
             }
 

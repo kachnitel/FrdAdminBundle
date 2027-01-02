@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service\Traits;
 
+use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
@@ -78,9 +79,9 @@ trait AssociationFilterTrait
         }
 
         // Also match by exact ID when value is numeric (supports `columnFilters[relation]=<id>` URLs)
-        if (is_numeric($value)) {
-            $orX->add($qb->expr()->eq($primaryAlias . '.id', ':' . $paramName . '_id'));
-            $qb->setParameter($paramName . '_id', (int) $value);
+        $idCondition = $this->exactIdCondition($qb, $targetClass, $primaryAlias, $paramName, $value);
+        if ($idCondition !== null) {
+            $orX->add($idCondition);
         }
 
         $qb->andWhere($orX)
@@ -169,9 +170,9 @@ trait AssociationFilterTrait
         // Also match by exact ID when value is numeric, so 'id' need not be in every
         // searchFields. Keeps `columnFilters[relation]=<id>` URLs (e.g. older collection
         // links, which admin_collection_url() no longer generates) working.
-        if (is_numeric($value)) {
-            $conditions[] = sprintf('%s.id = :%s_id', $subAlias, $paramName);
-            $qb->setParameter($paramName . '_id', (int) $value);
+        $idCondition = $this->exactIdCondition($qb, $targetClass, $subAlias, $paramName, $value);
+        if ($idCondition !== null) {
+            $conditions[] = $idCondition;
         }
 
         $exists = $this->likeExpressions()->existsInCollection($subAlias, $column, $targetClass, $searchFields, $paramName, $conditions);
@@ -184,5 +185,36 @@ trait AssociationFilterTrait
 
         $stringValue = is_scalar($value) ? (string) $value : '';
         $qb->setParameter($paramName, '%' . $stringValue . '%');
+    }
+
+    /**
+     * DQL matching the related entity by ID when $value is a complete ID, binding its parameter.
+     */
+    private function exactIdCondition(
+        QueryBuilder $qb,
+        ?string $targetClass,
+        string $alias,
+        string $paramName,
+        mixed $value,
+    ): ?string {
+        $idField = 'id';
+        $type = null;
+
+        if ($targetClass !== null && class_exists($targetClass)) {
+            $metadata = $qb->getEntityManager()->getClassMetadata($targetClass);
+            $type = EntityId::boundType($metadata);
+            if ($type !== null) {
+                $idField = $metadata->getSingleIdentifierFieldName();
+                $value = is_string($value) ? EntityId::coerce($metadata, $value) : null;
+            }
+        }
+
+        if ($type === null ? !is_numeric($value) : $value === null) {
+            return null;
+        }
+
+        $qb->setParameter($paramName . '_id', $type === null ? (int) $value : $value, $type);
+
+        return sprintf('%s.%s = :%s_id', $alias, $idField, $paramName);
     }
 }
