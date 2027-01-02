@@ -6,10 +6,12 @@ namespace Kachnitel\AdminBundle\Service;
 
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
+use Kachnitel\AdminBundle\BatchAction\BatchActionRegistry;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Security\SkipsUnauthorizedEntitiesTrait;
+use Kachnitel\AdminBundle\Utils\ObjectHelper;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
@@ -24,6 +26,7 @@ class EntityListBatchService
     public function __construct(
         private EntityListPermissionService $permissionService,
         private ObjectAuthorizationChecker $objectAuthChecker,
+        private BatchActionRegistry $batchActionRegistry,
     ) {}
 
     /**
@@ -159,6 +162,29 @@ class EntityListBatchService
         usort($actions, static fn (BatchAction $a, BatchAction $b): int => $a->priority <=> $b->priority);
 
         return $actions;
+    }
+
+    /**
+     * The provider actions visible to the current user for an entity.
+     *
+     * @return list<BatchAction>
+     */
+    public function getProviderActions(string $entityClass): array
+    {
+        if ($entityClass === '') {
+            return [];
+        }
+
+        if (!class_exists($entityClass)) {
+            throw new \InvalidArgumentException(sprintf('Entity class "%s" does not exist.', $entityClass));
+        }
+
+        $subject = ObjectHelper::getClassName($entityClass);
+
+        return array_values(array_filter(
+            $this->batchActionRegistry->getActions($entityClass),
+            fn (BatchAction $action): bool => $this->permissionService->canRunBatchAction($action, $subject),
+        ));
     }
 
     /**

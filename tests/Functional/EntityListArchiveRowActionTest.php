@@ -10,6 +10,7 @@ use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\SoftDeleteEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
 use PHPUnit\Framework\Attributes as PHPUnit;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Tests that archive and unarchive row action buttons appear correctly
@@ -43,9 +44,10 @@ final class EntityListArchiveRowActionTest extends ComponentTestCase
         $rendered = (string) $testComponent->render();
 
         // Archive button should appear for non-archived entity
-        $this->assertActionRendered('🗃', $rendered);
+        $rowActions = $this->rowActions($rendered);
+        $this->assertActionRendered('🗃', $rowActions);
         // Unarchive button should NOT appear
-        $this->assertActionNotRendered('📤', $rendered);
+        $this->assertActionNotRendered('📤', $rowActions);
     }
 
     public function testUnarchiveButtonAppearsForArchivedEntity(): void
@@ -74,9 +76,10 @@ final class EntityListArchiveRowActionTest extends ComponentTestCase
         $rendered = (string) $testComponent->render();
 
         // Unarchive button should appear for archived entity
-        $this->assertActionRendered('📤', $rendered);
+        $rowActions = $this->rowActions($rendered);
+        $this->assertActionRendered('📤', $rowActions);
         // Archive button should NOT appear
-        $this->assertActionNotRendered('🗃', $rendered);
+        $this->assertActionNotRendered('🗃', $rowActions);
     }
 
     public function testMixedArchiveStateShowsCorrectButtonsPerRow(): void
@@ -110,8 +113,9 @@ final class EntityListArchiveRowActionTest extends ComponentTestCase
         $rendered = (string) $testComponent->render();
 
         // Both icons should appear (one row for each state)
-        $this->assertActionRendered('🗃', $rendered);
-        $this->assertActionRendered('📤', $rendered);
+        $rowActions = $this->rowActions($rendered);
+        $this->assertActionRendered('🗃', $rowActions);
+        $this->assertActionRendered('📤', $rowActions);
     }
 
     public function testEntityWithoutArchiveConfigHasNoArchiveButtons(): void
@@ -138,8 +142,9 @@ final class EntityListArchiveRowActionTest extends ComponentTestCase
 
         $rendered = (string) $testComponent->render();
 
-        $this->assertActionNotRendered('🗃', $rendered);
-        $this->assertActionNotRendered('📤', $rendered);
+        $rowActions = $this->rowActions($rendered);
+        $this->assertActionNotRendered('🗃', $rowActions);
+        $this->assertActionNotRendered('📤', $rowActions);
     }
 
     public function testSoftDeleteEntityShowsArchiveButton(): void
@@ -166,8 +171,9 @@ final class EntityListArchiveRowActionTest extends ComponentTestCase
 
         $rendered = (string) $testComponent->render();
 
-        $this->assertActionRendered('🗃', $rendered);
-        $this->assertActionNotRendered('📤', $rendered);
+        $rowActions = $this->rowActions($rendered);
+        $this->assertActionRendered('🗃', $rowActions);
+        $this->assertActionNotRendered('📤', $rowActions);
     }
 
     public function testSoftDeleteEntityShowsUnarchiveButtonWhenDeleted(): void
@@ -195,7 +201,15 @@ final class EntityListArchiveRowActionTest extends ComponentTestCase
 
         $rendered = (string) $testComponent->render();
 
-        $this->assertActionRendered('📤', $rendered);
-        $this->assertActionNotRendered('🗃', $rendered);
+        $rowActions = $this->rowActions($rendered);
+        $this->assertActionRendered('📤', $rowActions);
+        $this->assertActionNotRendered('🗃', $rowActions);
+    }
+
+    private function rowActions(string $rendered): string
+    {
+        return implode(' ', (new Crawler($rendered))->filter('td.actions')->each(
+            static fn (Crawler $rowActions): string => $rowActions->text(),
+        ));
     }
 }

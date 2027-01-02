@@ -13,6 +13,7 @@
  # @var string|null       dataSourceId   - Set for lists addressed by data source ID
  # @var bool              showDelete
  # @var array             dataSourceActions - BatchAction list from the data source
+ # @var array             providerBatchActions - visible BatchAction list from providers
  #}
 
 <div class="admin-batch-actions {{ admin_css('flex_center') }} {{ admin_css('gap_md') }}">
@@ -39,15 +40,13 @@
     {% endfor %}
 
     {# Custom batch actions from providers / #[AdminAction(actionType: BATCH|BOTH)] #}
-    {% if entityClass is not empty %}
-        {% for action in admin_batch_actions(entityClass) %}
-            {% include '@KachnitelAdmin/components/EntityList/_BatchActionButton.html.twig' with {
-                action: action,
-                selectedIds: selectedIds,
-                entityClass: entityClass,
-                entityShortClass: entityShortClass,
-                listComponent: listComponent|default(null)
-            } only %}
-        {% endfor %}
-    {% endif %}
+    {% for action in providerBatchActions %}
+        {% include '@KachnitelAdmin/components/EntityList/_BatchActionButton.html.twig' with {
+            action: action,
+            selectedIds: selectedIds,
+            entityClass: entityClass,
+            entityShortClass: entityShortClass,
+            listComponent: listComponent|default(null)
+        } only %}
+    {% endfor %}
 </div>

@@ -354,7 +354,15 @@ class EntityList
     /** Whether rows get checkboxes and the batch actions bar is shown. */
     public function canBatchSelect(): bool
     {
-        return $this->getAvailableBatchActions() !== [];
+        return $this->getAvailableBatchActions() !== [] || $this->getProviderBatchActions() !== [];
+    }
+
+    /** @return list<BatchAction> */
+    public function getProviderBatchActions(): array
+    {
+        $this->resolveEntityClass();
+
+        return $this->batchService->getProviderActions($this->entityClass);
     }
 
     /**

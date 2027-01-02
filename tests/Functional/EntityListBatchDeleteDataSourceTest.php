@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Kachnitel\AdminBundle\Tests\Fixtures\ArchivableEntity;
 use Kachnitel\AdminBundle\Tests\Fixtures\BatchDeletableDataSource;
+use Kachnitel\AdminBundle\Tests\Fixtures\EntityWithBatchActions;
 use Kachnitel\AdminBundle\Tests\Fixtures\TestEntity;
 use Kachnitel\AdminBundle\Twig\Components\EntityList;
 use PHPUnit\Framework\Attributes as PHPUnit;
@@ -41,6 +43,44 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
 
         $rendered = (string) $testComponent->render();
         $this->assertStringContainsString('Sync Selected', $rendered);
+        $this->assertStringNotContainsString('Delete Selected', $rendered);
+    }
+
+    public function testProviderActionsEnableSelectionWithoutSourceActions(): void
+    {
+        $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
+            'dataSourceId' => 'flag-only',
+            'entityClass' => ArchivableEntity::class,
+            'entityShortClass' => 'ArchivableEntity',
+        ]);
+
+        $component = $testComponent->component();
+        $this->assertInstanceOf(EntityList::class, $component);
+        $this->assertFalse($component->canBatchDelete());
+        $this->assertTrue($component->canBatchSelect());
+
+        $rendered = (string) $testComponent->render();
+        $this->assertStringContainsString('Archive Selected', $rendered);
+        $this->assertStringContainsString('data-batch-select-target="checkbox"', $rendered);
+        $this->assertStringNotContainsString('Delete Selected', $rendered);
+    }
+
+    public function testCustomProviderActionsEnableSelectionWithoutSourceActions(): void
+    {
+        $testComponent = $this->createLiveComponent('K:Admin:EntityList', [
+            'dataSourceId' => 'flag-only',
+            'entityClass' => EntityWithBatchActions::class,
+            'entityShortClass' => 'EntityWithBatchActions',
+        ]);
+
+        $component = $testComponent->component();
+        $this->assertInstanceOf(EntityList::class, $component);
+        $this->assertFalse($component->canBatchDelete());
+        $this->assertTrue($component->canBatchSelect());
+
+        $rendered = (string) $testComponent->render();
+        $this->assertStringContainsString('Activate Selected', $rendered);
+        $this->assertStringContainsString('data-batch-select-target="checkbox"', $rendered);
         $this->assertStringNotContainsString('Delete Selected', $rendered);
     }
 

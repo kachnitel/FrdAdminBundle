@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Service;
 
+use Kachnitel\AdminBundle\BatchAction\BatchActionRegistry;
 use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
 use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\AdminBundle\Security\AdminEntityVoter;
@@ -45,6 +46,7 @@ final class EntityListBatchServiceTest extends TestCase
         $this->service = new EntityListBatchService(
             $this->permissionService,
             $this->objectAuthChecker,
+            $this->createStub(BatchActionRegistry::class),
         );
     }
 
@@ -110,7 +112,11 @@ final class EntityListBatchServiceTest extends TestCase
             ->with('delete', $this->callback(static fn (array $items): bool => array_keys($items) === [1]))
             ->willReturn([1]);
 
-        $service = new EntityListBatchService($this->permissionService, $objectAuthChecker);
+        $service = new EntityListBatchService(
+            $this->permissionService,
+            $objectAuthChecker,
+            $this->createStub(BatchActionRegistry::class),
+        );
 
         $this->assertSame([1], $service->batchDelete([1, 2], $dataSource, '', 'x'));
     }
@@ -143,7 +149,11 @@ final class EntityListBatchServiceTest extends TestCase
             ->with('delete', $this->callback(static fn (array $items): bool => array_keys($items) === [1, 2]))
             ->willReturn([1]);
 
-        $service = new EntityListBatchService($this->permissionService, $objectAuthChecker);
+        $service = new EntityListBatchService(
+            $this->permissionService,
+            $objectAuthChecker,
+            $this->createStub(BatchActionRegistry::class),
+        );
 
         $this->assertSame([1], $service->batchDelete([1, 2, 3], $dataSource, '', 'x'));
     }
@@ -202,7 +212,11 @@ final class EntityListBatchServiceTest extends TestCase
         $dataSource->expects($this->never())->method('find');
         $dataSource->expects($this->never())->method('executeBatchAction');
 
-        $service = new EntityListBatchService($permissionService, $this->objectAuthChecker);
+        $service = new EntityListBatchService(
+            $permissionService,
+            $this->objectAuthChecker,
+            $this->createStub(BatchActionRegistry::class),
+        );
 
         $this->expectException(AccessDeniedException::class);
 
