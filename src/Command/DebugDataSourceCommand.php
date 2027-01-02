@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Command;
 
 use Kachnitel\DataSourceContracts\DataSourceInterface;
+use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
 use Kachnitel\AdminBundle\Service\AdminFormTypeResolver;
@@ -144,6 +145,9 @@ class DebugDataSourceCommand extends Command
                 $supported = !$dataSource->getAdminAttribute()->isArchiveDisabled();
             } elseif ($action === 'archive') {
                 $supported = false;
+            } elseif ($action === 'batch_delete') {
+                $supported = $dataSource instanceof BatchActionDataSourceInterface
+                    && in_array('delete', array_column($dataSource->getBatchActions(), 'name'), true);
             } else {
                 try {
                     $supported = $dataSource->supportsAction($action);

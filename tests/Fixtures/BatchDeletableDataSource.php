@@ -23,11 +23,6 @@ final class BatchDeletableDataSource extends StubDataSource implements BatchActi
         return 'batch-deletable';
     }
 
-    public function supportsAction(string $action): bool
-    {
-        return $action === 'batch_delete' || parent::supportsAction($action);
-    }
-
     public function find(string|int $id): ?object
     {
         return (int) $id <= 3 ? (object) ['id' => (int) $id] : null;

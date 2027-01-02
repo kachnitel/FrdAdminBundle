@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Service;
 
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
+use Kachnitel\AdminBundle\Security\AdminEntityVoter;
 use Kachnitel\AdminBundle\ValueObject\BatchAction;
 use Kachnitel\AdminBundle\Security\ObjectAuthorizationChecker;
 use Kachnitel\AdminBundle\Security\SkipsUnauthorizedEntitiesTrait;
@@ -51,8 +52,6 @@ class EntityListBatchService
         string $entityClass,
         string $entityShortClass,
     ): array {
-        $this->assertActionAccess($name, $dataSource, $entityClass, $entityShortClass);
-
         $batchDataSource = $this->assertBatchDataSource($dataSource);
         $action = $this->findAvailableAction($name, $batchDataSource, $entityClass, $entityShortClass);
         $items = $this->resolveAuthorizedItems($action, $selectedIds, $batchDataSource);
@@ -63,23 +62,6 @@ class EntityListBatchService
 
         // Never report an ID the source was not given
         return array_values(array_intersect(array_keys($items), $batchDataSource->executeBatchAction($name, $items)));
-    }
-
-    private function assertActionAccess(
-        string $name,
-        DataSourceInterface $dataSource,
-        string $entityClass,
-        string $entityShortClass,
-    ): void {
-        if ($name !== 'delete') {
-            return;
-        }
-        if (!$dataSource->supportsAction('batch_delete')) {
-            throw new AccessDeniedException('Batch delete not supported for this data source.');
-        }
-        if (!$this->permissionService->canBatchDelete($entityClass, $entityShortClass, $dataSource->getIdentifier())) {
-            throw new AccessDeniedException('Batch delete not allowed for this entity.');
-        }
     }
 
     private function assertBatchDataSource(DataSourceInterface $dataSource): BatchActionDataSourceInterface
@@ -123,6 +105,14 @@ class EntityListBatchService
             }
         }
 
+        // Deleting always needs per-item ADMIN_DELETE, whatever the source declared
+        if ($action->name === 'delete') {
+            $items = $this->filterAuthorizedEntities($this->objectAuthChecker, AdminEntityVoter::ADMIN_DELETE, $items);
+            if ($action->voterAttribute === AdminEntityVoter::ADMIN_DELETE) {
+                return $items;
+            }
+        }
+
         if ($action->voterAttribute === null) {
             return $items;
         }
@@ -145,12 +135,12 @@ class EntityListBatchService
         }
 
         $identifier = $dataSource->getIdentifier();
+        $subject = $entityClass !== '' ? $entityShortClass : $identifier;
         $actions = array_values(array_filter(
             $dataSource->getBatchActions(),
-            fn (BatchAction $action): bool => $action->name === 'delete'
-                ? $dataSource->supportsAction('batch_delete')
-                    && $this->permissionService->canBatchDelete($entityClass, $entityShortClass, $identifier)
-                : $this->permissionService->canRunBatchAction($action, $entityClass !== '' ? $entityShortClass : $identifier),
+            fn (BatchAction $action): bool => ($action->name !== 'delete'
+                    || $this->permissionService->canBatchDelete($entityClass, $entityShortClass, $identifier))
+                && $this->permissionService->canRunBatchAction($action, $subject),
         ));
 
         usort($actions, static fn (BatchAction $a, BatchAction $b): int => $a->priority <=> $b->priority);

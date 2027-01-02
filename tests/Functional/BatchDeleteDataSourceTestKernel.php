@@ -6,6 +6,7 @@ namespace Kachnitel\AdminBundle\Tests\Functional;
 
 use Kachnitel\AdminBundle\Tests\Fixtures\BatchDeletableDataSource;
 use Kachnitel\AdminBundle\Tests\Fixtures\FlagOnlyDataSource;
+use Kachnitel\AdminBundle\Tests\Fixtures\SyncOnlyDataSource;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -18,6 +19,7 @@ class BatchDeleteDataSourceTestKernel extends ComponentTestKernel
 
         $container->register(BatchDeletableDataSource::class)->addTag(DataSourceInterface::class);
         $container->register(FlagOnlyDataSource::class)->addTag(DataSourceInterface::class);
+        $container->register(SyncOnlyDataSource::class)->addTag(DataSourceInterface::class);
     }
 
     public function getCacheDir(): string

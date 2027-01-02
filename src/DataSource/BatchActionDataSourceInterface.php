@@ -13,10 +13,11 @@ use Kachnitel\DataSourceContracts\DataSourceInterface;
  * The bundle checks permission, loads the selected items with find() and applies
  * object authorization before calling executeBatchAction().
  *
- * An action named "delete" renders the built-in Delete button. It also requires
- * supportsAction('batch_delete') and ADMIN_DELETE. Other actions use name, label,
- * icon, cssClass, confirmMessage, permission, voterAttribute and priority;
- * route, url and liveComponent are ignored.
+ * An action named "delete" renders the built-in Delete button, and is the only way
+ * to offer batch delete. It always requires ADMIN_DELETE, per item too, in addition
+ * to its own permission and voterAttribute. Other actions use name, label, icon,
+ * cssClass, confirmMessage, permission, voterAttribute and priority; route, url and
+ * liveComponent are ignored.
  *
  * @api
  */

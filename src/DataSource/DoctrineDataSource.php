@@ -27,7 +27,9 @@ use PHPMD\Rule\Design\ExcessiveParameterList;
 #[SuppressWarnings(CouplingBetweenObjects::class)]
 class DoctrineDataSource implements BatchActionDataSourceInterface, SearchAwareDataSourceInterface
 {
-    use BatchDeleteActionTrait;
+    use BatchDeleteActionTrait {
+        getBatchActions as private deleteActions;
+    }
 
     private ?string $shortName = null;
 
@@ -308,6 +310,12 @@ class DoctrineDataSource implements BatchActionDataSourceInterface, SearchAwareD
         return $this->em->getRepository($this->entityClass)->find($id);
     }
 
+    /** @return list<\Kachnitel\AdminBundle\ValueObject\BatchAction> */
+    public function getBatchActions(): array
+    {
+        return $this->adminAttribute->isEnableBatchActions() ? $this->deleteActions() : [];
+    }
+
     public function executeBatchAction(string $name, array $items): array
     {
         if ($name !== 'delete') {
@@ -327,7 +335,6 @@ class DoctrineDataSource implements BatchActionDataSourceInterface, SearchAwareD
     {
         return match ($action) {
             'index', 'show', 'new', 'edit', 'delete' => true,
-            'batch_delete'      => $this->adminAttribute->isEnableBatchActions(),
             'column_visibility' => $this->adminAttribute->isEnableColumnVisibility(),
             default             => false,
         };

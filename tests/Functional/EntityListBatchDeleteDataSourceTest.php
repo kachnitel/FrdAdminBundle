@@ -30,6 +30,20 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
         $this->assertStringNotContainsString('Delete Selected', (string) $testComponent->render());
     }
 
+    public function testSourceWithoutDeleteActionGetsNoDeleteButton(): void
+    {
+        $testComponent = $this->createLiveComponent('K:Admin:EntityList', ['dataSourceId' => 'sync-only']);
+
+        $component = $testComponent->component();
+        $this->assertInstanceOf(EntityList::class, $component);
+        $this->assertFalse($component->canBatchDelete());
+        $this->assertTrue($component->canBatchSelect());
+
+        $rendered = (string) $testComponent->render();
+        $this->assertStringContainsString('Sync Selected', $rendered);
+        $this->assertStringNotContainsString('Delete Selected', $rendered);
+    }
+
     public function testSourceWithInterfaceOffersItsActions(): void
     {
         $testComponent = $this->createLiveComponent('K:Admin:EntityList', ['dataSourceId' => 'batch-deletable']);

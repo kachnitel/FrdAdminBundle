@@ -418,25 +418,25 @@ final class DoctrineDataSourceTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function testSupportsActionBatchDeleteWhenEnabled(): void
+    public function testBatchDeleteActionWhenEnabled(): void
     {
         $this->em->expects($this->never())->method('getClassMetadata');
 
         $admin = new Admin(enableBatchActions: true);
         $dataSource = $this->createDataSource($admin);
 
-        $this->assertTrue($dataSource->supportsAction('batch_delete'));
+        $this->assertSame('delete', $dataSource->getBatchActions()[0]->name);
     }
 
     #[PHPUnit\Test]
-    public function testSupportsActionBatchDeleteWhenDisabled(): void
+    public function testBatchDeleteActionWhenDisabled(): void
     {
         $this->em->expects($this->never())->method('getClassMetadata');
 
         $admin = new Admin(enableBatchActions: false);
         $dataSource = $this->createDataSource($admin);
 
-        $this->assertFalse($dataSource->supportsAction('batch_delete'));
+        $this->assertSame([], $dataSource->getBatchActions());
     }
 
     #[PHPUnit\Test]

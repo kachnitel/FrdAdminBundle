@@ -113,7 +113,6 @@ final class DebugDataSourceCommandTest extends TestCase
             ['new', true],
             ['edit', true],
             ['delete', true],
-            ['batch_delete', true],
         ]);
         $dataSource->method('getColumns')->willReturn([]);
         $dataSource->method('getFilters')->willReturn([]);
@@ -243,7 +242,6 @@ final class DebugDataSourceCommandTest extends TestCase
             ['new', false],
             ['edit', false],
             ['delete', false],
-            ['batch_delete', false],
         ]);
         $dataSource->method('getColumns')->willReturn([]);
         $dataSource->method('getFilters')->willReturn([]);

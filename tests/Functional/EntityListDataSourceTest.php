@@ -307,7 +307,7 @@ final class EntityListDataSourceTest extends ComponentTestCase
         $component = $testComponent->component();
 
         // EntityWithoutBatchActions has #[Admin] without enableBatchActions, so batch is disabled
-        $this->assertFalse($component->supportsBatchActions());
+        $this->assertFalse($component->canBatchDelete());
 
         $rendered = (string) $testComponent->render();
 

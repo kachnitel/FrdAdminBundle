@@ -47,47 +47,70 @@ final class EntityListBatchServiceTest extends TestCase
     }
 
     #[PHPUnit\Test]
-    public function batchDeleteThrowsExceptionWhenDataSourceDoesNotSupportBatchDelete(): void
+    public function batchDeleteThrowsWhenSourceDeclaresNoDeleteAction(): void
     {
-        /** @var DataSourceInterface&MockObject $dataSource */
-        $dataSource = $this->createMock(DataSourceInterface::class);
-        $dataSource->expects($this->once())->method('supportsAction')
-            ->with('batch_delete')
-            ->willReturn(false);
+        $this->permissionService->method('canBatchDelete')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
+        $dataSource = $this->createMock(BatchActionDataSourceInterface::class);
+        $dataSource->method('getBatchActions')->willReturn([new BatchAction(name: 'sync', label: 'Sync')]);
+        $dataSource->expects($this->never())->method('executeBatchAction');
 
         $this->expectException(AccessDeniedException::class);
-        $this->expectExceptionMessage('Batch delete not supported for this data source.');
 
-        $this->service->batchDelete(
-            [1, 2, 3],
-            $dataSource,
-            'App\\Entity\\TestEntity',
-            'TestEntity'
-        );
+        $this->service->batchDelete([1], $dataSource, '', 'x');
+    }
+
+    #[PHPUnit\Test]
+    public function deleteEntryAloneEnablesBatchDelete(): void
+    {
+        $this->permissionService->method('canBatchDelete')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
+        $dataSource = $this->source();
+        $dataSource->expects($this->never())->method('supportsAction');
+        $dataSource->expects($this->once())->method('executeBatchAction')->willReturn([1]);
+
+        $this->assertSame([1], $this->service->batchDelete([1], $dataSource, '', 'x'));
     }
 
     #[PHPUnit\Test]
     public function batchDeleteThrowsExceptionWhenPermissionDenied(): void
     {
-        /** @var DataSourceInterface&MockObject $dataSource */
-        $dataSource = $this->createMock(DataSourceInterface::class);
-        $dataSource->expects($this->once())->method('supportsAction')
-            ->with('batch_delete')
-            ->willReturn(true);
-
-        $this->permissionService->expects($this->once())->method('canBatchDelete')
-            ->with('App\\Entity\\TestEntity', 'TestEntity', '')
-            ->willReturn(false);
+        $this->permissionService->expects($this->once())->method('canBatchDelete')->willReturn(false);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
 
         $this->expectException(AccessDeniedException::class);
-        $this->expectExceptionMessage('Batch delete not allowed for this entity.');
 
-        $this->service->batchDelete(
-            [1, 2, 3],
-            $dataSource,
-            'App\\Entity\\TestEntity',
-            'TestEntity'
+        $this->service->batchDelete([1], $this->source(), '', 'x');
+    }
+
+    #[PHPUnit\Test]
+    public function deleteActionOwnRequirementsAreEnforced(): void
+    {
+        $this->permissionService->method('canBatchDelete')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(false);
+
+        $this->assertSame([], $this->service->getAvailableActions($this->source(), '', 'x'));
+    }
+
+    #[PHPUnit\Test]
+    public function deleteWithoutVoterAttributeStillChecksEachRow(): void
+    {
+        $this->permissionService->method('canBatchDelete')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
+        $objectAuthChecker = $this->createStub(ObjectAuthorizationChecker::class);
+        $objectAuthChecker->method('isGranted')->willReturnCallback(
+            static fn (string $attribute, \stdClass $item): bool => $attribute !== AdminEntityVoter::ADMIN_DELETE || $item->id !== 2,
         );
+        $dataSource = $this->createMock(BatchActionDataSourceInterface::class);
+        $dataSource->method('getBatchActions')->willReturn([new BatchAction(name: 'delete', label: 'Delete')]);
+        $dataSource->method('find')->willReturnCallback(static fn (int|string $id): object => (object) ['id' => $id]);
+        $dataSource->expects($this->once())->method('executeBatchAction')
+            ->with('delete', $this->callback(static fn (array $items): bool => array_keys($items) === [1]))
+            ->willReturn([1]);
+
+        $service = new EntityListBatchService($this->permissionService, $objectAuthChecker);
+
+        $this->assertSame([1], $service->batchDelete([1, 2], $dataSource, '', 'x'));
     }
 
     #[PHPUnit\Test]
@@ -96,6 +119,7 @@ final class EntityListBatchServiceTest extends TestCase
         $dataSource = $this->createStub(DataSourceInterface::class);
         $dataSource->method('supportsAction')->willReturn(true);
         $this->permissionService->method('canBatchDelete')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
 
         $this->expectException(AccessDeniedException::class);
 
@@ -110,6 +134,7 @@ final class EntityListBatchServiceTest extends TestCase
             static fn (string $attribute, \stdClass $item): bool => $item->id !== 3,
         );
         $this->permissionService->method('canBatchDelete')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
 
         $dataSource = $this->source();
         $dataSource->expects($this->once())->method('executeBatchAction')
@@ -136,6 +161,7 @@ final class EntityListBatchServiceTest extends TestCase
     public function batchDeleteDoesNothingWithEmptyIds(): void
     {
         $this->permissionService->method('canBatchDelete')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
 
         $dataSource = $this->source();
         $dataSource->expects($this->never())->method('find');
@@ -148,6 +174,7 @@ final class EntityListBatchServiceTest extends TestCase
     public function batchDeleteSkipsMissingIdsAndUnreportedIds(): void
     {
         $this->permissionService->method('canBatchDelete')->willReturn(true);
+        $this->permissionService->method('canRunBatchAction')->willReturn(true);
 
         $dataSource = $this->source();
         $dataSource->expects($this->once())->method('executeBatchAction')
@@ -194,7 +221,6 @@ final class EntityListBatchServiceTest extends TestCase
     private function source(): BatchActionDataSourceInterface&MockObject
     {
         $dataSource = $this->createMock(BatchActionDataSourceInterface::class);
-        $dataSource->method('supportsAction')->willReturn(true);
         $dataSource->method('getBatchActions')->willReturn([
             new BatchAction(name: 'delete', label: 'Delete', voterAttribute: AdminEntityVoter::ADMIN_DELETE),
         ]);
