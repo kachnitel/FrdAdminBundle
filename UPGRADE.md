@@ -42,6 +42,24 @@ Check the CHANGELOG for your version. If breaking changes are listed, see "Break
 
 ## Breaking Changes
 
+### `enableBatchActions: false` now hides every batch action (0.22 → 0.23)
+
+In 0.22, configured batch actions (`#[AdminAction]`, archive, custom providers) were
+shown whatever `enableBatchActions` said. The setting now has three states:
+
+| `enableBatchActions` | Built-in **Delete Selected** | Configured actions |
+|----------------------|------------------------------|--------------------|
+| not set (default)    | no                           | shown              |
+| `true`               | yes                          | shown              |
+| `false`              | no                           | hidden             |
+
+**Action:**
+- Remove `enableBatchActions: false` from entities that should keep their configured actions.
+- Add it to entities that should offer none. This matters if you set the global
+  `kachnitel_admin.archive.expression`, which puts **Archive Selected** on every matching entity.
+
+Actions a custom data source returns from `getBatchActions()` are not affected.
+
 ### Data sources can no longer override an entity (0.22 → 0.23)
 
 A custom or provided data source whose identifier is the short name of an `#[Admin]`

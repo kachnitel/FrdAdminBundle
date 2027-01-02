@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Tests\Unit\Command;
 
+use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\Command\DebugDataSourceCommand;
 use Kachnitel\DataSourceContracts\ColumnMetadata;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
@@ -308,6 +309,36 @@ final class DebugDataSourceCommandTest extends TestCase
         $this->assertStringContainsString('App\\Entity\\Product', $output);
         $this->assertStringContainsString('Resolved Form Type', $output);
         $this->assertStringContainsString('App\\Form\\ProductFormType', $output);
+    }
+
+    #[PHPUnit\DataProvider('batchActionsSettings')]
+    #[PHPUnit\Group('batch-actions')]
+    public function testShowDetailsDescribesBatchActionsSetting(?bool $setting, string $expected): void
+    {
+        $dataSource = $this->createMock(DoctrineDataSource::class);
+        $dataSource->method('getIdentifier')->willReturn('product');
+        $dataSource->method('getEntityClass')->willReturn('App\\Entity\\Product');
+        $dataSource->method('getShortName')->willReturn('Product');
+        $dataSource->method('getAdminAttribute')->willReturn(new Admin(enableBatchActions: $setting));
+        $dataSource->method('getColumns')->willReturn([]);
+        $dataSource->method('getFilters')->willReturn([]);
+
+        $this->registry->method('get')->willReturn($dataSource);
+
+        $this->commandTester->execute(['--identifier' => 'product']);
+
+        $this->assertMatchesRegularExpression(
+            '/Batch Actions\s+' . preg_quote($expected, '/') . '/',
+            $this->commandTester->getDisplay(),
+        );
+    }
+
+    /** @return iterable<string, array{?bool, string}> */
+    public static function batchActionsSettings(): iterable
+    {
+        yield 'enabled' => [true, 'built-in delete and configured actions'];
+        yield 'unset' => [null, 'configured actions only'];
+        yield 'disabled' => [false, 'hidden'];
     }
 
     public function testShowDetailsWithNoColumnsAndFilters(): void

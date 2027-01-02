@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Command;
 
 use Kachnitel\DataSourceContracts\DataSourceInterface;
+use Kachnitel\AdminBundle\Attribute\Admin;
 use Kachnitel\AdminBundle\DataSource\BatchActionDataSourceInterface;
 use Kachnitel\AdminBundle\DataSource\DataSourceRegistry;
 use Kachnitel\AdminBundle\DataSource\DoctrineDataSource;
@@ -191,13 +192,22 @@ class DebugDataSourceCommand extends Command
             ['Resolved Form Type' => $this->resolveFormType($dataSource)],
             ['Object Authorization' => $this->enabledLabel($admin->isEnableObjectAuth())],
             ['Filters' => $this->enabledLabel($admin->isEnableFilters())],
-            ['Batch Actions' => $this->enabledLabel($admin->isEnableBatchActions())],
+            ['Batch Actions' => $this->batchActionsLabel($admin)],
             ['Column Visibility' => $this->enabledLabel($admin->isEnableColumnVisibility())],
             ['Inline Editing' => $this->enabledLabel($admin->isEnableInlineEdit())],
             ['Archive Expression' => $admin->getArchiveExpression() ?? '<global/default>'],
             ['Archive Role' => $admin->getArchiveRole() ?? '<global/default or authenticated>'],
             ['Archive Disabled' => $this->yesNoLabel($admin->isArchiveDisabled())],
         ];
+    }
+
+    private function batchActionsLabel(Admin $admin): string
+    {
+        return match (true) {
+            $admin->isEnableBatchActions() => 'built-in delete and configured actions',
+            $admin->isBatchActionsDisabled() => 'hidden',
+            default => 'configured actions only',
+        };
     }
 
     private function yesNoLabel(bool $value): string
