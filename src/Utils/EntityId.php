@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kachnitel\AdminBundle\Utils;
 
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Query\Parameter;
 
 /**
  * Single source of truth for entity identifiers: which ones are supported (single-column
@@ -81,6 +82,18 @@ final class EntityId
         $type = $metadata->getTypeOfField($metadata->getSingleIdentifierFieldName());
 
         return $type !== null && isset(self::STRING_ID_PATTERNS[$type]) ? $type : null;
+    }
+
+    /**
+     * The value to bind for an ID, typed when the column needs it (UUID, ULID).
+     *
+     * @param ClassMetadata<object> $metadata
+     */
+    public static function queryValue(ClassMetadata $metadata, string $name, int|string $id): int|string|Parameter
+    {
+        $type = self::boundType($metadata);
+
+        return $type === null ? $id : new Parameter($name, $id, $type);
     }
 
     private static function toInt(string $id): ?int

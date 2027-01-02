@@ -28,6 +28,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 #[PHPUnit\UsesMethod(EntityId::class, 'boundType')]
 #[PHPUnit\UsesMethod(EntityId::class, 'coerce')]
 #[PHPUnit\UsesMethod(EntityId::class, 'toInt')]
+#[PHPUnit\UsesMethod(EntityId::class, 'queryValue')]
 #[PHPUnit\Group('collection-dialog')]
 #[PHPUnit\Group('collection-scope')]
 final class CollectionScopeResolverTest extends TestCase

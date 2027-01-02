@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Kachnitel\AdminBundle\Service;
 
-use Doctrine\ORM\Query\Parameter;
 use Kachnitel\AdminBundle\Utils\EntityId;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
@@ -165,10 +164,8 @@ class CollectionScopeResolver
             $ownerIdField,
         );
 
-        $type = EntityId::boundType($ownerMeta);
-
         return [$dql, [
-            'scope_owner_id' => $type === null ? $idParameter : new Parameter('scope_owner_id', $idParameter, $type),
+            'scope_owner_id' => EntityId::queryValue($ownerMeta, 'scope_owner_id', $idParameter),
         ]];
     }
 }

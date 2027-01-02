@@ -14,6 +14,8 @@ use Kachnitel\AdminBundle\Service\AdminTemplateResolver;
 use Kachnitel\AdminBundle\Service\EntityDiscoveryService;
 use Kachnitel\AdminBundle\Utils\Text;
 use Kachnitel\DataSourceContracts\DataSourceInterface;
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Design\CouplingBetweenObjects;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -52,6 +54,7 @@ use Symfony\Component\Routing\Attribute\Route;
  *
  * @internal
  */
+#[SuppressWarnings(CouplingBetweenObjects::class)]
 class DataSourceController extends AbstractController
 {
     public function __construct(
