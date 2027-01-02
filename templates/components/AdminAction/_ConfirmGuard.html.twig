@@ -1,0 +1,2 @@
+{% set escapedMessage = confirmMessage|e('js') %}
+onclick="if (!confirm('{{ escapedMessage }}')) { event.stopImmediatePropagation(); return false; }"

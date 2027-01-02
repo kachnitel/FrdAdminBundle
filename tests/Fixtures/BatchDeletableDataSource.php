@@ -35,7 +35,11 @@ final class BatchDeletableDataSource extends StubDataSource implements BatchActi
 
     public function getBatchActions(): array
     {
-        return [...$this->deleteActions(), new BatchAction(name: 'sync', label: 'Sync Selected')];
+        return [...$this->deleteActions(), new BatchAction(
+            name: 'sync',
+            label: 'Sync Selected',
+            confirmMessage: 'Sync %count% items?',
+        )];
     }
 
     public function executeBatchAction(string $name, array $items): array

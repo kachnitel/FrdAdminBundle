@@ -5,9 +5,9 @@
         data-action="live#action"
         data-live-action-param="execute"
         {% if this.selectedIds|length == 0 %}disabled{% endif %}
-        {% if this.selectedIds|length > 0 %}
-            onclick="return confirm('Delete {{ this.selectedIds|length }} item(s)? This cannot be undone.')"
-        {% endif %}
+        {{ include('@KachnitelAdmin/components/AdminAction/_ConfirmGuard.html.twig', {
+            confirmMessage: 'Delete ' ~ this.selectedIds|length ~ ' item(s)? This cannot be undone.'
+        }) }}
     >
         {{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: '🗑'}) }} Delete Selected ({{ this.selectedIds|length }})
     </button>

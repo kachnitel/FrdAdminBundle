@@ -65,6 +65,31 @@ final class EntityListBatchDeleteDataSourceTest extends ComponentTestCase
         $this->assertSame([['sync', [3]]], BatchDeletableDataSource::$calls);
     }
 
+    public function testConfirmedDataSourceActionRendersGuardWithNoSelection(): void
+    {
+        $rendered = (string) $this->createLiveComponent('K:Admin:Action:DataSource', [
+            'dataSourceId' => 'batch-deletable',
+            'actionName' => 'sync',
+            'selectedIds' => [],
+        ])->render();
+
+        $this->assertStringContainsString('disabled', $rendered);
+        $this->assertStringContainsString('event.stopImmediatePropagation()', $rendered);
+        $this->assertStringContainsString('Sync\\u00200\\u0020items\\u003F', $rendered);
+    }
+
+    public function testConfirmedDataSourceActionRendersGuardWithSelectedRows(): void
+    {
+        $rendered = (string) $this->createLiveComponent('K:Admin:Action:DataSource', [
+            'dataSourceId' => 'batch-deletable',
+            'actionName' => 'sync',
+            'selectedIds' => [1, 2],
+        ])->render();
+
+        $this->assertStringContainsString('event.stopImmediatePropagation()', $rendered);
+        $this->assertStringContainsString('Sync\\u00202\\u0020items\\u003F', $rendered);
+    }
+
     public function testDoctrineListByDataSourceIdCanStillBatchDelete(): void
     {
         $entity = new TestEntity();

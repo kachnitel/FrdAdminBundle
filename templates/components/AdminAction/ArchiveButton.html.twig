@@ -5,9 +5,9 @@
         data-action="live#action"
         data-live-action-param="execute"
         {% if this.selectedIds|length == 0 %}disabled{% endif %}
-        {% if this.selectedIds|length > 0 %}
-            onclick="return confirm('Archive {{ this.selectedIds|length }} item(s)? They will be hidden from the default list view.')"
-        {% endif %}
+        {{ include('@KachnitelAdmin/components/AdminAction/_ConfirmGuard.html.twig', {
+            confirmMessage: 'Archive ' ~ this.selectedIds|length ~ ' item(s)? They will be hidden from the default list view.'
+        }) }}
     >
         {{ include('@KachnitelAdmin/components/_Icon.html.twig', {icon: '🗃'}) }} Archive Selected ({{ this.selectedIds|length }})
     </button>

@@ -37,6 +37,7 @@ final class ArchiveButtonTest extends ComponentTestCase
 
         $this->assertStringContainsString('disabled', $rendered);
         $this->assertStringContainsString('Archive Selected (0)', $rendered);
+        $this->assertStringContainsString('event.stopImmediatePropagation()', $rendered);
     }
 
     public function testRendersEnabledButtonWhenRowsSelected(): void
@@ -54,6 +55,7 @@ final class ArchiveButtonTest extends ComponentTestCase
 
         $this->assertStringContainsString('Archive Selected (2)', $rendered);
         $this->assertStringNotContainsString(' disabled', $rendered);
+        $this->assertStringContainsString('event.stopImmediatePropagation()', $rendered);
     }
 
     public function testExecuteSetsBooleanArchivedField(): void

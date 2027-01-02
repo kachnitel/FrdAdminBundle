@@ -261,6 +261,22 @@ Use `confirmMessage` to show a native browser confirmation before the action fir
 )]
 ```
 
+For a custom LiveComponent that implements `BatchActionComponentInterface`, the confirmation handler must stop the LiveComponent click listener when the user cancels. Returning `false` from an inline `onclick` alone does not stop other listeners on the same button. Use the same guard, and render it even when no rows are selected so it is registered before Stimulus connects:
+
+```twig
+{{ include('@KachnitelAdmin/components/AdminAction/_ConfirmGuard.html.twig', {
+    confirmMessage: 'Delete ' ~ this.selectedIds|length ~ ' item(s)?'
+}) }}
+```
+
+or
+
+```twig
+onclick="if (!confirm('{{ confirmMessage|e('js') }}')) { event.stopImmediatePropagation(); return false; }"
+```
+
+Keep the button disabled when the selection is empty. The guard can still be rendered in that state; the disabled button cannot open the dialog.
+
 ### Programmatic Providers
 
 For reusable batch actions across multiple entities or logic that requires injected services, implement `BatchActionProviderInterface`:

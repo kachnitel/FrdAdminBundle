@@ -29,6 +29,7 @@ final class DeleteButtonTest extends ComponentTestCase
 
         $this->assertStringContainsString('disabled', $rendered);
         $this->assertStringContainsString('Delete Selected (0)', $rendered);
+        $this->assertStringContainsString('event.stopImmediatePropagation()', $rendered);
     }
 
     public function testRendersEnabledButtonWhenRowsSelected(): void
@@ -46,6 +47,7 @@ final class DeleteButtonTest extends ComponentTestCase
 
         $this->assertStringContainsString('Delete Selected (3)', $rendered);
         $this->assertStringNotContainsString(' disabled', $rendered);
+        $this->assertStringContainsString('event.stopImmediatePropagation()', $rendered);
     }
 
     public function testExecuteWithEmptyIdsDoesNothing(): void
