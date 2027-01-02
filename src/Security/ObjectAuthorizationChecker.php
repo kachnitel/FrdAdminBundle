@@ -71,7 +71,9 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  *     known "checked before the write, not after" timing limitation)
  *   - CollectionScopeResolver::resolve() — ADMIN_SHOW on the scope's owner
  *     entity, on every embedded-list query
- *   - EntityListBatchService::batchDelete() / ArchiveButton::execute() (both
+ *   - EntityListBatchService::executeBatchAction() (every data source batch
+ *     action: "delete" checks ADMIN_DELETE, plus any voterAttribute the action
+ *     declares; batchDelete() delegates here) / ArchiveButton::execute() (both
  *     go through SkipsUnauthorizedEntitiesTrait — skip-on-deny, not abort-on-deny.
  *     That trait calls isGranted() below, not a batch-specific method on this
  *     class — see the trait's own docblock for why that boundary matters)

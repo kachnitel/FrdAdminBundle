@@ -86,7 +86,8 @@ The full, current inventory of both lives as a docblock on `ObjectAuthorizationC
 | `GenericAdminController::archive()` / `unarchive()` | `ADMIN_ARCHIVE` | The loaded entity, after CSRF validation, before the field mutation |
 | The New/Edit LiveComponent form save, and the "+ Add" inline-creation dialog (`AdminFormComponentTrait::doSubmitForm()`) | `ADMIN_NEW` or `ADMIN_EDIT` | The entity **after** form binding — see [below](#why-the-newedit-form-check-lives-in-dosubmitform-not-save) for exactly where and why |
 | `AdminEditabilityResolver::canEdit()` | `ADMIN_EDIT` | The entity, immediately before the inline-edited property's new value is written — see [Inline Editing](#inline-editing) for a real timing caveat this one has |
-| Batch archive / batch delete (`ArchiveButton::execute()`, `EntityListBatchService::batchDelete()`) | `ADMIN_ARCHIVE` / `ADMIN_DELETE` | Each selected entity individually, via `SkipsUnauthorizedEntitiesTrait` — see [Batch Actions](#batch-actions) |
+| Batch archive (`ArchiveButton::execute()`) | `ADMIN_ARCHIVE` | Each selected entity individually, via `SkipsUnauthorizedEntitiesTrait` — see [Batch Actions](#batch-actions) |
+| Data source batch actions, including delete (`EntityListBatchService::executeBatchAction()`) | `ADMIN_DELETE` for `delete`, plus the action's `voterAttribute` if set | Each selected entity individually, via `SkipsUnauthorizedEntitiesTrait` — see [Batch Actions](#batch-actions) |
 
 ### Display-only
 
@@ -127,7 +128,7 @@ In `doDeleteEntity()` and `archive()`/`unarchive()`, CSRF is validated **before*
 
 ## Batch Actions
 
-`ArchiveButton` and `DeleteButton` (the batch archive/delete components behind the "Archive Selected" / "Delete Selected" buttons) check object-level authorization **per selected entity**, individually, rather than gating the batch as a whole. Both go through the same helper — `SkipsUnauthorizedEntitiesTrait::filterAuthorizedEntities()` — rather than each implementing their own find-then-filter loop:
+`ArchiveButton` and `DeleteButton` (the batch archive/delete components behind the "Archive Selected" / "Delete Selected" buttons) check object-level authorization **per selected entity**, individually, rather than gating the batch as a whole. So do custom data source batch actions (`DataSourceActionButton`). All of them go through the same helper — `SkipsUnauthorizedEntitiesTrait::filterAuthorizedEntities()` — rather than each implementing their own find-then-filter loop:
 
 ```php
 $resolved = $this->resolveByIds($repository, $selectedIds); // find() each ID, drop the nulls
@@ -135,7 +136,7 @@ $granted  = $this->filterAuthorizedEntities($this->objectAuthChecker, AdminEntit
 // act on array_values($granted); array_keys($granted) is what stays "processed"
 ```
 
-This lives as a trait consumed by both components, rather than as a method on `ObjectAuthorizationChecker` itself, deliberately: the trait's loop only ever calls `ObjectAuthorizationChecker::isGranted()`, the one method every existing consumer's tests already mock. A batch-specific method placed directly on the checker would need its own mock stub in every test that constructs a full mock of the checker — easy to forget, and it fails silently (an unstubbed method with an `array` return type returns `[]`, not an error) rather than loudly.
+This lives as a trait consumed by `ArchiveButton` and `EntityListBatchService`, rather than as a method on `ObjectAuthorizationChecker` itself, deliberately: the trait's loop only ever calls `ObjectAuthorizationChecker::isGranted()`, the one method every existing consumer's tests already mock. A batch-specific method placed directly on the checker would need its own mock stub in every test that constructs a full mock of the checker — easy to forget, and it fails silently (an unstubbed method with an `array` return type returns `[]`, not an error) rather than loudly.
 
 Behaviourally:
 
@@ -145,7 +146,7 @@ Behaviourally:
 
 There's currently no toast or explicit "3 of 10 skipped" message — the signal is that denied rows remain selected. If your application needs an explicit per-item report, the array `filterAuthorizedEntities()` returns (or its `array_keys()`) is the value to build that from — `EntityListBatchService::batchDelete()` returns exactly that.
 
-If you're adding a new batch action, `use SkipsUnauthorizedEntitiesTrait;` and call `filterAuthorizedEntities()` the same way rather than writing a third find-then-filter loop.
+A data source batch action needs nothing extra: `executeBatchAction()` filters the items before the source receives them (for actions other than `delete`, only when `voterAttribute` is set). If you're writing your own batch component, `use SkipsUnauthorizedEntitiesTrait;` and call `filterAuthorizedEntities()` the same way rather than writing a third find-then-filter loop.
 
 ## Row-Action Button Visibility
 
