@@ -56,11 +56,6 @@ and keeps the built-in delete action.
 + {
 +     use BatchDeleteActionTrait;
 +
-+     public function supportsAction(string $action): bool
-+     {
-+         return $action === 'batch_delete';
-+     }
-+
 +     public function executeBatchAction(string $name, array $items): array
 +     {
 +         // Return only the IDs that were actually affected.
@@ -72,6 +67,10 @@ and keeps the built-in delete action.
 return the IDs it affected. IDs that are missing or absent from the returned list
 remain selected. For additional actions, return `BatchAction` objects from
 `getBatchActions()` and handle their names in `executeBatchAction()`.
+
+A `delete` entry is the only signal for batch delete: `supportsAction('batch_delete')`
+is no longer read, and `EntityList::supportsBatchActions()` is removed (use
+`canBatchDelete()` or `canBatchSelect()`).
 
 **Action:** Implement `BatchActionDataSourceInterface` only if the data source
 provides batch operations. A read-only or otherwise unsupported custom data source

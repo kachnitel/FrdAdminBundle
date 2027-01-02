@@ -534,7 +534,7 @@ See the source files above for complete method signatures and constructor parame
 
 Implement `BatchActionDataSourceInterface` to run actions on selected rows, for example through an API. `DoctrineDataSource` already implements it for delete.
 
-For delete only, return `true` from `supportsAction('batch_delete')`, use the trait and write `executeBatchAction()`:
+A `delete` entry in `getBatchActions()` is what offers batch delete. For delete only, use the trait and write `executeBatchAction()`:
 
 ```php
 final class OrderApiDataSource implements BatchActionDataSourceInterface
@@ -560,7 +560,7 @@ public function getBatchActions(): array
 
 - The bundle loads each ID with `find()` and skips missing ones.
 - IDs you do not return stay selected.
-- `delete` requires `ADMIN_DELETE` on the source identifier. Other actions require their `permission` and `voterAttribute`, if set. An action with neither is available to anyone who can view the list.
+- `delete` always requires `ADMIN_DELETE`, in addition to its own `permission` and `voterAttribute`. Other actions require their `permission` and `voterAttribute`, if set. An action with neither is available to anyone who can view the list.
 - Object authorization only covers `#[Admin(enableObjectAuth: true)]` classes, so enforce your own row rules in `executeBatchAction()`.
 - `route`, `url` and `liveComponent` are ignored here.
 - If your app overrides `_BatchActionsBar.html.twig`, copy the `showDelete`, `dataSourceActions` and `dataSourceId` handling into it.
