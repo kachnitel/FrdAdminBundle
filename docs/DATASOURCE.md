@@ -561,6 +561,7 @@ public function getBatchActions(): array
 - The bundle loads each ID with `find()` and skips missing ones.
 - IDs you do not return stay selected.
 - `delete` always requires `ADMIN_DELETE`, in addition to its own `permission` and `voterAttribute`. Other actions require their `permission` and `voterAttribute`, if set. An action with neither is available to anyone who can view the list.
+- Running any action, including `delete`, requires `ADMIN_INDEX` on the data source. It is checked again when the action runs, not only when the list renders.
 - Object authorization only covers `#[Admin(enableObjectAuth: true)]` classes, so enforce your own row rules in `executeBatchAction()`.
 - `route`, `url` and `liveComponent` are ignored here.
 - If your app overrides `_BatchActionsBar.html.twig`, copy the `showDelete`, `dataSourceActions` and `dataSourceId` handling into it.

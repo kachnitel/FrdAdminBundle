@@ -53,6 +53,7 @@ class EntityListBatchService
         string $entityShortClass,
     ): array {
         $batchDataSource = $this->assertBatchDataSource($dataSource);
+        $this->assertListAccess($batchDataSource);
         $action = $this->findAvailableAction($name, $batchDataSource, $entityClass, $entityShortClass);
         $items = $this->resolveAuthorizedItems($action, $selectedIds, $batchDataSource);
 
@@ -71,6 +72,16 @@ class EntityListBatchService
         }
 
         return $dataSource;
+    }
+
+    /** The button's own request does not pass through the list's access check. */
+    private function assertListAccess(BatchActionDataSourceInterface $dataSource): void
+    {
+        $identifier = $dataSource->getIdentifier();
+
+        if (!$this->permissionService->canViewList($identifier)) {
+            throw new AccessDeniedException(sprintf('Access denied to view %s.', $identifier));
+        }
     }
 
     private function findAvailableAction(

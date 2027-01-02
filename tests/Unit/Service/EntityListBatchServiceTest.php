@@ -33,6 +33,8 @@ final class EntityListBatchServiceTest extends TestCase
     protected function setUp(): void
     {
         $this->permissionService = $this->createMock(EntityListPermissionService::class);
+        // List access is granted here; the denial test builds its own mock.
+        $this->permissionService->method('canViewList')->willReturn(true);
 
         // Permissive by default so every pre-existing test in this class —
         // none of which care about object-level authorization — keeps
@@ -185,6 +187,26 @@ final class EntityListBatchServiceTest extends TestCase
             [1],
             $this->service->batchDelete([1, 999], $dataSource, 'App\\Entity\\TestEntity', 'TestEntity'),
         );
+    }
+
+    #[PHPUnit\Test]
+    public function actionWithoutOwnRequirementsIsRejectedWhenListAccessDenied(): void
+    {
+        $permissionService = $this->createMock(EntityListPermissionService::class);
+        $permissionService->expects($this->once())->method('canViewList')->with('audit')->willReturn(false);
+        $permissionService->method('canRunBatchAction')->willReturn(true);
+
+        $dataSource = $this->createMock(BatchActionDataSourceInterface::class);
+        $dataSource->method('getIdentifier')->willReturn('audit');
+        $dataSource->method('getBatchActions')->willReturn([new BatchAction(name: 'sync', label: 'Sync')]);
+        $dataSource->expects($this->never())->method('find');
+        $dataSource->expects($this->never())->method('executeBatchAction');
+
+        $service = new EntityListBatchService($permissionService, $this->objectAuthChecker);
+
+        $this->expectException(AccessDeniedException::class);
+
+        $service->executeBatchAction('sync', [1], $dataSource, '', 'x');
     }
 
     #[PHPUnit\Test]
